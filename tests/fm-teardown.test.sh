@@ -471,7 +471,8 @@ SH
 }
 
 # Write a gh-axi stub whose open-PR lookup for the branch answers in the real
-# gh-axi list format. Args: case_dir open|none|error
+# gh-axi list format. A recorded PR reads closed unless the outcome is open.
+# Args: case_dir open|none|error
 add_gh_open_pr_lookup() {
   local case_dir=$1 outcome=$2 stub=$1/fakebin/gh-axi
   cat > "$stub" <<'SH'
@@ -488,14 +489,31 @@ case "${1:-} ${2:-}" in
 esac
 SH
       ;;
+    closed-open) cat >> "$stub" <<'SH'
+case "${1:-} ${2:-}" in
+  "pr list") printf '%s\n' 'count: 1 of 1 total' \
+    'pull_requests[1]{number,title,state,author,draft,review}:' \
+    '  544,"rewrite again",open,someone,no,none'; exit 0 ;;
+  "pr view") printf '%s\n' 'pull_request:' '  state: closed'; exit 0 ;;
+esac
+SH
+      ;;
     none) cat >> "$stub" <<'SH'
 case "${1:-} ${2:-}" in
   "pr list") printf '%s\n' 'count: 0' 'pull_requests: []'; exit 0 ;;
-  "pr view") echo "error: pull request not found" >&2; exit 1 ;;
+  "pr view") printf '%s\n' 'pull_request:' '  state: closed'; exit 0 ;;
 esac
 SH
       ;;
     error) cat >> "$stub" <<'SH'
+echo "error: gh-axi unavailable" >&2
+exit 1
+SH
+      ;;
+    closed-list-error) cat >> "$stub" <<'SH'
+case "${1:-} ${2:-}" in
+  "pr view") printf '%s\n' 'pull_request:' '  state: closed'; exit 0 ;;
+esac
 echo "error: gh-axi unavailable" >&2
 exit 1
 SH
@@ -599,6 +617,45 @@ test_recorded_draft_pr_unreadable_forge_refuses() {
   expect_code 0 "$rc" "recorded-armed-pr-merged: a readable merged state closes the task"
   assert_absent "$case_dir/state/task-x1.meta" "recorded-armed-pr-merged: metadata remains"
   pass "a recorded draft or armed PR refuses while the forge cannot be read"
+}
+
+# A recorded PR that reads closed may share its branch with a newer open PR
+# that fm-pr-check refused to record. The branch lookup must prove no open PR.
+test_recorded_closed_pr_with_newer_open_pr_refuses() {
+  local case_dir rc=0
+  case_dir=$(make_case recorded-closed-pr)
+  write_meta "$case_dir" no-mistakes ship
+  printf '%s\n' 'branch=fm/task-x1' 'pr=https://github.com/example/repo/pull/543' \
+    'pr_head=0123456789abcdef0123456789abcdef01234567' >> "$case_dir/state/task-x1.meta"
+  wt_commit_file "$case_dir" feature.txt 'newer PR still open'
+  git -C "$case_dir/wt" push -q origin fm/task-x1
+  seed_backlog_in_flight "$case_dir"
+  add_gh_open_pr_lookup "$case_dir" closed-open
+  run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
+  expect_code 1 "$rc" "recorded-closed-pr-open-branch: cleanup must refuse while the branch has an open PR"
+  assert_grep 'open PR #544' "$case_dir/stderr" "recorded-closed-pr-open-branch: refusal must name the open PR"
+  assert_grep '--head fm/task-x1' "$case_dir/fakebin/gh-axi.calls" \
+    "recorded-closed-pr-open-branch: lookup must ask about the task branch"
+  assert_present "$case_dir/state/task-x1.meta" "recorded-closed-pr-open-branch: task metadata was lost"
+  [ "$(backlog_row_state "$case_dir")" = in_flight ] \
+    || fail "recorded-closed-pr-open-branch: cleanup closed the backlog item"
+  pass "a recorded closed PR refuses while a newer open PR shares its branch"
+
+  add_gh_open_pr_lookup "$case_dir" closed-list-error
+  rc=0
+  run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
+  expect_code 1 "$rc" "recorded-closed-pr-lookup-error: cleanup must refuse when the branch lookup fails"
+  assert_present "$case_dir/state/task-x1.meta" "recorded-closed-pr-lookup-error: task metadata was lost"
+  [ "$(backlog_row_state "$case_dir")" = in_flight ] \
+    || fail "recorded-closed-pr-lookup-error: cleanup closed the backlog item"
+  pass "a recorded closed PR refuses when the branch lookup fails"
+
+  add_gh_open_pr_lookup "$case_dir" none
+  rc=0
+  run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
+  expect_code 0 "$rc" "recorded-closed-pr-no-open: cleanup must succeed once the branch has no open PR"
+  assert_absent "$case_dir/state/task-x1.meta" "recorded-closed-pr-no-open: metadata remains"
+  pass "a recorded closed PR closes once the branch has no open PR"
 }
 
 test_recorded_open_pr_without_worktree_and_with_force() {
@@ -2151,6 +2208,7 @@ test_recorded_open_pr_preserves_task
 test_unrecorded_open_pr_preserves_task
 test_unrecorded_open_pr_with_branch_and_no_spawn_gen_refuses
 test_recorded_draft_pr_unreadable_forge_refuses
+test_recorded_closed_pr_with_newer_open_pr_refuses
 test_recorded_open_pr_without_worktree_and_with_force
 test_missing_startup_source_refuses_before_cleanup
 test_unreadable_startup_source_refuses_before_cleanup

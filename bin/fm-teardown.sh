@@ -3532,12 +3532,61 @@ if [ "$FORCE" != "--force" ] \
   fi
 fi
 
+unrecorded_pr_github_repo() {  # <remote-url>
+  local url=$1
+  url=${url%.git}
+  case "$url" in
+    https://github.com/*) url=${url#https://github.com/} ;;
+    git@github.com:*) url=${url#git@github.com:} ;;
+    ssh://git@github.com/*) url=${url#ssh://git@github.com/} ;;
+    *) return 1 ;;
+  esac
+  [[ "$url" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || return 1
+  printf '%s' "$url"
+}
+
+# Only an exact zero count from an open-PR lookup for the task branch proves
+# the branch has no open PR. Any open PR, a lookup error, unreadable output, or
+# an unknown branch refuses. The repository is the project's own GitHub origin,
+# or, for any other origin, whatever gh-axi resolves from inside the project.
+branch_open_pr_gate() {  # <what the task recorded>
+  local recorded=$1 branch first number list args=() repo
+  branch=$(fm_meta_get "$META" branch)
+  if [ -z "$branch" ] && [ -n "$WT" ] && [ -d "$WT" ]; then
+    branch=$(git -C "$WT" symbolic-ref --quiet --short HEAD 2>/dev/null || true)
+  fi
+  if repo=$(unrecorded_pr_github_repo "$(git -C "$PROJ" remote get-url origin 2>/dev/null)"); then
+    args=(--repo "$repo")
+  fi
+  first=
+  number=
+  if [ -n "$branch" ] && [ -n "$PROJ" ] && [ -d "$PROJ" ] \
+      && list=$(cd "$PROJ" && gh-axi pr list ${args[@]+"${args[@]}"} \
+        --state open --head "$branch" --limit 1 2>/dev/null); then
+    first=$(printf '%s\n' "$list" | head -1)
+    number=$(printf '%s\n' "$list" \
+      | sed -n 's/^[[:space:]][[:space:]]*\([0-9][0-9]*\),.*/\1/p' | head -1)
+  fi
+  if [[ "$first" =~ ^count:\ 0($|[^0-9]) ]]; then
+    return 0
+  elif [[ "$first" =~ ^count:\ [1-9] ]]; then
+    echo "REFUSED: ship task $ID $recorded, but its branch $branch still has open PR #${number:-?}." >&2
+    echo "Merge or close the PR first, or get explicit approval to discard, then --force." >&2
+    exit 1
+  fi
+  echo "REFUSED: ship task $ID $recorded, and the forge could not prove that branch ${branch:-<unknown>} has no open PR." >&2
+  echo "Retry when GitHub is reachable, or get explicit approval to discard, then --force." >&2
+  exit 1
+}
+
 # Published commits prove recoverability, not PR completion. Keep the task
 # record needed by fm-pr-merge.sh while its recorded PR is still open. This
 # guard is independent of worktree ownership/presence and shares --force's
 # existing explicit-discard authorization. Only a readable merged or closed
 # state falls through to the landed-work checks below; a lookup failure or an
-# unreadable state refuses, so an unreachable forge never closes an open PR.
+# unreadable state refuses, so an unreachable forge never closes an open PR. A
+# closed PR must also pass branch_open_pr_gate, since a newer open PR can share
+# its branch.
 if [ "$KIND" = ship ] && [ "$FORCE" != "--force" ] \
     && [[ "$PR_URL" =~ ^https://github\.com/([^/]+/[^/]+)/pull/([0-9]+)$ ]]; then
   RECORDED_PR_REPO=${BASH_REMATCH[1]}
@@ -3559,6 +3608,9 @@ if [ "$KIND" = ship ] && [ "$FORCE" != "--force" ] \
     echo "Retry when GitHub is reachable, or get explicit approval to discard, then --force." >&2
     exit 1
   fi
+  if [ "$RECORDED_PR_STATE" = closed ]; then
+    branch_open_pr_gate "recorded closed PR $PR_URL"
+  fi
 fi
 
 # A ship in a PR mode can finish with no recorded pr= (bin/fm-pr-check.sh
@@ -3566,23 +3618,7 @@ fi
 # yet its branch can still have an open PR on the forge. Without a recorded PR
 # the gate above has nothing to ask about, and a published branch would read as
 # landed work below. So the forge itself must prove the task branch has no open
-# PR: only an exact zero count from an open-PR lookup for that branch counts as
-# proof. Any open PR, a lookup error, unreadable output, or an unknown branch
-# refuses. The repository is the project's own GitHub origin, or, for any other
-# origin, whatever gh-axi resolves from inside the project; a project gh-axi
-# cannot read refuses. --force keeps its explicit-discard meaning.
-unrecorded_pr_github_repo() {  # <remote-url>
-  local url=$1
-  url=${url%.git}
-  case "$url" in
-    https://github.com/*) url=${url#https://github.com/} ;;
-    git@github.com:*) url=${url#git@github.com:} ;;
-    ssh://git@github.com/*) url=${url#ssh://git@github.com/} ;;
-    *) return 1 ;;
-  esac
-  [[ "$url" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || return 1
-  printf '%s' "$url"
-}
+# PR through branch_open_pr_gate. --force keeps its explicit-discard meaning.
 
 # A true legacy record (no branch= and no spawn-published spawn_gen=, written
 # before spawns recorded the branch; a legacy- stamp left by an earlier
@@ -3594,34 +3630,7 @@ if [ "$KIND" = ship ] && [ "$FORCE" != "--force" ] && [ -z "$PR_URL" ] \
     && { [ -n "$(fm_meta_get "$META" branch)" ] || [ -n "$UNRECORDED_PR_SPAWN_GEN" ]; }; then
   case "$MODE" in
     no-mistakes|direct-PR)
-      UNRECORDED_PR_BRANCH=$(fm_meta_get "$META" branch)
-      if [ -z "$UNRECORDED_PR_BRANCH" ] && [ -n "$WT" ] && [ -d "$WT" ]; then
-        UNRECORDED_PR_BRANCH=$(git -C "$WT" symbolic-ref --quiet --short HEAD 2>/dev/null || true)
-      fi
-      UNRECORDED_PR_ARGS=()
-      if UNRECORDED_PR_REPO=$(unrecorded_pr_github_repo "$(git -C "$PROJ" remote get-url origin 2>/dev/null)"); then
-        UNRECORDED_PR_ARGS=(--repo "$UNRECORDED_PR_REPO")
-      fi
-      UNRECORDED_PR_FIRST=
-      UNRECORDED_PR_NUMBER=
-      if [ -n "$UNRECORDED_PR_BRANCH" ] && [ -n "$PROJ" ] && [ -d "$PROJ" ] \
-          && UNRECORDED_PR_LIST=$(cd "$PROJ" && gh-axi pr list ${UNRECORDED_PR_ARGS[@]+"${UNRECORDED_PR_ARGS[@]}"} \
-            --state open --head "$UNRECORDED_PR_BRANCH" --limit 1 2>/dev/null); then
-        UNRECORDED_PR_FIRST=$(printf '%s\n' "$UNRECORDED_PR_LIST" | head -1)
-        UNRECORDED_PR_NUMBER=$(printf '%s\n' "$UNRECORDED_PR_LIST" \
-          | sed -n 's/^[[:space:]][[:space:]]*\([0-9][0-9]*\),.*/\1/p' | head -1)
-      fi
-      if [[ "$UNRECORDED_PR_FIRST" =~ ^count:\ 0($|[^0-9]) ]]; then
-        :
-      elif [[ "$UNRECORDED_PR_FIRST" =~ ^count:\ [1-9] ]]; then
-        echo "REFUSED: ship task $ID recorded no PR, but its branch $UNRECORDED_PR_BRANCH still has open PR #${UNRECORDED_PR_NUMBER:-?}." >&2
-        echo "Merge or close the PR first, or get explicit approval to discard, then --force." >&2
-        exit 1
-      else
-        echo "REFUSED: ship task $ID recorded no PR, and the forge could not prove that branch ${UNRECORDED_PR_BRANCH:-<unknown>} has no open PR." >&2
-        echo "Retry when GitHub is reachable, or get explicit approval to discard, then --force." >&2
-        exit 1
-      fi
+      branch_open_pr_gate "recorded no PR"
       ;;
   esac
 fi
