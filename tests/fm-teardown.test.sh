@@ -688,6 +688,23 @@ test_recorded_merged_pr_with_newer_open_pr_refuses() {
   pass "a recorded merged PR refuses while a newer open PR shares its branch"
 }
 
+# A true legacy record (no branch= and no spawn_gen) names no branch to ask
+# about, so a recorded merged PR still reaches the landed-work checks.
+test_legacy_record_with_recorded_merged_pr_tears_down() {
+  local case_dir rc=0
+  case_dir=$(make_case legacy-recorded-merged-pr)
+  write_windowless_legacy_meta "$case_dir" no-mistakes ship "$case_dir/missing-wt"
+  printf '%s\n' 'pr=https://github.com/example/repo/pull/543' >> "$case_dir/state/task-x1.meta"
+  seed_backlog_in_flight "$case_dir"
+  fm_fake_gh_axi_merged_pr "$case_dir/fakebin"
+  run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
+  expect_code 0 "$rc" "legacy-recorded-merged-pr: a legacy record with a merged PR must tear down"
+  assert_absent "$case_dir/state/task-x1.meta" "legacy-recorded-merged-pr: metadata remains"
+  [ "$(backlog_row_state "$case_dir")" = "done" ] \
+    || fail "legacy-recorded-merged-pr: teardown left the backlog item open"
+  pass "a true legacy record with a recorded merged PR tears down without a branch lookup"
+}
+
 test_recorded_open_pr_without_worktree_and_with_force() {
   local case_dir rc=0
   case_dir=$(make_case recorded-open-pr-gone)
@@ -2240,6 +2257,7 @@ test_unrecorded_open_pr_with_branch_and_no_spawn_gen_refuses
 test_recorded_draft_pr_unreadable_forge_refuses
 test_recorded_closed_pr_with_newer_open_pr_refuses
 test_recorded_merged_pr_with_newer_open_pr_refuses
+test_legacy_record_with_recorded_merged_pr_tears_down
 test_recorded_open_pr_without_worktree_and_with_force
 test_missing_startup_source_refuses_before_cleanup
 test_unreadable_startup_source_refuses_before_cleanup

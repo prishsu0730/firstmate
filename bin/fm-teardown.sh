@@ -72,7 +72,8 @@
 # teardown refuses rather than risk discarding unlanded work.
 # A ship with a recorded GitHub PR still open, or whose state the forge cannot
 # show, refuses before cleanup even if its commits are published, its worktree
-# is gone, or its slot was reassigned.
+# is gone, or its slot was reassigned. A merged or closed recorded PR must also
+# pass the open-PR lookup on its branch, except for a true legacy record.
 # A no-mistakes or direct-PR ship with no recorded pr= refuses unless the forge
 # proves its branch has no open PR (a zero count from an open-PR lookup); an
 # open PR, an unreadable forge, or an unknown branch refuses. Only a true legacy
@@ -3579,6 +3580,18 @@ branch_open_pr_gate() {  # <what the task recorded>
   exit 1
 }
 
+# A true legacy record (no branch= and no spawn-published spawn_gen=, written
+# before spawns recorded the branch; a legacy- stamp left by an earlier
+# teardown attempt does not count) names no branch to ask about and is never
+# selected for automatic close, so it skips branch_open_pr_gate and keeps the
+# landed-work checks below.
+SHIP_TRUE_LEGACY_RECORD=0
+SHIP_RECORD_SPAWN_GEN=$(fm_meta_get "$META" spawn_gen)
+case "$SHIP_RECORD_SPAWN_GEN" in legacy-*) SHIP_RECORD_SPAWN_GEN= ;; esac
+if [ -z "$(fm_meta_get "$META" branch)" ] && [ -z "$SHIP_RECORD_SPAWN_GEN" ]; then
+  SHIP_TRUE_LEGACY_RECORD=1
+fi
+
 # Published commits prove recoverability, not PR completion. Keep the task
 # record needed by fm-pr-merge.sh while its recorded PR is still open. This
 # guard is independent of worktree ownership/presence and shares --force's
@@ -3586,7 +3599,7 @@ branch_open_pr_gate() {  # <what the task recorded>
 # state falls through to the landed-work checks below; a lookup failure or an
 # unreadable state refuses, so an unreachable forge never closes an open PR. A
 # merged or closed PR must also pass branch_open_pr_gate, since a newer open PR
-# can share its branch.
+# can share its branch, unless the record is a true legacy record.
 if [ "$KIND" = ship ] && [ "$FORCE" != "--force" ] \
     && [[ "$PR_URL" =~ ^https://github\.com/([^/]+/[^/]+)/pull/([0-9]+)$ ]]; then
   RECORDED_PR_REPO=${BASH_REMATCH[1]}
@@ -3608,7 +3621,9 @@ if [ "$KIND" = ship ] && [ "$FORCE" != "--force" ] \
     echo "Retry when GitHub is reachable, or get explicit approval to discard, then --force." >&2
     exit 1
   fi
-  branch_open_pr_gate "recorded $RECORDED_PR_STATE PR $PR_URL"
+  if [ "$SHIP_TRUE_LEGACY_RECORD" != 1 ]; then
+    branch_open_pr_gate "recorded $RECORDED_PR_STATE PR $PR_URL"
+  fi
 fi
 
 # A ship in a PR mode can finish with no recorded pr= (bin/fm-pr-check.sh
@@ -3617,15 +3632,8 @@ fi
 # the gate above has nothing to ask about, and a published branch would read as
 # landed work below. So the forge itself must prove the task branch has no open
 # PR through branch_open_pr_gate. --force keeps its explicit-discard meaning.
-
-# A true legacy record (no branch= and no spawn-published spawn_gen=, written
-# before spawns recorded the branch; a legacy- stamp left by an earlier
-# teardown attempt does not count) names no branch to ask about and is never
-# selected for automatic close, so it keeps the landed-work checks below.
-UNRECORDED_PR_SPAWN_GEN=$(fm_meta_get "$META" spawn_gen)
-case "$UNRECORDED_PR_SPAWN_GEN" in legacy-*) UNRECORDED_PR_SPAWN_GEN= ;; esac
 if [ "$KIND" = ship ] && [ "$FORCE" != "--force" ] && [ -z "$PR_URL" ] \
-    && { [ -n "$(fm_meta_get "$META" branch)" ] || [ -n "$UNRECORDED_PR_SPAWN_GEN" ]; }; then
+    && [ "$SHIP_TRUE_LEGACY_RECORD" != 1 ]; then
   case "$MODE" in
     no-mistakes|direct-PR)
       branch_open_pr_gate "recorded no PR"
