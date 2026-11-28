@@ -498,6 +498,15 @@ case "${1:-} ${2:-}" in
 esac
 SH
       ;;
+    merged-open) cat >> "$stub" <<'SH'
+case "${1:-} ${2:-}" in
+  "pr list") printf '%s\n' 'count: 1 of 1 total' \
+    'pull_requests[1]{number,title,state,author,draft,review}:' \
+    '  544,"follow-up",open,someone,no,none'; exit 0 ;;
+  "pr view") printf '%s\n' 'pull_request:' '  state: merged'; exit 0 ;;
+esac
+SH
+      ;;
     none) cat >> "$stub" <<'SH'
 case "${1:-} ${2:-}" in
   "pr list") printf '%s\n' 'count: 0' 'pull_requests: []'; exit 0 ;;
@@ -656,6 +665,27 @@ test_recorded_closed_pr_with_newer_open_pr_refuses() {
   expect_code 0 "$rc" "recorded-closed-pr-no-open: cleanup must succeed once the branch has no open PR"
   assert_absent "$case_dir/state/task-x1.meta" "recorded-closed-pr-no-open: metadata remains"
   pass "a recorded closed PR closes once the branch has no open PR"
+}
+
+# A recorded PR that reads merged may also share its branch with a newer open
+# PR that fm-pr-check refused to record.
+test_recorded_merged_pr_with_newer_open_pr_refuses() {
+  local case_dir rc=0
+  case_dir=$(make_case recorded-merged-pr)
+  write_meta "$case_dir" no-mistakes ship
+  printf '%s\n' 'branch=fm/task-x1' 'pr=https://github.com/example/repo/pull/543' \
+    'pr_head=0123456789abcdef0123456789abcdef01234567' >> "$case_dir/state/task-x1.meta"
+  wt_commit_file "$case_dir" feature.txt 'newer PR still open'
+  git -C "$case_dir/wt" push -q origin fm/task-x1
+  seed_backlog_in_flight "$case_dir"
+  add_gh_open_pr_lookup "$case_dir" merged-open
+  run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
+  expect_code 1 "$rc" "recorded-merged-pr-open-branch: cleanup must refuse while the branch has an open PR"
+  assert_grep 'open PR #544' "$case_dir/stderr" "recorded-merged-pr-open-branch: refusal must name the open PR"
+  assert_present "$case_dir/state/task-x1.meta" "recorded-merged-pr-open-branch: task metadata was lost"
+  [ "$(backlog_row_state "$case_dir")" = in_flight ] \
+    || fail "recorded-merged-pr-open-branch: cleanup closed the backlog item"
+  pass "a recorded merged PR refuses while a newer open PR shares its branch"
 }
 
 test_recorded_open_pr_without_worktree_and_with_force() {
@@ -2209,6 +2239,7 @@ test_unrecorded_open_pr_preserves_task
 test_unrecorded_open_pr_with_branch_and_no_spawn_gen_refuses
 test_recorded_draft_pr_unreadable_forge_refuses
 test_recorded_closed_pr_with_newer_open_pr_refuses
+test_recorded_merged_pr_with_newer_open_pr_refuses
 test_recorded_open_pr_without_worktree_and_with_force
 test_missing_startup_source_refuses_before_cleanup
 test_unreadable_startup_source_refuses_before_cleanup

@@ -3585,8 +3585,8 @@ branch_open_pr_gate() {  # <what the task recorded>
 # existing explicit-discard authorization. Only a readable merged or closed
 # state falls through to the landed-work checks below; a lookup failure or an
 # unreadable state refuses, so an unreachable forge never closes an open PR. A
-# closed PR must also pass branch_open_pr_gate, since a newer open PR can share
-# its branch.
+# merged or closed PR must also pass branch_open_pr_gate, since a newer open PR
+# can share its branch.
 if [ "$KIND" = ship ] && [ "$FORCE" != "--force" ] \
     && [[ "$PR_URL" =~ ^https://github\.com/([^/]+/[^/]+)/pull/([0-9]+)$ ]]; then
   RECORDED_PR_REPO=${BASH_REMATCH[1]}
@@ -3608,9 +3608,7 @@ if [ "$KIND" = ship ] && [ "$FORCE" != "--force" ] \
     echo "Retry when GitHub is reachable, or get explicit approval to discard, then --force." >&2
     exit 1
   fi
-  if [ "$RECORDED_PR_STATE" = closed ]; then
-    branch_open_pr_gate "recorded closed PR $PR_URL"
-  fi
+  branch_open_pr_gate "recorded $RECORDED_PR_STATE PR $PR_URL"
 fi
 
 # A ship in a PR mode can finish with no recorded pr= (bin/fm-pr-check.sh
