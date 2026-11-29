@@ -174,7 +174,7 @@ DONE_LINE=
 if [ -f "$STATE/$ID.status" ]; then
   while IFS= read -r STATUS_LINE || [ -n "$STATUS_LINE" ]; do
     status_line_verb "$STATUS_LINE" STATUS_VERB
-    [ "$STATUS_VERB" = done ] || continue
+    [ "$STATUS_VERB" = "done" ] || continue
     DONE_URL=$(fm_dod_pr_url_from_done_note "$(status_line_note "$STATUS_LINE")") || continue
     if [ "$DONE_URL" = "$URL" ]; then DONE_LINE=$STATUS_LINE; fi
   done < "$STATE/$ID.status"
