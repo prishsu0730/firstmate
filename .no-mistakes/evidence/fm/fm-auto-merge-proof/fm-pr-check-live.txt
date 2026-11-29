@@ -1,0 +1,47 @@
+lab create=0
+--- brief task-a risk lines + Merge proof section:
+17:Type: Feature
+18:Review tier: MEDIUM (Base)
+# Merge proof
+Your `done:` that names a PR is refused until the merge proof exists, because firstmate stops at merge time without it.
+1. A bug fix (the `Type:` line under `## Risk and review`) needs `/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.FskHmA/data/task-a/red-green.log` to hold both runs before you report done.
+   Save the red run while you build: write the test first and run it on the merge base before your fix; a test file that does not exist there exits 127 and does not count, so run the new test file against the old code.
+   Save the green run of the same command at the final PR head after the pipeline reports CI green; done needs the green run, and the merge needs it at the final PR head. The `{run-worktree}/bin/fm-pr-merge.sh` header owns the line format.
+2. Your ready report states the brief's review tier: `done [at=<epoch>]: PR {url} checks green review tier: <the brief's Review tier value, such as MEDIUM (Base)>`; any name of that same tier counts.
+   A direct-PR report drops `checks green`.
+3. Never write a review line. A reviewer other than you appends it; firstmate orders that review when it reads your tier.
+== S1 ready line without tier (expect refused)
+$ fm-pr-check.sh task-a https://github.com/example/repo/pull/1
+error: merge proof missing, so done is refused: the ready report does not state the brief's review tier;  add 'review tier: medium (base)' after the PR URL, copied from the brief's Review tier line, so firstmate orders the review at once
+exit=1  check-registered=no
+== S2 tier line only for another PR (expect refused)
+$ fm-pr-check.sh task-a https://github.com/example/repo/pull/1
+error: merge proof missing, so done is refused: the ready report does not state the brief's review tier;  add 'review tier: medium (base)' after the PR URL, copied from the brief's Review tier line, so firstmate orders the review at once
+exit=1  check-registered=no
+== S3 tier line for this PR, then a newer working line (expect accepted)
+done [at=1]: PR https://github.com/example/repo/pull/1 checks green
+done [at=2]: PR https://github.com/example/repo/pull/2 checks green review tier: MEDIUM (Base)
+done [at=3]: PR https://github.com/example/repo/pull/1 checks green review tier: MEDIUM (Base)
+working [at=4]: answering a merge question
+$ fm-pr-check.sh task-a https://github.com/example/repo/pull/1
+armed: state/task-a.check.sh
+exit=0  check-registered=yes
+== S4 synonym tier "base" for brief MEDIUM (Base) (expect accepted)
+$ fm-pr-check.sh task-b https://github.com/example/repo/pull/1
+armed: state/task-b.check.sh
+exit=0  check-registered=yes
+== S5 bug fix with tier but no red-green.log (expect refused)
+Type: Bug fix
+$ fm-pr-check.sh task-c https://github.com/example/repo/pull/1
+error: merge proof missing, so done is refused: this bug fix has no readable /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.FskHmA/data/task-c/red-green.log;  run the new test on the merge base and on the final head and append each run to it
+exit=1  check-registered=no
+== S6 bug fix with red at base + green at head saved (expect accepted)
+https://github.com/example/repo/pull/1|55ac26fc20048a52f06e228a969d2092a000090b|t1|red|1|bash tests/x.test.sh
+FAIL: x
+https://github.com/example/repo/pull/1|a9ead6427049c6893d9a8729c610515eb8282e5d|t1|green|0|bash tests/x.test.sh
+PASS: x
+$ fm-pr-check.sh task-c https://github.com/example/repo/pull/1
+armed: state/task-c.check.sh
+exit=0  check-registered=yes
+lab teardown=0
+lab removed
