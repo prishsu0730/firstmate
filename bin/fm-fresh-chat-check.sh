@@ -27,13 +27,16 @@
 #           on stdout. Claude Code erases the prompt and shows the reason.
 #   Prompts that start with "/" (for example /compact, /clear) always pass, so
 #   the operator can still shrink or leave the chat.
+#   Automated turns (a prompt starting with "<task-notification>" or with
+#   "Stop hook feedback:") always pass, so a finished background job or a
+#   supervision wake still reaches the chat.
 #   Firstmate operational input (a typed envelope, or a doorbell whose record
 #   sits in this home's operational inbox) always passes, so watcher and
 #   supervisor wakes keep reaching the chat.
 #   A chat with nothing to measure yet (no transcript file, no main-thread
 #   assistant entry, a newest entry without usage) or one compacted since its
 #   newest assistant entry allows silently.
-#   Unreadable context (no transcript path, an unreadable log, no reader) steps
+#   Unreadable context (no transcript path, an unreadable log, no reader, no jq) steps
 #   aside: the prompt is allowed, and a systemMessage says so once per session.
 #   Foreign hosts (Cursor payloads) and malformed payloads allow silently.
 set -u
@@ -72,7 +75,10 @@ esac
 
 step_aside() {  # <reason>: allow, and say so once per session
   local sid marker
-  sid=$(printf '%s' "$PAYLOAD" | jq -r '.session_id // empty' 2>/dev/null) || sid=
+  sid=
+  if command -v jq >/dev/null 2>&1; then
+    sid=$(printf '%s' "$PAYLOAD" | jq -r '.session_id // empty' 2>/dev/null) || sid=
+  fi
   sid=${sid//[^A-Za-z0-9._-]/}
   marker="$STATE/.fresh-chat-unmeasured-${sid:-unknown}"
   if [ -d "$STATE" ] && [ ! -e "$marker" ]; then
@@ -82,7 +88,7 @@ step_aside() {  # <reason>: allow, and say so once per session
   exit 0
 }
 
-command -v jq >/dev/null 2>&1 || exit 0
+command -v jq >/dev/null 2>&1 || step_aside "the JSON reader (jq) is unavailable, so its size cannot be measured"
 printf '%s' "$PAYLOAD" | jq -e 'type == "object"' >/dev/null 2>&1 || exit 0
 # shellcheck source=bin/fm-hook-host-lib.sh
 . "$SCRIPT_DIR/fm-hook-host-lib.sh"
@@ -91,6 +97,8 @@ fm_hook_payload_is_foreign_host "$PAYLOAD" && exit 0
 prompt=$(printf '%s' "$PAYLOAD" | jq -r '.prompt // empty' 2>/dev/null) || prompt=
 case "$prompt" in
   /*) exit 0 ;;
+  # Automated turns: background task results and Stop-hook feedback wakes.
+  "<task-notification>"*|"Stop hook feedback:"*) exit 0 ;;
 esac
 # shellcheck source=bin/fm-operational-input.sh
 . "$SCRIPT_DIR/fm-operational-input.sh"

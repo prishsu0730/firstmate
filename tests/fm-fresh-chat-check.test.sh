@@ -128,6 +128,35 @@ test_limit_from_config_and_env() {
   pass "the limit is one configurable value: env, then config file, then 150000"
 }
 
+test_automated_turns_pass() {
+  local p
+  for p in '<task-notification><task-id>b1</task-id><status>completed</status></task-notification>' \
+           'Stop hook feedback: keep supervising'; do
+    run_check "$PRIMARY" "$(payload "$TMP_ROOT/big.jsonl" "$p")"
+    { [ "$RC" -eq 0 ] && [ -z "$OUT" ]; } || fail "automated turn past the limit must allow: rc=$RC out=$OUT prompt=$p"
+  done
+  run_check "$PRIMARY" "$(payload "$TMP_ROOT/big.jsonl" 'text then <task-notification> inside')"
+  [ "$(decision)" = "block" ] || fail "a prompt that only mentions the tag must still be refused: $OUT"
+  pass "background task results and hook feedback wakes pass past the limit"
+}
+
+test_missing_jq_steps_aside_once() {
+  local bindir t p
+  bindir="$TMP_ROOT/nojq-bin"
+  mkdir -p "$bindir"
+  for t in bash cat git dirname uname tr sed grep head mkdir date env; do
+    command -v "$t" >/dev/null 2>&1 && ln -sf "$(command -v "$t")" "$bindir/$t"
+  done
+  p=$(payload "$TMP_ROOT/big.jsonl" 'go' sessNoJq)
+  OUT=$(printf '%s' "$p" | env -u FM_FRESH_CHAT_LIMIT PATH="$bindir" FM_HOME="$PRIMARY" "$PRIMARY/bin/fm-fresh-chat-check.sh" 2>/dev/null)
+  RC=$?
+  [ "$RC" -eq 0 ] || fail "missing jq must exit 0, got $RC"
+  case "$OUT" in *"cannot be measured"*) ;; *) fail "missing jq must say so: $OUT" ;; esac
+  OUT=$(printf '%s' "$p" | env -u FM_FRESH_CHAT_LIMIT PATH="$bindir" FM_HOME="$PRIMARY" "$PRIMARY/bin/fm-fresh-chat-check.sh" 2>/dev/null)
+  [ -z "$OUT" ] || fail "the missing-jq notice must appear once: $OUT"
+  pass "missing jq lets work continue and says so once"
+}
+
 test_compacted_chat_allows_new_work() {
   write_transcript "$TMP_ROOT/compacted.jsonl" 170000
   {
@@ -212,6 +241,8 @@ test_ignores_sidechain_usage
 test_uses_newest_main_thread_entry_only
 test_slash_commands_pass
 test_operational_input_passes
+test_automated_turns_pass
+test_missing_jq_steps_aside_once
 test_compacted_chat_allows_new_work
 test_new_chat_allows_silently
 test_limit_from_config_and_env
