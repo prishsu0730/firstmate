@@ -91,6 +91,8 @@ fm_merge_proof_problems() {  # <brief> <log> <worktree> <pr-url> <head> <note>
   class=other
   if [ "$count" -gt 1 ]; then
     printf '%s\n' "the brief has more than one Type line under '## Risk and review', so whether this is a bug fix is ambiguous; firstmate must keep exactly one"
+  elif [ "$count" -eq 0 ]; then
+    printf '%s\n' "the brief has no Type line under '## Risk and review', so whether this is a bug fix is unknown; firstmate must add one of $FM_BRIEF_TYPE_ACCEPTED"
   elif [ "$count" -eq 1 ]; then
     class=$(fm_brief_type_class "${lines#Type:}") || class=unknown
     [ "$class" != unknown ] \
