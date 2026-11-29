@@ -500,6 +500,11 @@ STUB
     delivered_dod="$TMP_ROOT/promote-dod/delivered-dod-$id"
     awk '/^# Definition of done$/ { emit=1 } emit' "$home/data/$id/brief.md" > "$brief_dod"
     awk '/^# Definition of done$/ { emit=1 } emit' "$payload" > "$delivered_dod"
+    # Only an ordinary brief carries the Merge proof section, so only its ready
+    # lines carry the review tier tail; drop that tail from both sides.
+    for dod in "$brief_dod" "$delivered_dod"; do
+      sed "s/ review tier: <the brief's Review tier value>//g" "$dod" > "$dod.plain" && mv "$dod.plain" "$dod"
+    done
     cmp -s "$brief_dod" "$delivered_dod" \
       || fail "$mode: promotion and ordinary brief generation delivered different Definitions of done"
   done
