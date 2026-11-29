@@ -1,0 +1,22 @@
+== S1 170k chat, new job
+{"decision":"block","reason":"This chat holds about 170000 tokens of context, past the 150000 limit. Please start a fresh chat for new work. Work already under way keeps running."}
+exit=0
+== S2 120k chat, new job
+exit=0
+== S3 170k chat, /compact
+exit=0
+== S4 170k chat, task-notification
+exit=0
+== S5 170k chat then API error entry, new job
+{"decision":"block","reason":"This chat holds about 170000 tokens of context, past the 150000 limit. Please start a fresh chat for new work. Work already under way keeps running."}
+exit=0
+== S6 120k chat then API error entry, new job
+exit=0
+== S7 170k chat compacted, new job
+exit=0
+== S8 120k main + 200k sidechain, new job
+exit=0
+== S9 brand-new chat, first prompt
+exit=0
+== S10 missing transcript file
+exit=0

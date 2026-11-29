@@ -1,0 +1,17 @@
+== S1 >150k new job (prompt: build the next feature)
+{"decision":"block","reason":"This chat holds about 160005 tokens of context, past the 150000 limit. Please start a fresh chat for new work. Work already under way keeps running."}
+[exit 0]
+== S2 <150k new job (prompt: build the next feature)
+[exit 0]
+== S3 >150k then API-error entry (prompt: try again)
+{"decision":"block","reason":"This chat holds about 170005 tokens of context, past the 150000 limit. Please start a fresh chat for new work. Work already under way keeps running."}
+[exit 0]
+== S4 >150k /compact (prompt: /compact)
+[exit 0]
+== S5 compacted chat (prompt: continue)
+[exit 0]
+== S6 >150k background task result (prompt: <task-notification>done</task-notification>)
+[exit 0]
+== S7 >150k newest main entry, newer sidechain (prompt: next job)
+{"decision":"block","reason":"This chat holds about 170005 tokens of context, past the 150000 limit. Please start a fresh chat for new work. Work already under way keeps running."}
+[exit 0]

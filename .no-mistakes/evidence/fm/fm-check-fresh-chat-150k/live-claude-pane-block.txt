@@ -1,0 +1,15 @@
+ ▐▛███▛█   Claude Code v2.1.332
+▝▜██████▀  Haiku 5.5 · Claude Ultra
+ ▝▝   ▝▝   /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-fresh.qahB9e/primary
+⚠ 1 MCP server needs authentication · run /mcp
+❯ Reply with only the word ok. Use no tools.
+⏺ ok
+✻ Brewed for 3s · done 10:06 PM
+⏺ UserPromptSubmit operation blocked by hook:
+  This chat holds about 35601 tokens of context, past the 1000 limit. Please start a fresh chat for new work. Work already under way keeps running.
+  Original prompt: Now write a poem about boats.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ Now write a poem about boats.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Haiku 5.5 · chat 35k · Claude 84% · Codex 48% · Gemini 89% left
+  ⏵⏵ auto mode on (shift+tab to cycle)

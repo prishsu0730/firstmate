@@ -1,0 +1,34 @@
+== A over 150k, new job
+   prompt=please\ build\ the\ next\ feature rc=0
+   output={"decision":"block","reason":"This chat holds about 172000 tokens of context, past the 150000 limit. Please start a fresh chat for new work. Work already under way keeps running."}
+== B under 150k, new job
+   prompt=please\ build\ the\ next\ feature rc=0
+   output=<none: allowed>
+== C API-error entry newest, real 170k before it
+   prompt=try\ again rc=0
+   output={"decision":"block","reason":"This chat holds about 172000 tokens of context, past the 150000 limit. Please start a fresh chat for new work. Work already under way keeps running."}
+== D /compact at 170k
+   prompt=/compact rc=0
+   output=<none: allowed>
+== E after compaction
+   prompt=continue rc=0
+   output=<none: allowed>
+== F task-notification at 170k
+   prompt=\<task-notification\>job\ done\</task-notification\> rc=0
+   output=<none: allowed>
+== G subagent big, main small
+   prompt=next\ job rc=0
+   output=<none: allowed>
+== H brand-new chat
+   prompt=first\ job rc=0
+   output=<none: allowed>
+== H2 transcript not yet on disk
+   prompt=first\ job rc=0
+   output=<none: allowed>
+== I long 40k-step chat at 199k
+   prompt=next\ job rc=0
+   output={"decision":"block","reason":"This chat holds about 200000 tokens of context, past the 150000 limit. Please start a fresh chat for new work. Work already under way keeps running."}
+   elapsed=1s size= 9012397
+== J crewmate linked worktree at 170k
+   prompt=next\ job rc=0
+   output=<none: allowed>

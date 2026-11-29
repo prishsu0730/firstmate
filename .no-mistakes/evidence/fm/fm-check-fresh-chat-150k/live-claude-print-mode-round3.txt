@@ -1,0 +1,10 @@
+$ FM_FRESH_CHAT_LIMIT=1000 claude -p "Reply with just the word OK."
+OK
+exit=0
+
+$ FM_FRESH_CHAT_LIMIT=1000 claude -p --continue "Now write a haiku about cats."
+UserPromptSubmit operation blocked by hook:
+This chat holds about 35507 tokens of context, past the 1000 limit. Please start a fresh chat for new work. Work already under way keeps running.
+
+Original prompt: Now write a haiku about cats.
+exit=0
