@@ -734,6 +734,18 @@ test_bug_fix_without_red_green_log_refuses_done() {
   pass "a bug fix with no red-green.log refuses done:"
 }
 
+test_marked_brief_with_no_type_refuses_done() {
+  local reason rc
+  merge_proof_fixture mp-notype 'bug fix' Base
+  grep -v '^Type:' "$MP_DATA/$MP_ID/brief.md" > "$MP_DATA/$MP_ID/brief.notype"
+  mv "$MP_DATA/$MP_ID/brief.notype" "$MP_DATA/$MP_ID/brief.md"
+  reason=$(merge_proof_accept "$MP_DONE_BASE review tier: base")
+  rc=$?
+  [ "$rc" -eq 1 ] || fail "a marked brief with no Type line was accepted (exit $rc)"
+  assert_contains "$reason" "no Type line under '## Risk and review'" "refusal did not say the Type line is missing"
+  pass "a brief with the Merge proof section and no Type line refuses done:"
+}
+
 test_bug_fix_with_red_only_refuses_done() {
   local reason rc
   merge_proof_fixture mp-redonly 'bug fix' Base
@@ -829,6 +841,7 @@ test_merge_proof_gates_only_ship_done_lines_naming_a_pr() {
 
 test_bug_fix_with_full_proof_and_tier_accepts_done
 test_bug_fix_without_red_green_log_refuses_done
+test_marked_brief_with_no_type_refuses_done
 test_bug_fix_with_red_only_refuses_done
 test_bug_fix_with_green_newer_than_a_stale_pr_head_accepts_done
 test_ready_report_without_review_tier_refuses_done

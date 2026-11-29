@@ -5214,6 +5214,19 @@ test_red_green_leaves_other_types_untouched() {
   pass "fm-pr-merge leaves a pull request that is not typed as a bug fix untouched, and warns when a legacy brief has no Type line"
 }
 
+test_red_green_refuses_a_merge_proof_brief_with_no_type() {
+  CASE=$(make_case red-green-marked-no-type)
+  add_gh_mocks "$CASE" "$RG_HEAD"
+  write_bug_fix_brief "$CASE" task-x1 'bug fix'
+  grep -v '^Type:' "$CASE/home/data/task-x1/brief.md" > "$CASE/brief.notype"
+  printf '# Merge proof\nWrite the proof.\n' >> "$CASE/brief.notype"
+  mv "$CASE/brief.notype" "$CASE/home/data/task-x1/brief.md"
+  merge_red_green_case
+  assert_grep "carries the '# Merge proof' section but has no Type line" "$CASE/stderr" "red-green-marked-no-type: the merge did not refuse for the missing Type line"
+  assert_no_grep 'compare/' "$CASE/gh.log" "red-green-marked-no-type: a refused merge read the merge base"
+  pass "fm-pr-merge refuses a brief that carries the Merge proof section but has no Type line"
+}
+
 test_red_green_runs_must_be_at_the_base_and_head() {
   make_red_green_case red-green-red-not-at-base
   add_red_green_run "$CASE" task-x1 "$RG_URL" "$RG_OTHER" t1 red 1
@@ -5447,6 +5460,7 @@ test_red_green_order_and_branch_ancestor
 test_red_green_refuses_mismatched_test_ids
 test_red_green_allows_a_valid_pair
 test_red_green_leaves_other_types_untouched
+test_red_green_refuses_a_merge_proof_brief_with_no_type
 test_red_green_runs_must_be_at_the_base_and_head
 test_red_green_exit_codes_and_output_must_prove_the_runs
 test_red_green_unreadable_inputs_refuse
