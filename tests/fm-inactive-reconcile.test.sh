@@ -449,16 +449,14 @@ test_secondmate_ledger_delivery_carries_report_and_failure() {
 # task's delivered PR: without a recorded PR, only a terminal line in the
 # ready-signal shape carries one, and a scout never carries one at all.
 test_pr_field_requires_recorded_pr_or_ready_signal_line() {
-  local id prose_key ready_key stamped_key placeholder_key scout_key tiered_key direct_key
+  local id prose_key ready_key stamped_key placeholder_key scout_key
   make_world pr-provenance; bind_secondmate local
   write_child "$MATE" prose $'working: context in https://example.test/other/repo/pull/33\ndone: cleanup finished'
   write_child "$MATE" ready 'done: PR https://example.test/owner/repo/pull/44 checks green'
   write_child "$MATE" stamped 'done [at=1788576000]: PR https://example.test/owner/repo/pull/66 checks green'
   write_child "$MATE" placeholder 'done [at=<epoch>]: PR https://example.test/owner/repo/pull/77 checks green'
   write_child "$MATE" lookout 'done: PR https://example.test/owner/repo/pull/55'
-  write_child "$MATE" tiered 'done [at=1]: PR https://example.test/owner/repo/pull/88 checks green review tier: MEDIUM (Base)'
-  write_child "$MATE" direct 'done [at=1]: PR https://example.test/owner/repo/pull/99 review tier: MEDIUM (Base)'
-  for id in prose ready stamped placeholder tiered direct; do
+  for id in prose ready stamped placeholder; do
     awk '$0 !~ /^pr=/' "$MATE/state/$id.meta" > "$MATE/state/$id.meta.tmp"
     mv "$MATE/state/$id.meta.tmp" "$MATE/state/$id.meta"
   done
@@ -472,12 +470,6 @@ test_pr_field_requires_recorded_pr_or_ready_signal_line() {
   placeholder_key=$(reported_outcome_key "$MATE" placeholder 'done') \
     || fail "unsubstituted-stamp ready receipt key missing"
   scout_key=$(reported_outcome_key "$MATE" lookout 'done') || fail "scout receipt key missing"
-  tiered_key=$(reported_outcome_key "$MATE" tiered 'done') || fail "tiered ready receipt key missing"
-  direct_key=$(reported_outcome_key "$MATE" direct 'done') || fail "tiered direct-PR receipt key missing"
-  sed -E 's/ \[at=[0-9]+\]//' "$MAIN/state/mate.status" | grep -Fxq "done [key=$tiered_key]: child tiered done: PR https://example.test/owner/repo/pull/88 checks green review tier: MEDIUM (Base) pr=https://example.test/owner/repo/pull/88 mode=no-mistakes yolo=off" \
-    || fail "a ready line ending in a review tier lost its PR: $(cat "$MAIN/state/mate.status")"
-  sed -E 's/ \[at=[0-9]+\]//' "$MAIN/state/mate.status" | grep -Fxq "done [key=$direct_key]: child direct done: PR https://example.test/owner/repo/pull/99 review tier: MEDIUM (Base) pr=https://example.test/owner/repo/pull/99 mode=no-mistakes yolo=off" \
-    || fail "a direct-PR ready line ending in a review tier lost its PR: $(cat "$MAIN/state/mate.status")"
   sed -E 's/ \[at=[0-9]+\]//' "$MAIN/state/mate.status" | grep -Fxq "done [key=$prose_key]: child prose done: cleanup finished mode=local-only yolo=off" \
     || fail "a PR mentioned only in prose was claimed as the delivery: $(cat "$MAIN/state/mate.status")"
   sed -E 's/ \[at=[0-9]+\]//' "$MAIN/state/mate.status" | grep -Fxq "done [key=$ready_key]: child ready done: PR https://example.test/owner/repo/pull/44 checks green pr=https://example.test/owner/repo/pull/44 mode=no-mistakes yolo=off" \
@@ -489,6 +481,28 @@ test_pr_field_requires_recorded_pr_or_ready_signal_line() {
   sed -E 's/ \[at=[0-9]+\]//' "$MAIN/state/mate.status" | grep -Fxq "done [key=$scout_key]: child lookout done: PR https://example.test/owner/repo/pull/55 mode=no-mistakes yolo=off" \
     || fail "a scout's ready-looking line carried a PR claim: $(cat "$MAIN/state/mate.status")"
   pass "pr= requires the recorded PR or a ready-signal terminal line, whatever its stamp, and never a scout"
+}
+
+# A ready line that ends in the review tier the Merge proof asks for still
+# carries its PR, in both the CI-green and the direct-PR shape. These cases
+# get their own world so one scan stays well inside its time budget.
+test_pr_field_accepts_ready_line_with_review_tier() {
+  local id tiered_key direct_key
+  make_world pr-tier-tail; bind_secondmate local
+  write_child "$MATE" tiered 'done [at=1]: PR https://example.test/owner/repo/pull/88 checks green review tier: MEDIUM (Base)'
+  write_child "$MATE" direct 'done [at=1]: PR https://example.test/owner/repo/pull/99 review tier: MEDIUM (Base)'
+  for id in tiered direct; do
+    awk '$0 !~ /^pr=/' "$MATE/state/$id.meta" > "$MATE/state/$id.meta.tmp"
+    mv "$MATE/state/$id.meta.tmp" "$MATE/state/$id.meta"
+  done
+  FM_FAKE_CREW_STATE='unknown' run_reconcile "$MATE"
+  tiered_key=$(reported_outcome_key "$MATE" tiered 'done') || fail "tiered ready receipt key missing"
+  direct_key=$(reported_outcome_key "$MATE" direct 'done') || fail "tiered direct-PR receipt key missing"
+  sed -E 's/ \[at=[0-9]+\]//' "$MAIN/state/mate.status" | grep -Fxq "done [key=$tiered_key]: child tiered done: PR https://example.test/owner/repo/pull/88 checks green review tier: MEDIUM (Base) pr=https://example.test/owner/repo/pull/88 mode=no-mistakes yolo=off" \
+    || fail "a ready line ending in a review tier lost its PR: $(cat "$MAIN/state/mate.status")"
+  sed -E 's/ \[at=[0-9]+\]//' "$MAIN/state/mate.status" | grep -Fxq "done [key=$direct_key]: child direct done: PR https://example.test/owner/repo/pull/99 review tier: MEDIUM (Base) pr=https://example.test/owner/repo/pull/99 mode=no-mistakes yolo=off" \
+    || fail "a direct-PR ready line ending in a review tier lost its PR: $(cat "$MAIN/state/mate.status")"
+  pass "pr= is kept when a ready-signal line ends in a review tier"
 }
 
 # If a terminal ledger line lands while the authoritative state read is in
@@ -1070,6 +1084,7 @@ test_inactive_receipt_ignores_later_status_prose
 test_busy_child_does_not_starve_later_ledger_outcomes
 test_secondmate_ledger_delivery_carries_report_and_failure
 test_pr_field_requires_recorded_pr_or_ready_signal_line
+test_pr_field_accepts_ready_line_with_review_tier
 test_terminal_line_during_state_read_yields_to_ledger_delivery
 test_terminal_line_after_inactive_delivery_is_not_reported_twice
 test_progress_after_inactive_delivery_starts_a_new_event
