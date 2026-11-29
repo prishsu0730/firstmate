@@ -1577,6 +1577,10 @@ test_ship_scaffold_carries_the_merge_proof_section_where_a_pr_merges() {
     assert_grep "Never write a review line" "$brief" "$mode ship brief does not keep review lines off the worker"
     assert_grep "Save the red run while you build" "$brief" "$mode ship brief does not ask for the red run while building"
   done
+  assert_grep "Then append \`done [at=<epoch>]: PR {url} checks green review tier: <the brief's Review tier value>\` and stop." \
+    "$home/data/brief-proof-no-mistakes/brief.md" "no-mistakes Definition of done ready line omits the review tier"
+  assert_grep "Then append \`done [at=<epoch>]: PR {url} review tier: <the brief's Review tier value>\` to the status file and stop." \
+    "$home/data/brief-proof-direct-PR/brief.md" "direct-PR Definition of done ready line omits the review tier"
   id="brief-proof-local"
   FM_HOME="$home" "$ROOT/bin/fm-brief.sh" "$id" alpha --mode local-only >/dev/null 2>&1 \
     || fail "fm-brief.sh --mode local-only exited non-zero"

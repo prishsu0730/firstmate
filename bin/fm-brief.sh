@@ -794,7 +794,6 @@ case "$MODE" in
     ;;
 esac
 RULE1=$(fm_ship_rule_one "$MODE" "$ID" "$BRANCH" "$FORGE" "$BASE_BRANCH") || exit 1
-DOD=$(fm_dod_block "$MODE" "$ID" "$BRANCH" "$FORGE" "$BASE_BRANCH") || exit 1
 SCOPE_MAP=$(fm_scope_map_block "$FM_ROOT" "$DATA" "$ID")
 PR_CLOSE_INSTRUCTION=
 if [ "$MODE" != local-only ]; then
@@ -805,11 +804,14 @@ fi
 # Empty where no merge follows a PR: local-only has none, and a Gerrit forge
 # merges on the server. Otherwise the block carries its own trailing blank line.
 MERGE_PROOF=
+DOD_PROOF=
 if [ "$MODE" != local-only ] && [ "$FORGE" = none ]; then
   MERGE_PROOF="$(fm_merge_proof_block "$FM_ROOT" "$DATA" "$ID")
 
 "
+  DOD_PROOF=merge-proof
 fi
+DOD=$(fm_dod_block "$MODE" "$ID" "$BRANCH" "$FORGE" "$BASE_BRANCH" "$DOD_PROOF") || exit 1
 
 # The task's file boundary: the validated list is recorded beside the brief for
 # bin/fm-file-boundary.sh, and the worker is told to run that checker. Empty
