@@ -81,8 +81,9 @@ step_aside() {  # <reason>: allow, and say so once per session
   fi
   sid=${sid//[^A-Za-z0-9._-]/}
   marker="$STATE/.fresh-chat-unmeasured-${sid:-unknown}"
-  if [ -d "$STATE" ] && [ ! -e "$marker" ]; then
-    : > "$marker" 2>/dev/null || exit 0
+  if [ ! -e "$marker" ]; then
+    # The marker is best effort: a missing or unwritable state dir must not hide the notice.
+    { : > "$marker"; } 2>/dev/null || true
     printf '{"systemMessage":"Fresh-chat alarm is off for this chat: %s."}\n' "$1"
   fi
   exit 0

@@ -157,6 +157,21 @@ test_missing_jq_steps_aside_once() {
   pass "missing jq lets work continue and says so once"
 }
 
+test_notice_survives_missing_or_unwritable_state() {
+  local p state
+  p=$(payload "" 'go' sessNoState)
+  state="$TMP_ROOT/absent-state"
+  OUT=$(printf '%s' "$p" | env -u FM_FRESH_CHAT_LIMIT FM_HOME="$PRIMARY" FM_STATE_OVERRIDE="$state" "$PRIMARY/bin/fm-fresh-chat-check.sh" 2>/dev/null)
+  case "$OUT" in *"cannot be measured"*) ;; *) fail "absent state dir must still show the notice: $OUT" ;; esac
+  state="$TMP_ROOT/locked-state"
+  mkdir -p "$state"
+  chmod 555 "$state"
+  OUT=$(printf '%s' "$p" | env -u FM_FRESH_CHAT_LIMIT FM_HOME="$PRIMARY" FM_STATE_OVERRIDE="$state" "$PRIMARY/bin/fm-fresh-chat-check.sh" 2>/dev/null)
+  chmod 755 "$state"
+  case "$OUT" in *"cannot be measured"*) ;; *) fail "unwritable state dir must still show the notice: $OUT" ;; esac
+  pass "the unmeasurable notice shows even when the state dir is missing or unwritable"
+}
+
 test_compacted_chat_allows_new_work() {
   write_transcript "$TMP_ROOT/compacted.jsonl" 170000
   {
@@ -243,6 +258,7 @@ test_slash_commands_pass
 test_operational_input_passes
 test_automated_turns_pass
 test_missing_jq_steps_aside_once
+test_notice_survives_missing_or_unwritable_state
 test_compacted_chat_allows_new_work
 test_new_chat_allows_silently
 test_limit_from_config_and_env
