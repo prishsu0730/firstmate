@@ -1,0 +1,18 @@
+[no-mistakes] DOD-template ready line, tier filled from brief
+  line: done [at=1796000000]: PR https://github.com/o/r/pull/7 checks green review tier: MEDIUM (Base)
+  gate exit=0 
+[direct-PR] DOD-template ready line, tier filled from brief
+  line: done [at=1796000000]: PR https://github.com/o/r/pull/7 review tier: MEDIUM (Base)
+  gate exit=0 
+[no-mistakes] old ready line without tier tail (adversarial)
+  line: done [at=1796000000]: PR https://github.com/o/r/pull/7 checks green
+  gate exit=1 -> merge proof missing, so done is refused: the ready report does not state the brief's review tier;  add 'review tier: medium (base)' after the PR URL, copied from the brief's Review tier line, so firstmate orders the review at once
+[no-mistakes] tier synonym 'Base' for MEDIUM (Base)
+  line: done [at=1796000000]: PR https://github.com/o/r/pull/7 checks green review tier: Base
+  gate exit=0 
+[no-mistakes] wrong tier 'Apex' (adversarial)
+  line: done [at=1796000000]: PR https://github.com/o/r/pull/7 checks green review tier: Apex
+  gate exit=1 -> merge proof missing, so done is refused: the ready report does not state the brief's review tier;  add 'review tier: medium (base)' after the PR URL, copied from the brief's Review tier line, so firstmate orders the review at once
+[direct-PR] direct-PR line missing tier (adversarial)
+  line: done [at=1796000000]: PR https://github.com/o/r/pull/7
+  gate exit=1 -> merge proof missing, so done is refused: the ready report does not state the brief's review tier;  add 'review tier: medium (base)' after the PR URL, copied from the brief's Review tier line, so firstmate orders the review at once

@@ -1,0 +1,8 @@
+line: done [at=1]: PR https://github.com/o/r/pull/7 checks green review tier: MEDIUM (Base)
+  -> pr=[https://github.com/o/r/pull/7]
+line: done [at=1]: PR https://github.com/o/r/pull/7 review tier: Base
+  -> pr=[https://github.com/o/r/pull/7]
+line: done [at=1]: PR https://github.com/o/r/pull/7 checks green
+  -> pr=[https://github.com/o/r/pull/7]
+line: done: cleanup, see https://github.com/o/r/pull/9 review tier: Base
+  -> pr=[]

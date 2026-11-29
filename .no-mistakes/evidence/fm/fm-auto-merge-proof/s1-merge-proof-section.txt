@@ -1,0 +1,29 @@
+# Scope map
+Your `done:` is refused until every numbered or bulleted item under `## Captain's intent` and `## Firstmate spec` maps to a change on your branch.
+1. List the items and their keys: `'{run-worktree}/bin/fm-scope-map.sh' items '/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.E8Z6ex/data/mp-no-mistakes/brief.md'`
+2. Write `/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.E8Z6ex/data/mp-no-mistakes/scope-map.md`, one line per item, like `I1: <commit sha>` or `S2: bin/some-file.sh`.
+   Every item needs a commit your branch carries or a file your branch changed.
+3. Run `'{run-worktree}/bin/fm-scope-map.sh' check '/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.E8Z6ex/data/mp-no-mistakes/brief.md' '/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.E8Z6ex/data/mp-no-mistakes/scope-map.md'` from your worktree and fix every line it prints before you report done.
+This is a presence check only; it does not judge whether a change satisfies an item.
+
+# Merge proof
+Your `done:` that names a PR is refused until the merge proof exists, because firstmate stops at merge time without it.
+1. A bug fix (the `Type:` line under `## Risk and review`) needs `/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.E8Z6ex/data/mp-no-mistakes/red-green.log` to hold both runs before you report done.
+   Save the red run while you build: write the test first and run it on the merge base before your fix; a test file that does not exist there exits 127 and does not count, so run the new test file against the old code.
+   Save the green run of the same command at the final PR head after the pipeline reports CI green; done needs the green run, and the merge needs it at the final PR head. The `{run-worktree}/bin/fm-pr-merge.sh` header owns the line format.
+2. Your ready report states the brief's review tier: `done [at=<epoch>]: PR {url} checks green review tier: <the brief's Review tier value, such as MEDIUM (Base)>`; any name of that same tier counts.
+   A direct-PR report drops `checks green`.
+3. Never write a review line. A reviewer other than you appends it; firstmate orders that review when it reads your tier.
+
+# Definition of done
+Delivery contract: mode=no-mistakes
+Ship branch: fm/mp-no-mistakes
+The task is complete only when committed on your branch.
+- NEVER pass `--yes` (or `-y`) to `no-mistakes axi run` or `no-mistakes axi respond`. It is banned fleet-wide.
+  It auto-resolves every gate including ask-user findings with no escalation, and answering your own ask-user finding is a hard rule violation.
+
+After /no-mistakes reports CI green (the CI-ready return point - do not wait for it to keep monitoring in the background until merge), read the PR back from the forge and confirm it is not a draft (`gh-axi pr view <number>` must print `draft: no`, where <number> is the PR number from your PR URL); if it is a draft, mark it ready with `gh-axi pr ready <number>`.
+A draft cannot be merged, so a done report on one leaves the merge unasked.
+Then append `done [at=<epoch>]: PR {url} checks green review tier: <the brief's Review tier value>` and stop. You are finished.
+That CI-ready `done:` is accepted only when this copy's HEAD - your latest commit - is one the /no-mistakes run pushed, so commit nothing after the run; the check tests that commit, not merely that a branch moved.
+If you deliberately keep the PR a draft, append `paused [at=<epoch>]: {why the draft is held}` instead of done.

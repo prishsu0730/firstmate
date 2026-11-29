@@ -1,0 +1,6 @@
+== fm-brief.sh t-no-mistakes site --mode no-mistakes (FM_HOME=lab)
+138:2. Your ready report states the brief's review tier: `done [at=<epoch>]: PR {url} checks green review tier: <the brief's Review tier value, such as MEDIUM (Base)>`; any name of that same tier counts.
+180:Then append `done [at=<epoch>]: PR {url} checks green review tier: <the brief's Review tier value>` and stop. You are finished.
+== fm-brief.sh t-direct-PR site --mode direct-PR (FM_HOME=lab)
+135:2. Your ready report states the brief's review tier: `done [at=<epoch>]: PR {url} checks green review tier: <the brief's Review tier value, such as MEDIUM (Base)>`; any name of that same tier counts.
+147:Then append `done [at=<epoch>]: PR {url} review tier: <the brief's Review tier value>` to the status file and stop.

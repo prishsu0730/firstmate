@@ -1,0 +1,2 @@
+ok - pr= requires the recorded PR or a ready-signal terminal line, whatever its stamp, and never a scout
+all inactive reconciliation tests passed

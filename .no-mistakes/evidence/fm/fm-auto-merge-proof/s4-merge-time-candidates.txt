@@ -1,0 +1,4 @@
+## merge-time candidates at live head HEAD1=9817abdfee559abafeacaea46eb539293537834e
+59492e5b17965510e46cc4dff39cdd404f134ea7 add_test
+## merge-time candidates at newer live head 78f1afc79be669e138b53002bd3293d2918f67bc (green now stale)
+(empty above = refused)
