@@ -705,6 +705,29 @@ test_legacy_record_with_recorded_merged_pr_tears_down() {
   pass "a true legacy record with a recorded merged PR tears down without a branch lookup"
 }
 
+# A true legacy record whose live worktree still names its branch must pass the
+# branch lookup, since a newer open PR can share that branch.
+test_legacy_record_with_live_branch_and_newer_open_pr_refuses() {
+  local case_dir rc=0
+  case_dir=$(make_case legacy-recorded-merged-live-branch)
+  write_windowless_legacy_meta "$case_dir" no-mistakes ship
+  printf '%s\n' 'pr=https://github.com/example/repo/pull/543' \
+    'pr_head=0123456789abcdef0123456789abcdef01234567' >> "$case_dir/state/task-x1.meta"
+  wt_commit_file "$case_dir" feature.txt 'newer PR still open'
+  git -C "$case_dir/wt" push -q origin fm/task-x1
+  seed_backlog_in_flight "$case_dir"
+  add_gh_open_pr_lookup "$case_dir" merged-open
+  run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
+  expect_code 1 "$rc" "legacy-recorded-merged-live-branch: cleanup must refuse while the branch has an open PR"
+  assert_grep 'open PR #544' "$case_dir/stderr" "legacy-recorded-merged-live-branch: refusal must name the open PR"
+  assert_grep '--head fm/task-x1' "$case_dir/fakebin/gh-axi.calls" \
+    "legacy-recorded-merged-live-branch: lookup must ask about the worktree branch"
+  assert_present "$case_dir/state/task-x1.meta" "legacy-recorded-merged-live-branch: task metadata was lost"
+  [ "$(backlog_row_state "$case_dir")" = in_flight ] \
+    || fail "legacy-recorded-merged-live-branch: cleanup closed the backlog item"
+  pass "a true legacy record refuses while its live worktree branch has a newer open PR"
+}
+
 test_recorded_open_pr_without_worktree_and_with_force() {
   local case_dir rc=0
   case_dir=$(make_case recorded-open-pr-gone)
@@ -2258,6 +2281,7 @@ test_recorded_draft_pr_unreadable_forge_refuses
 test_recorded_closed_pr_with_newer_open_pr_refuses
 test_recorded_merged_pr_with_newer_open_pr_refuses
 test_legacy_record_with_recorded_merged_pr_tears_down
+test_legacy_record_with_live_branch_and_newer_open_pr_refuses
 test_recorded_open_pr_without_worktree_and_with_force
 test_missing_startup_source_refuses_before_cleanup
 test_unreadable_startup_source_refuses_before_cleanup
