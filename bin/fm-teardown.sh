@@ -3547,10 +3547,7 @@ unrecorded_pr_github_repo() {  # <remote-url>
   printf '%s' "$url"
 }
 
-# Only an exact zero count from an open-PR lookup for the task branch proves
-# the branch has no open PR. Any open PR, a lookup error, unreadable output, or
-# an unknown branch refuses. The repository is the project's own GitHub origin,
-# or, for any other origin, whatever gh-axi resolves from inside the project.
+# The task branch comes from branch=, else from the live worktree HEAD.
 ship_task_branch() {
   local branch
   branch=$(fm_meta_get "$META" branch)
@@ -3560,6 +3557,10 @@ ship_task_branch() {
   printf '%s' "$branch"
 }
 
+# Only an exact zero count from an open-PR lookup for the task branch proves
+# the branch has no open PR. Any open PR, a lookup error, unreadable output, or
+# an unknown branch refuses. The repository is the project's own GitHub origin,
+# or, for any other origin, whatever gh-axi resolves from inside the project.
 branch_open_pr_gate() {  # <what the task recorded>
   local recorded=$1 branch first number list args=() repo
   branch=$(ship_task_branch)
