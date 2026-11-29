@@ -585,7 +585,7 @@ The flag is a home-local preference and is not inherited by secondmate homes.
 
 A Claude Code primary chat that holds more than 150000 tokens of context refuses its next new prompt and says to start a fresh chat.
 The check is `bin/fm-fresh-chat-check.sh`, registered as a `UserPromptSubmit` hook in `.claude/settings.json`, so it runs only where new work starts and never interrupts a turn already under way.
-It reads the size from the usage fields of the newest main-thread assistant entry in the session transcript: input, cache-read, and cache-creation tokens.
+It reads the size from the usage fields of the newest main-thread assistant entry in the session transcript, skipping API error entries: input, cache-read, and cache-creation tokens.
 The limit is one value: `FM_FRESH_CHAT_LIMIT`, else the first line of local, gitignored `config/fresh-chat-limit`, else `150000`; `0` or `off` disables the alarm.
 Slash commands such as `/compact` and `/clear` always pass, and so does Firstmate operational input (a typed envelope, or a doorbell whose record sits in this home's operational inbox), so watcher and supervisor wakes keep arriving; automated turns (a prompt starting with `<task-notification>` or `Stop hook feedback:`) pass too, so a finished background job still reaches the chat; a crewmate or scout task worktree is never refused, so steering messages still arrive.
 A chat with nothing to measure yet, or one compacted since its newest assistant entry, is allowed silently.

@@ -186,6 +186,14 @@ test_compacted_chat_allows_new_work() {
   pass "a compacted chat takes new work until a later reply passes the limit"
 }
 
+test_api_error_entry_does_not_hide_size() {
+  write_transcript "$TMP_ROOT/api-error.jsonl" 170000
+  printf '{"type":"assistant","isSidechain":false,"isApiErrorMessage":true,"message":{"model":"<synthetic>","usage":{"input_tokens":0,"cache_read_input_tokens":0,"cache_creation_input_tokens":0,"output_tokens":0}}}\n' >> "$TMP_ROOT/api-error.jsonl"
+  run_check "$PRIMARY" "$(payload "$TMP_ROOT/api-error.jsonl" 'build the next thing')"
+  [ "$(decision)" = "block" ] || fail "a zero-usage API error entry must not hide a 170k chat: $OUT"
+  pass "an API error entry after a 170k reply still gets new work refused"
+}
+
 test_new_chat_allows_silently() {
   local f="$TMP_ROOT/new-chat.jsonl"
   printf '{"type":"user","message":{"role":"user","content":"hi"}}\n' > "$f"
@@ -260,6 +268,7 @@ test_automated_turns_pass
 test_missing_jq_steps_aside_once
 test_notice_survives_missing_or_unwritable_state
 test_compacted_chat_allows_new_work
+test_api_error_entry_does_not_hide_size
 test_new_chat_allows_silently
 test_limit_from_config_and_env
 test_unmeasurable_steps_aside_once

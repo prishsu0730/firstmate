@@ -132,7 +132,7 @@ used=$(perl -e '
 ' "$transcript" | jq -R -r '
   fromjson? |
   if .type == "system" and .subtype == "compact_boundary" then "no-usage", halt
-  elif .type == "assistant" and (.isSidechain | not) then
+  elif .type == "assistant" and (.isSidechain | not) and (.isApiErrorMessage | not) then
     (if (.message.usage? | type) == "object" then
       ((.message.usage.input_tokens // 0) + (.message.usage.cache_read_input_tokens // 0) + (.message.usage.cache_creation_input_tokens // 0))
     else "no-usage" end),
