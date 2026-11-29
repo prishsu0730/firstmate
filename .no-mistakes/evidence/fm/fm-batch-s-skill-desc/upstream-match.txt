@@ -1,0 +1,46 @@
+ 23 files changed, 37 insertions(+), 79 deletions(-)
+9d8
+< -  Generate a "pick up where I left off" fleet digest from firstmate's live fleet state.
+11c10
+< -  Plain /bearings is chat-only by default, /bearings file explicitly writes the dated data/status-report-<YYYY-MM-DD>.md artifact, and /bearings lavish additionally builds and arms the interactive fleet board; live PR enrichment remains opt-in and composes with the other modes.
+---
+> -  Plain /bearings is chat-only by default, /bearings flow adds the deeper flow analysis in chat, /bearings file explicitly writes the dated data/status-report-<YYYY-MM-DD>.md artifact, and /bearings lavish additionally builds and arms the interactive fleet board; live PR enrichment remains opt-in and composes with the other modes.
+14,16c13,14
+< +  Generate a "pick up where I left off" fleet digest.
+< +  Use when the captain invokes /bearings (plain, file, or lavish) or asks for a bearings report, morning brief, status report, catch-up, "where did I leave off", or "what's in the works".
+< +  Also use on a contributions check wake, when filing work linked to an upstream issue, and on a procevent lavish wake whose source id is the bearings board's.
+---
+> +  Use when the captain invokes /bearings (plain, flow, file, or lavish) or asks for a bearings report, morning brief, status report, catch-up, "where did I leave off", or "what's in the works".
+> +  Also use on a contributions check wake, when filing work linked to an upstream issue, and on a procevent lavish wake whose source id matches the stable bearings board path.
+21,33d18
+< -name: decision-hold-lifecycle
+< -description: >-
+< -  Renamed pointer kept for in-flight briefs: the decisions concept collapsed into "a task held for the captain".
+< -  Load captain-hold-lifecycle instead; this stub only redirects and will be removed one release after the collapse.
+< -user-invocable: false
+< -metadata:
+< -  internal: true
+< -
+< -# decision-hold-lifecycle (renamed)
+< -
+< -The separate decision concept was collapsed into the one primitive the captain cares about: a task held for the captain.
+< -Read and follow `.agents/skills/captain-hold-lifecycle/SKILL.md`; it owns the completion gate, the recorded-answer rule, and every command this skill used to describe.
+< -Where an older brief says `bin/fm-decision-hold.sh`, that command still works as a one-release compatibility shim over `bin/fm-captain-hold.sh`.
+38,40d22
+< -  Agent-only playbook for coordinating visible Codex Desktop threads alongside Firstmate without pretending they are a selectable shell backend.
+< -  Use before creating, reading, steering, archiving, debugging, or reviewing a Codex App visible thread for Firstmate work, and before responding to requests to make Codex App native to Firstmate.
+< +  Load before creating, reading, steering, archiving, debugging, or reviewing a Codex App visible thread for Firstmate work, and before responding to requests to make Codex App native to Firstmate.
+45,49d26
+< -description: Agent-only operator checklist for Firstmate's Orca runtime backend. Use when switching to Orca, spawning or supervising Orca-backed work, smoke-testing Orca backend behavior, debugging Orca task state, or reconciling Orca-backed task metadata.
+< +description: >-
+< +  Load when switching to Orca, spawning or supervising Orca-backed work, smoke-testing Orca backend behavior, debugging Orca task state, or reconciling Orca-backed task metadata.
+< -description: The firstmate-repository publication boundary. Load before dispatching, promoting, relaunching, or delivering any task whose project is the firstmate repository itself, when a firstmate bug or improvement idea surfaces in ordinary use, before granting or revoking upstream publication authority, and before deciding whether any push, pull request, issue, comment, or fork may reach firstmate's own upstream.
+< +description: Load before dispatching, promoting, relaunching, or delivering any task whose project is the firstmate repository itself, when a firstmate bug or improvement idea surfaces in ordinary use, before granting or revoking upstream publication authority, and before deciding whether any push, pull request, issue, comment, or fork may reach firstmate's own upstream.
+58d34
+< -  Agent-only reference for firstmate harness operations.
+60c36
+< -  Contains verified facts for claude, codex, opencode, pi, pi-signed, grok, kimi, cursor, gemini, muse, rovo, omp, agy, devin, commandcode, and polytoken.
+---
+> -  Contains verified facts for claude, codex, opencode, pi, pi-signed, grok, kimi, cursor, gemini, muse, rovo, omp, agy, and devin.
+61a38
+> +  Covers claude, codex, opencode, pi, pi-signed, grok, kimi, cursor, gemini, muse, rovo, omp, agy, and devin.

@@ -1,0 +1,5 @@
+$ new script on base-commit tree (skills before trim)
+digest: 13157 bytes, 1634 words
+AGENTS.md: 21759 bytes, 3073 words
+skills: 10156 bytes, 1438 words
+total: 45072 bytes, 6145 words

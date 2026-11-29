@@ -1,0 +1,6 @@
+$ FM_HOME=lab bin/fm-startup-size.sh
+digest: 13157 bytes, 1634 words
+AGENTS.md: 21759 bytes, 3073 words
+skills: 5654 bytes, 814 words
+total: 40570 bytes, 5521 words
+exit=0

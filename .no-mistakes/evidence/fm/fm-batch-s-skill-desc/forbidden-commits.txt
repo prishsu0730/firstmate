@@ -1,0 +1,3 @@
+forbidden upstream commits ancestry check
+7df545bf ancestor-of-HEAD exit=1 (1 = not included)
+a65dceee ancestor-of-HEAD exit=1 (1 = not included)
