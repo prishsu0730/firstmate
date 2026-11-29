@@ -97,9 +97,10 @@ test_fm_home_parameterization() {
   fi
   [ ! -e "$home_one/state/task-a.check.sh" ] || fail "a refused registration wrote a pr check"
   printf '%s\n' 'done [at=3]: PR https://github.com/example/repo/pull/1 checks green review tier: Base' >> "$home_one/state/task-a.status"
+  printf '%s\n' 'working [at=4]: answering a merge question' >> "$home_one/state/task-a.status"
   PATH="$home_one/fakebin:$PATH" FM_HOME="$home_one" FM_GUARD_GRACE=999999 \
     "$ROOT/bin/fm-pr-check.sh" task-a https://github.com/example/repo/pull/1 >/dev/null 2>/dev/null \
-    || fail "fm-pr-check refused the saved ready line with the review tier under FM_HOME"
+    || fail "fm-pr-check refused the saved ready line with the review tier behind a newer status line under FM_HOME"
   [ -f "$home_one/state/task-a.check.sh" ] || fail "pr check was not written under FM_HOME/state"
   [ ! -e "$home_two/state/task-a.check.sh" ] || fail "pr check leaked into another home"
   pass "FM_HOME parameterizes data and state paths"
