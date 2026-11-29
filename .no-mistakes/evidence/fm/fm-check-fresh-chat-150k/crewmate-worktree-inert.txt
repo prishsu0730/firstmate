@@ -1,0 +1,2 @@
+== linked task worktree (crewmate), 160k transcript, prompt 'new job' ==
+exit=0 (empty output = allowed)
