@@ -1,0 +1,10 @@
+## tracked entry: [ -z "${GROK_AGENT:-}${GROK_HOOK_EVENT:-}" ] || exit 0; exec "$CLAUDE_PROJECT_DIR"/bin/fm-fresh-chat-check.sh
+## 1 native Claude, 190010-token transcript:
+{"decision":"block","reason":"This chat holds about 190010 tokens of context, past the 150000 limit. Please start a fresh chat for new work. Work already under way keeps running."}
+exit=0
+## 2 grok 1.0.0 hook env (GROK_HOOK_EVENT set):
+exit=0 (no output expected)
+## 3 legacy GROK_AGENT env:
+exit=0 (no output expected)
+## 4 native Claude, 50010-token transcript:
+exit=0 (no output expected)
