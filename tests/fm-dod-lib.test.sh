@@ -726,7 +726,7 @@ MP_DONE_BASE="done [at=1]: PR $MP_URL checks green"
 test_bug_fix_without_red_green_log_refuses_done() {
   local reason rc
   merge_proof_fixture mp-nolog 'bug fix' Base
-  reason=$(merge_proof_accept "$MP_DONE_BASE review tier: base")
+  reason=$(merge_proof_accept "$MP_DONE_BASE")
   rc=$?
   [ "$rc" -eq 1 ] || fail "a bug fix with no red-green.log was accepted (exit $rc)"
   assert_contains "$reason" "merge proof missing, so done is refused" "refusal did not say the merge proof is missing"
@@ -739,7 +739,7 @@ test_marked_brief_with_no_type_refuses_done() {
   merge_proof_fixture mp-notype 'bug fix' Base
   grep -v '^Type:' "$MP_DATA/$MP_ID/brief.md" > "$MP_DATA/$MP_ID/brief.notype"
   mv "$MP_DATA/$MP_ID/brief.notype" "$MP_DATA/$MP_ID/brief.md"
-  reason=$(merge_proof_accept "$MP_DONE_BASE review tier: base")
+  reason=$(merge_proof_accept "$MP_DONE_BASE")
   rc=$?
   [ "$rc" -eq 1 ] || fail "a marked brief with no Type line was accepted (exit $rc)"
   assert_contains "$reason" "no Type line under '## Risk and review'" "refusal did not say the Type line is missing"
@@ -750,7 +750,7 @@ test_bug_fix_with_red_only_refuses_done() {
   local reason rc
   merge_proof_fixture mp-redonly 'bug fix' Base
   merge_proof_run "$MP_BASE" red 1
-  reason=$(merge_proof_accept "$MP_DONE_BASE review tier: base")
+  reason=$(merge_proof_accept "$MP_DONE_BASE")
   rc=$?
   [ "$rc" -eq 1 ] || fail "a bug fix with only a red run was accepted (exit $rc)"
   assert_contains "$reason" "failed at an ancestor of head $MP_HEAD and then passed" "refusal did not name the missing green run"
@@ -765,58 +765,36 @@ test_bug_fix_with_green_newer_than_a_stale_pr_head_accepts_done() {
   newer=$(git -C "$MP_WT" rev-parse HEAD)
   merge_proof_run "$MP_BASE" red 1
   merge_proof_run "$newer" green 0
-  merge_proof_accept "$MP_DONE_BASE review tier: base" >/dev/null \
-    || fail "a green run newer than the recorded pr_head refused done: $(merge_proof_accept "$MP_DONE_BASE review tier: base")"
+  merge_proof_accept "$MP_DONE_BASE" >/dev/null \
+    || fail "a green run newer than the recorded pr_head refused done: $(merge_proof_accept "$MP_DONE_BASE")"
   pass "a green run at a head newer than a stale pr_head accepts done:"
 }
 
-test_bug_fix_with_full_proof_and_tier_accepts_done() {
+test_bug_fix_with_full_proof_accepts_done() {
   merge_proof_fixture mp-full 'bug fix' Base
   merge_proof_run "$MP_BASE" red 1
   merge_proof_run "$MP_HEAD" green 0
-  merge_proof_accept "$MP_DONE_BASE review tier: base" >/dev/null \
-    || fail "complete merge proof refused done: $(merge_proof_accept "$MP_DONE_BASE review tier: base")"
-  pass "a bug fix with both runs and a stated tier accepts done:"
+  merge_proof_accept "$MP_DONE_BASE" >/dev/null \
+    || fail "complete merge proof refused done: $(merge_proof_accept "$MP_DONE_BASE")"
+  pass "a bug fix with both runs accepts done:"
 }
 
-test_ready_report_without_review_tier_refuses_done() {
-  local reason rc
-  merge_proof_fixture mp-notier 'bug fix' Base
-  merge_proof_run "$MP_BASE" red 1
-  merge_proof_run "$MP_HEAD" green 0
-  reason=$(merge_proof_accept "$MP_DONE_BASE")
-  rc=$?
-  [ "$rc" -eq 1 ] || fail "a ready report with no review tier was accepted (exit $rc)"
-  assert_contains "$reason" "review tier: base" "refusal did not show the tier line to add"
-  reason=$(merge_proof_accept "$MP_DONE_BASE review tier: plus")
-  rc=$?
-  [ "$rc" -eq 1 ] || fail "a ready report naming a different tier was accepted (exit $rc)"
-  merge_proof_accept "$MP_DONE_BASE review tier: MEDIUM (Base)" >/dev/null \
-    || fail "a ready report naming the brief's tier as MEDIUM (Base) was refused"
-  pass "a ready report that does not state the brief's review tier refuses done:"
-}
-
-test_feature_needs_the_tier_but_not_the_log() {
-  local reason rc
+test_feature_needs_no_red_green_log() {
   merge_proof_fixture mp-feature feature 'No Greptile'
-  reason=$(merge_proof_accept "$MP_DONE_BASE")
-  rc=$?
-  [ "$rc" -eq 1 ] || fail "a feature ready report with no tier was accepted (exit $rc)"
-  assert_not_contains "$reason" "red-green.log" "a non-bug-fix was asked for a red-green log"
-  merge_proof_accept "$MP_DONE_BASE review tier: no greptile" >/dev/null \
-    || fail "a feature with its tier stated was refused: $(merge_proof_accept "$MP_DONE_BASE review tier: no greptile")"
-  pass "a non-bug-fix needs the stated tier and no red-green.log"
+  merge_proof_accept "$MP_DONE_BASE" >/dev/null \
+    || fail "a feature with no red-green.log was refused: $(merge_proof_accept "$MP_DONE_BASE")"
+  pass "a non-bug-fix needs no red-green.log"
 }
 
 test_unreadable_type_or_tier_refuses_done() {
   local reason rc
   merge_proof_fixture mp-badtype 'wish' Base
-  reason=$(merge_proof_accept "$MP_DONE_BASE review tier: base")
+  reason=$(merge_proof_accept "$MP_DONE_BASE")
   rc=$?
   [ "$rc" -eq 1 ] || fail "an unrecognised Type was accepted (exit $rc)"
   assert_contains "$reason" "Type line is not recognised" "refusal did not name the Type line"
   merge_proof_fixture mp-badtier feature 'Whatever'
-  reason=$(merge_proof_accept "$MP_DONE_BASE review tier: whatever")
+  reason=$(merge_proof_accept "$MP_DONE_BASE")
   rc=$?
   [ "$rc" -eq 1 ] || fail "an unrecognised Review tier was accepted (exit $rc)"
   assert_contains "$reason" "Review tier line is not recognised" "refusal did not name the Review tier line"
@@ -839,13 +817,12 @@ test_merge_proof_gates_only_ship_done_lines_naming_a_pr() {
   pass "the merge proof gates only ship done: lines that name a PR"
 }
 
-test_bug_fix_with_full_proof_and_tier_accepts_done
+test_bug_fix_with_full_proof_accepts_done
 test_bug_fix_without_red_green_log_refuses_done
 test_marked_brief_with_no_type_refuses_done
 test_bug_fix_with_red_only_refuses_done
 test_bug_fix_with_green_newer_than_a_stale_pr_head_accepts_done
-test_ready_report_without_review_tier_refuses_done
-test_feature_needs_the_tier_but_not_the_log
+test_feature_needs_no_red_green_log
 test_unreadable_type_or_tier_refuses_done
 test_brief_without_merge_proof_heading_is_not_gated
 test_merge_proof_gates_only_ship_done_lines_naming_a_pr

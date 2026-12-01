@@ -483,28 +483,6 @@ test_pr_field_requires_recorded_pr_or_ready_signal_line() {
   pass "pr= requires the recorded PR or a ready-signal terminal line, whatever its stamp, and never a scout"
 }
 
-# A ready line that ends in the review tier the Merge proof asks for still
-# carries its PR, in both the CI-green and the direct-PR shape. These cases
-# get their own world so one scan stays well inside its time budget.
-test_pr_field_accepts_ready_line_with_review_tier() {
-  local id tiered_key direct_key
-  make_world pr-tier-tail; bind_secondmate local
-  write_child "$MATE" tiered 'done [at=1]: PR https://example.test/owner/repo/pull/88 checks green review tier: MEDIUM (Base)'
-  write_child "$MATE" direct 'done [at=1]: PR https://example.test/owner/repo/pull/99 review tier: MEDIUM (Base)'
-  for id in tiered direct; do
-    awk '$0 !~ /^pr=/' "$MATE/state/$id.meta" > "$MATE/state/$id.meta.tmp"
-    mv "$MATE/state/$id.meta.tmp" "$MATE/state/$id.meta"
-  done
-  FM_FAKE_CREW_STATE='unknown' run_reconcile "$MATE"
-  tiered_key=$(reported_outcome_key "$MATE" tiered 'done') || fail "tiered ready receipt key missing"
-  direct_key=$(reported_outcome_key "$MATE" direct 'done') || fail "tiered direct-PR receipt key missing"
-  sed -E 's/ \[at=[0-9]+\]//' "$MAIN/state/mate.status" | grep -Fxq "done [key=$tiered_key]: child tiered done: PR https://example.test/owner/repo/pull/88 checks green review tier: MEDIUM (Base) pr=https://example.test/owner/repo/pull/88 mode=no-mistakes yolo=off" \
-    || fail "a ready line ending in a review tier lost its PR: $(cat "$MAIN/state/mate.status")"
-  sed -E 's/ \[at=[0-9]+\]//' "$MAIN/state/mate.status" | grep -Fxq "done [key=$direct_key]: child direct done: PR https://example.test/owner/repo/pull/99 review tier: MEDIUM (Base) pr=https://example.test/owner/repo/pull/99 mode=no-mistakes yolo=off" \
-    || fail "a direct-PR ready line ending in a review tier lost its PR: $(cat "$MAIN/state/mate.status")"
-  pass "pr= is kept when a ready-signal line ends in a review tier"
-}
-
 # If a terminal ledger line lands while the authoritative state read is in
 # flight, the ledger path remains the single owner on the next poll.
 test_terminal_line_during_state_read_yields_to_ledger_delivery() {
@@ -1084,7 +1062,6 @@ test_inactive_receipt_ignores_later_status_prose
 test_busy_child_does_not_starve_later_ledger_outcomes
 test_secondmate_ledger_delivery_carries_report_and_failure
 test_pr_field_requires_recorded_pr_or_ready_signal_line
-test_pr_field_accepts_ready_line_with_review_tier
 test_terminal_line_during_state_read_yields_to_ledger_delivery
 test_terminal_line_after_inactive_delivery_is_not_reported_twice
 test_progress_after_inactive_delivery_starts_a_new_event

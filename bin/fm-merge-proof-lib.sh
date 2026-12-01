@@ -13,14 +13,13 @@
 # A ship brief that carries the "# Merge proof" section (fm_merge_proof_block)
 # opts in to the done gate: its `done:` naming a pull request is refused until
 # a bug fix's red-green.log holds a red run at an ancestor of the head and a
-# later green run of the same test, and until the ready report states the
-# brief's review tier. The done gate does not bind the green run to a head,
+# later green run of the same test, and until the brief's Type and Review tier
+# lines can be read. The done gate does not bind the green run to a head,
 # because the head the pipeline pushes may not be known here yet;
 # bin/fm-pr-merge.sh still needs the green run at the live pull request head.
-# The tier statement lets firstmate order the review the tier needs as soon as
-# the pull request is ready, instead of meeting that refusal at merge time. The
-# review line itself is never written here or by the worker: bin/fm-pr-merge.sh
-# accepts one only from a reviewer other than the shipping task.
+# The review line the tier needs is not checked here: it is still owed at merge
+# time, and bin/fm-pr-merge.sh accepts one only from a reviewer other than the
+# shipping task, so neither this gate nor the worker writes it.
 # A brief without the heading (older tasks, promoted scouts) is never gated.
 
 # shellcheck source=bin/fm-brief-heading-lib.sh
@@ -81,11 +80,11 @@ fm_merge_proof_red_green_candidates() {  # <log> <pr-url> <head> [<any-green>]
 
 # The problems that would stop this pull request at merge time, found now from
 # local facts only: one line per problem on stdout, nothing when the proof is
-# complete. <note> is the done note, <head> the commit the red run must be an
-# ancestor of. Each problem line names the fix.
-fm_merge_proof_problems() {  # <brief> <log> <worktree> <pr-url> <head> <note>
-  local brief=$1 log=$2 wt=$3 url=$4 head=$5 note=$6
-  local lines count class tier_lines tier_value tier_needed stated candidates sha test_id found
+# complete. <head> is the commit the red run must be an ancestor of. Each
+# problem line names the fix.
+fm_merge_proof_problems() {  # <brief> <log> <worktree> <pr-url> <head>
+  local brief=$1 log=$2 wt=$3 url=$4 head=$5
+  local lines count class tier_lines candidates sha test_id found
   lines=$(fm_merge_proof_risk_lines "$brief" Type)
   count=$(printf '%s' "$lines" | grep -c . || true)
   class=other
@@ -123,18 +122,8 @@ EOF
     printf '%s\n' "the brief must hold exactly one Review tier line under '## Risk and review'; firstmate must fix it"
     return 0
   fi
-  tier_value=$(fm_brief_review_tier_normalize "${tier_lines#Review tier:}")
-  if ! tier_needed=$(fm_brief_review_tier_needed "${tier_lines#Review tier:}"); then
-    printf '%s\n' "the brief's Review tier line is not recognised; firstmate must set it to one of $FM_BRIEF_REVIEW_TIER_ACCEPTED"
-    return 0
-  fi
-  stated=$(printf '%s' "$note" | tr '[:upper:]' '[:lower:]')
-  case $stated in
-    *"review tier:"*) stated=$(fm_brief_review_tier_needed "${stated##*review tier:}") || stated= ;;
-    *) stated= ;;
-  esac
-  [ "$stated" = "$tier_needed" ] \
-    || printf '%s\n' "the ready report does not state the brief's review tier; add 'review tier: $tier_value' after the PR URL, copied from the brief's Review tier line, so firstmate orders the review at once"
+  fm_brief_review_tier_needed "${tier_lines#Review tier:}" >/dev/null \
+    || printf '%s\n' "the brief's Review tier line is not recognised; firstmate must set it to one of $FM_BRIEF_REVIEW_TIER_ACCEPTED"
 }
 
 # The brief section that tells the worker what the done gate needs. <root> is
@@ -147,8 +136,7 @@ Your \`done:\` that names a PR is refused until the merge proof exists, because 
 1. A bug fix (the \`Type:\` line under \`## Risk and review\`) needs \`$data/$id/red-green.log\` to hold both runs before you report done.
    Save the red run while you build: write the test first and run it on the merge base before your fix; a test file that does not exist there exits 127 and does not count, so run the new test file against the old code.
    Save the green run of the same command at the final PR head after the pipeline reports CI green; done needs the green run, and the merge needs it at the final PR head. The \`$root/bin/fm-pr-merge.sh\` header owns the line format.
-2. Your ready report states the brief's review tier: \`done [at=<epoch>]: PR {url} checks green review tier: <the brief's Review tier value, such as MEDIUM (Base)>\`; any name of that same tier counts.
-   A direct-PR report drops \`checks green\`.
-3. Never write a review line. A reviewer other than you appends it; firstmate orders that review when it reads your tier.
+2. The review line the brief's Review tier needs is still owed at merge time; done does not check it.
+   Never write a review line yourself. Only a reviewer other than you may append it.
 EOF
 }

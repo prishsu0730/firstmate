@@ -6,7 +6,7 @@
 # receives. Both paths must hand the worker the same contract: a promoted
 # no-mistakes worker that never received the ask-user escalation rule or the
 # `--yes` ban is the exact delivery hole this single owner exists to close.
-# fm_dod_block <no-mistakes|direct-PR|local-only> <task-id> [branch] [<forge>] [<base>] [merge-proof]
+# fm_dod_block <no-mistakes|direct-PR|local-only> <task-id> [branch] [<forge>] [<base>]
 # prints the block on stdout with no trailing blank line. The caller validates the
 # mode; an unknown mode is refused rather than silently rendered as the pipeline
 # contract.
@@ -418,10 +418,9 @@ There is no pull request, no \`gh-axi\` call, and no forge CI result to report: 
 EOF
 }
 
-fm_dod_block() {  # <mode> <task-id> [branch] [<forge>] [<base>] [merge-proof]
+fm_dod_block() {  # <mode> <task-id> [branch] [<forge>] [<base>]
   local mode=$1 id=$2 forge=${4:-none} base=${5:-}
-  local branch=${3:-fm/$id} pr_base='' nm_base='' base_q tier_tail=''
-  [ "${6:-}" != merge-proof ] || tier_tail=" review tier: <the brief's Review tier value>"
+  local branch=${3:-fm/$id} pr_base='' nm_base='' base_q
   fm_forge_valid_for_mode "$forge" "$mode" fm_dod_block || return 1
   fm_base_branch_valid "$base" "$mode" "$forge" fm_dod_block || return 1
   if [ -n "$base" ]; then
@@ -486,7 +485,7 @@ The task is complete only when committed on your branch.
 When it is implemented and committed, push your branch and open a PR with \`gh-axi\` that is ready for review, not a draft$pr_base.
 Before you report done, read the PR back from the forge and confirm it is not a draft (\`gh-axi pr view <number>\` must print \`draft: no\`, where <number> is the PR number from your PR URL); if it is a draft, mark it ready with \`gh-axi pr ready <number>\`.
 A draft cannot be merged, so a done report on one leaves the merge unasked.
-Then append \`done [at=<epoch>]: PR {url}$tier_tail\` to the status file and stop.
+Then append \`done [at=<epoch>]: PR {url}\` to the status file and stop.
 That \`done:\` is accepted only when this copy's HEAD - your latest commit - is pushed to your PR branch; the check tests that commit, not merely that a branch moved.
 If you deliberately keep the PR a draft, append \`paused [at=<epoch>]: {why the draft is held}\` instead of done.
 Do NOT run /no-mistakes. The configured merge authority decides whether to merge the PR; firstmate relays the outcome.
@@ -521,7 +520,7 @@ EOF
 
 After /no-mistakes reports CI green (the CI-ready return point - do not wait for it to keep monitoring in the background until merge), read the PR back from the forge and confirm it is not a draft (\`gh-axi pr view <number>\` must print \`draft: no\`, where <number> is the PR number from your PR URL); if it is a draft, mark it ready with \`gh-axi pr ready <number>\`.
 A draft cannot be merged, so a done report on one leaves the merge unasked.
-Then append \`done [at=<epoch>]: PR {url} checks green$tier_tail\` and stop. You are finished.
+Then append \`done [at=<epoch>]: PR {url} checks green\` and stop. You are finished.
 That CI-ready \`done:\` is accepted only when this copy's HEAD - your latest commit - is one the /no-mistakes run pushed, so commit nothing after the run; the check tests that commit, not merely that a branch moved.
 If you deliberately keep the PR a draft, append \`paused [at=<epoch>]: {why the draft is held}\` instead of done.
 EOF
@@ -731,8 +730,8 @@ fm_dod_data_dir() {  # <state>
 
 # 0 unless a ship done: naming a pull request leaves the merge proof its brief
 # promised missing: a bug fix's red-green.log without a red run at an ancestor
-# of the head and a later green run of the same test, or a ready report that
-# does not state the brief's review tier. Only a brief carrying the "# Merge
+# of the head and a later green run of the same test, or a brief whose Type or
+# Review tier line cannot be read. Only a brief carrying the "# Merge
 # proof" section is checked, and only when the caller names the task; stdout
 # then holds a one-line reason. The head is the recorded pr_head= when meta holds
 # one, else the worker copy's HEAD; the green run is not bound to it, because
@@ -740,21 +739,20 @@ fm_dod_data_dir() {  # <state>
 # read happens here, and a
 # Gerrit change or a done naming no PR is left to the other gates.
 fm_dod_accept_merge_proof() {  # <kind> <worktree> <line> <state> <id> <meta>
-  local kind=$1 wt=$2 line=$3 state=$4 id=$5 meta=$6 data brief url note head problems
+  local kind=$1 wt=$2 line=$3 state=$4 id=$5 meta=$6 data brief url head problems
   [ "$kind" = ship ] && [ "$(status_line_verb "$line")" = "done" ] || return 0
   [ -n "$state" ] && [ -n "$id" ] || return 0
   data=$(fm_dod_data_dir "$state")
   brief=$data/$id/brief.md
   fm_merge_proof_enforced "$brief" || return 0
-  note=$(status_line_note "$line")
-  url=$(fm_dod_pr_url_from_done_note "$note") || return 0
+  url=$(fm_dod_pr_url_from_done_note "$(status_line_note "$line")") || return 0
   fm_pr_url_parse "$url" && [ "$FM_PR_PROVIDER" != gerrit ] || return 0
   head=$(fm_dod_meta_value "$meta" pr_head | tr '[:upper:]' '[:lower:]')
   if ! fm_pr_head_valid "$head"; then
     head=$(git -C "$wt" rev-parse --verify HEAD 2>/dev/null | tr '[:upper:]' '[:lower:]') || head=
   fi
   fm_pr_head_valid "$head" || head=unresolved
-  problems=$(fm_merge_proof_problems "$brief" "$data/$id/red-green.log" "$wt" "$url" "$head" "$note")
+  problems=$(fm_merge_proof_problems "$brief" "$data/$id/red-green.log" "$wt" "$url" "$head")
   [ -n "$problems" ] || return 0
   printf '%s\n' "merge proof missing, so done is refused: $(printf '%s' "$problems" | tr '\n' ';' | sed 's/;$//; s/;/; /g')"
   return 1

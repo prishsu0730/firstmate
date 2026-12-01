@@ -141,10 +141,9 @@
 # numbered or bulleted brief item to a commit or file, and a ship `done:` is
 # refused until it does (contract owned by bin/fm-scope-map-lib.sh).
 # Ship scaffolds that publish a PR to a GitHub or GitLab forge also carry a
-# "# Merge proof" section: a bug fix's red-green.log and the review tier in the
-# ready report are checked when the worker reports done, so a missing proof stops
-# the ready report instead of the merge (contract owned by
-# bin/fm-merge-proof-lib.sh).
+# "# Merge proof" section: a bug fix's red-green.log is checked when the worker
+# reports done, so a missing log stops the ready report instead of the merge
+# (contract owned by bin/fm-merge-proof-lib.sh).
 # Scaffolds carry no role scope: fm-spawn.sh supplies fm_brief_worker_role from
 # fm-dod-lib.sh to every ship/scout launch brief, so this file never becomes a
 # second owner of a contract that must stay current across relaunches.
@@ -794,6 +793,7 @@ case "$MODE" in
     ;;
 esac
 RULE1=$(fm_ship_rule_one "$MODE" "$ID" "$BRANCH" "$FORGE" "$BASE_BRANCH") || exit 1
+DOD=$(fm_dod_block "$MODE" "$ID" "$BRANCH" "$FORGE" "$BASE_BRANCH") || exit 1
 SCOPE_MAP=$(fm_scope_map_block "$FM_ROOT" "$DATA" "$ID")
 PR_CLOSE_INSTRUCTION=
 if [ "$MODE" != local-only ]; then
@@ -804,14 +804,11 @@ fi
 # Empty where no merge follows a PR: local-only has none, and a Gerrit forge
 # merges on the server. Otherwise the block carries its own trailing blank line.
 MERGE_PROOF=
-DOD_PROOF=
 if [ "$MODE" != local-only ] && [ "$FORGE" = none ]; then
   MERGE_PROOF="$(fm_merge_proof_block "$FM_ROOT" "$DATA" "$ID")
 
 "
-  DOD_PROOF=merge-proof
 fi
-DOD=$(fm_dod_block "$MODE" "$ID" "$BRANCH" "$FORGE" "$BASE_BRANCH" "$DOD_PROOF") || exit 1
 
 # The task's file boundary: the validated list is recorded beside the brief for
 # bin/fm-file-boundary.sh, and the worker is told to run that checker. Empty

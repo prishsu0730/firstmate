@@ -167,26 +167,12 @@ fi
 MODE=$(grep '^mode=' "$META" | tail -1 | cut -d= -f2- || true)
 PROJECT=$(grep '^project=' "$META" | tail -1 | cut -d= -f2- || true)
 # The gate is asked about the ready report this task's worker was told to give;
-# retain its review-tier statement from the append-only status record. A
-# registration without that matching ready line still uses the mode's canonical
-# wording and is refused by the merge-proof gate when the brief opts in.
-DONE_LINE=
-if [ -f "$STATE/$ID.status" ]; then
-  while IFS= read -r STATUS_LINE || [ -n "$STATUS_LINE" ]; do
-    status_line_verb "$STATUS_LINE" STATUS_VERB
-    [ "$STATUS_VERB" = "done" ] || continue
-    DONE_URL=$(fm_dod_pr_url_from_done_note "$(status_line_note "$STATUS_LINE")") || continue
-    if [ "$DONE_URL" = "$URL" ]; then DONE_LINE=$STATUS_LINE; fi
-  done < "$STATE/$ID.status"
-fi
-if [ -z "$DONE_LINE" ]; then
-  # on a Gerrit change both publishing modes report the same published line.
-  case "$PROVIDER:$MODE" in
-    gerrit:*) DONE_LINE="done: PR $URL published for review" ;;
-    *:no-mistakes|*:) DONE_LINE="done: PR $URL checks green" ;;
-    *) DONE_LINE="done: PR $URL" ;;
-  esac
-fi
+# on a Gerrit change both publishing modes report the same published line.
+case "$PROVIDER:$MODE" in
+  gerrit:*) DONE_LINE="done: PR $URL published for review" ;;
+  *:no-mistakes|*:) DONE_LINE="done: PR $URL checks green" ;;
+  *) DONE_LINE="done: PR $URL" ;;
+esac
 if { [ -z "$PR_HEAD" ] || ! fm_dod_forge_head_is_named_head "$MODE"; } \
   && ! GATE_REASON=$(fm_dod_accept_ship_done "${KIND:-ship}" "$MODE" "$WT" "$PROJECT" "$DONE_LINE" "$STATE" "$ID" "$META"); then
   echo "error: $GATE_REASON" >&2
