@@ -1,0 +1,22 @@
+=== scenario: fake-unrecorded-open-draft 
+--- meta before:
+window=firstmate:fm-task-x1
+endpoint_task_id=task-x1
+worktree=/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.VTUTVK/wt
+project=/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.VTUTVK/projects/proj
+kind=ship
+mode=no-mistakes
+spawn_gen=lab-task-x1
+branch=fm/task-x1
+--- teardown exit: 1
+--- stderr:
+fm-gate-refuse: gate agent lifecycle permitted only against lab home /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.VTUTVK
+REFUSED: ship task task-x1 recorded no PR, but its branch fm/task-x1 still has open PR #543.
+Merge or close the PR first, or get explicit approval to discard, then --force.
+--- stdout (tail):
+--- gh-axi calls (synthetic forge only):
+pr list --state open --head fm/task-x1 --limit 1
+--- task record after: PRESENT
+--- backlog state after: in_flight
+--- worktree returned: no
+--- lab removed

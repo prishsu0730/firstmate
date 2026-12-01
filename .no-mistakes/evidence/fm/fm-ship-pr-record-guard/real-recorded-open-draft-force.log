@@ -1,0 +1,24 @@
+=== scenario: real-recorded-open-draft --force
+--- meta before:
+window=firstmate:fm-task-x1
+endpoint_task_id=task-x1
+worktree=/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.LfwAvn/wt
+project=/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.LfwAvn/projects/proj
+kind=ship
+mode=no-mistakes
+spawn_gen=lab-task-x1
+branch=fm/orca-per-workspace-env-20261201
+pr=https://github.com/kunchenguid/firstmate/pull/8916
+--- teardown exit: 0
+--- stderr:
+fm-gate-refuse: gate agent lifecycle permitted only against lab home /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.LfwAvn
+--- stdout (tail):
+proj: STUCK: on diverged main, 1250 commits behind origin/main - needs attention
+teardown task-x1 complete (window firstmate:fm-task-x1, worktree /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.LfwAvn/wt)
+Backlog: task-x1 is closed in /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-lab.LfwAvn/data/backlog.md. Run bin/fm-tasks-axi.sh ready for dependency-cleared candidates, check date gates, and dispatch only work whose blockers are gone and date is due.
+--- gh-axi calls (synthetic forge only):
+(real gh-axi used)
+--- task record after: REMOVED
+--- backlog state after: done
+--- worktree returned: yes
+--- lab removed

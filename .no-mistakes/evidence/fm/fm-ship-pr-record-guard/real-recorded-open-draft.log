@@ -1,0 +1,23 @@
+=== scenario: real-recorded-open-draft 
+--- meta before:
+window=firstmate:fm-task-x1
+endpoint_task_id=task-x1
+worktree=/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.KARdko/wt
+project=/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.KARdko/projects/proj
+kind=ship
+mode=no-mistakes
+spawn_gen=lab-task-x1
+branch=fm/orca-per-workspace-env-20261201
+pr=https://github.com/kunchenguid/firstmate/pull/8916
+--- teardown exit: 1
+--- stderr:
+fm-gate-refuse: gate agent lifecycle permitted only against lab home /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.KARdko
+REFUSED: ship task task-x1 still has open, unmerged PR https://github.com/kunchenguid/firstmate/pull/8916.
+Merge or close the PR first, or get explicit approval to discard, then --force.
+--- stdout (tail):
+--- gh-axi calls (synthetic forge only):
+(real gh-axi used)
+--- task record after: PRESENT
+--- backlog state after: in_flight
+--- worktree returned: no
+--- lab removed
