@@ -646,6 +646,13 @@ clock_bump() {
 case "$fault:$*" in
   # Advance once before the parallel read wave; its readers share this clock.
   reserve:'api repos/o/r/issues/9') clock_bump 6 ;;
+  # Slow reads that advance the shared clock instead of sleeping, so a loaded
+  # host cannot stretch them past the five-second read bound. One 3-second step
+  # each for the core read, the parallel wave (bumped by one member) and the
+  # final head read matches the wall-clock FORGE_LATENCY=3 timings.
+  slow-clock:'api repos/o/r/pulls/'[0-9]|slow-clock:'api repos/o/r/pulls/'[0-9][0-9]) clock_bump 3 ;;
+  slow-clock:'api repos/o/r/issues/'*'/comments?'*) clock_bump 3 ;;
+  slow-clock:'pr view '*) clock_bump 3 ;;
   slow-wave:'api repos/o/r/pulls/8') sleep 3 ;;
   slow-wave:'api repos/o/r/pulls/8/reviews?'*) sleep 6 ;;
   exhaust:'api repos/o/r/issues/8/comments?'*) clock_bump 100 ;;
@@ -961,13 +968,14 @@ test_unmeasured_url_does_not_starve_the_tail() {
   for task in delivery second third; do
     mutate_record "$home" "$task" '.records[0].checked_at="2026-09-16T07:55:00Z"'
   done
-  printf 'latency\n' > "$home/forge/fault"
+  printf 'slow-clock\n' > "$home/forge/fault"
   for cycle in 0 1 2 3 4 5; do
     at=$(jq -nr --arg now "$NOW" --argjson cycle "$cycle" '(($now | fromdateiso8601) + $cycle * 300) | todateiso8601')
-    started=$(/bin/date +%s)
-    out=$(with_home "$home" env FM_CONTRIBUTIONS_NOW="$at" FM_CONTRIBUTIONS_BUDGET=20 FORGE_LATENCY=3 "$ROOT/bin/fm-contributions.sh" poll) \
+    /bin/date +%s > "$home/forge/clock"
+    started=$(cat "$home/forge/clock")
+    out=$(with_home "$home" env FM_CONTRIBUTIONS_NOW="$at" FM_CONTRIBUTIONS_BUDGET=20 "$ROOT/bin/fm-contributions.sh" poll) \
       || fail 'sustained slow-read poll failed'
-    elapsed=$(( $(/bin/date +%s) - started ))
+    elapsed=$(( $(cat "$home/forge/clock") - started ))
     [ "$elapsed" -ge 9 ] && [ "$elapsed" -le 23 ] \
       || fail "slow successful poll did not respect its elapsed budget: $elapsed seconds"
     [ -z "$out" ] || fail "slow successful reads printed a wake: $out"
