@@ -655,11 +655,39 @@ concurrent_safe_family_jobs_max() {
   esac
 }
 
+# Members of an admitted family that its recorded proof never ran. They keep
+# the family for changed-file selection but stay serial until
+# `bin/fm-test-isolation-proof.sh --pool <family>` passes with them and
+# docs/fm-test-isolation-proof.md records it; then drop them from this list.
+list_awaiting_family_proof() {
+  cat <<'EOF'
+tests/fm-backlog-atomicity-part2.test.sh
+tests/fm-crew-state-part2.test.sh
+tests/fm-crew-state-part3.test.sh
+tests/fm-crew-state-part4.test.sh
+tests/fm-daemon-part2.test.sh
+tests/fm-daemon-part3.test.sh
+tests/fm-pr-merge-part2.test.sh
+tests/fm-pr-merge-part3.test.sh
+tests/fm-public-followup-part2.test.sh
+tests/fm-teardown-part2.test.sh
+tests/fm-test-size-budget.test.sh
+tests/fm-test-slot.test.sh
+tests/fm-turnend-guard-part2.test.sh
+tests/fm-watch-triage-part2.test.sh
+tests/fm-watch-triage-part3.test.sh
+tests/fm-watch-triage-part4.test.sh
+tests/fm-x-mode-part2.test.sh
+EOF
+}
+
 # A script may run under --jobs when it is individually proven isolated or is
-# an exact repository member of a family carrying a recorded concurrent proof.
+# an exact repository member of a family carrying a recorded concurrent proof
+# that is not still awaiting that family's proof.
 script_allows_concurrency() {
   local s=$1 family repo_script
   is_proven_isolated_script "$s" && return 0
+  grep -F -x -q -- "$s" < <(list_awaiting_family_proof) && return 1
   family=$(family_for_basename "$(basename "$s")")
   family_is_concurrent_safe "$family" || return 1
   while IFS= read -r repo_script; do
@@ -2449,7 +2477,7 @@ if [ "$JOBS" -gt 1 ] && [ "$AUTO_CONCURRENCY" -eq 0 ]; then
   fi
   for s in "${SCRIPTS[@]}"; do
     if ! script_allows_concurrency "$s"; then
-      die "--jobs $JOBS refused: $s is not in the proven-isolated set (see bin/fm-test-isolation-proof.sh --list) and its family has no recorded concurrent proof. Unproven stateful scripts stay serial."
+      die "--jobs $JOBS refused: $s is not in the proven-isolated set (see bin/fm-test-isolation-proof.sh --list) and no recorded concurrent proof of its family covers it. Unproven stateful scripts stay serial."
     fi
     if ! is_proven_isolated_script "$s"; then
       family=$(family_for_basename "$(basename "$s")")

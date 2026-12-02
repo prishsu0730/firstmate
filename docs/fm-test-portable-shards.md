@@ -35,6 +35,7 @@ Eleven scripts that each defined more than 80 cases were later split into `<name
 Their hints apportion each original script's `duration_ms` from main run [46809227042](https://github.com/prishsu0730/firstmate/actions/runs/46809227042) by the timestamps of its `ok -` case lines.
 They are estimates until a CI run of the split files supplies per-script samples.
 The `-partN` files run in the portable serial lane, because no concurrent isolation proof covers them.
+Local runs keep them serial too: `list_awaiting_family_proof` in `bin/fm-test-run.sh` holds them out of family concurrency until their family is proven again.
 `bin/fm-test-run.sh --check-size-budget` owns the case limit, and `tests/fm-test-size-budget.test.sh` enforces it.
 
 ## Parallel lanes

@@ -81,6 +81,7 @@ This record owns concurrent isolation evidence for the portable parallel candida
 `bin/fm-test-isolation-proof.sh --pool <family>` runs the same concurrent proof over a whole `bin/fm-test-run.sh` family, for a stateful family that stays serial on CI but can earn bounded local concurrency.
 A family is admitted to `list_concurrent_safe_families` in `bin/fm-test-run.sh` only by a passing proof recorded here.
 Admission is by family rather than by script, so a script that joins an admitted family afterwards runs concurrently on that family's recorded result without appearing in it.
+A script that joins an admitted family afterwards stays serial while `list_awaiting_family_proof` in `bin/fm-test-run.sh` names it; drop it from that list only when a new proof of its family passes with it and is recorded here.
 
 ### watcher-wake-lock: admitted
 
