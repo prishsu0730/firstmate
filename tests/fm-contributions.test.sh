@@ -643,11 +643,26 @@ clock_bump() {
   printf '%s\n' "$(( $(cat "$FORGE/clock") + $1 ))" > "$tmp"
   mv -f "$tmp" "$FORGE/clock"
 }
+# Slow reads cost budget on that clock, not wall time, so process startup on a
+# loaded host cannot push a successful read past the real five-second bound.
+# waves: each 3-second wave is charged once, by its core, reviews or head read.
+case "$fault:$*" in
+  waves:'api repos/o/r/pulls/8'|waves:'api repos/o/r/pulls/9'|waves:'api repos/o/r/pulls/10') clock_bump 3 ;;
+  waves:'api repos/o/r/pulls/'*'/reviews?'*|waves:'pr view '*) clock_bump 3 ;;
+esac
+# FORGE_TOGETHER: the six parallel pull reads answer only once all six have
+# started, so reading them one after another runs into the five-second bound.
+case "${FORGE_TOGETHER:-}:$*" in
+  1:'api repos/o/r/issues/8/comments?'*|1:'api repos/o/r/pulls/8/'*|1:'api repos/o/r/commits/'*|1:'api repos/o/r')
+    mktemp "$FORGE/started.XXXXXX" >/dev/null
+    while started=("$FORGE"/started.*); [ "${#started[@]}" -lt 6 ]; do sleep 0.05; done ;;
+esac
 case "$fault:$*" in
   # Advance once before the parallel read wave; its readers share this clock.
   reserve:'api repos/o/r/issues/9') clock_bump 6 ;;
-  slow-wave:'api repos/o/r/pulls/8') sleep 3 ;;
-  slow-wave:'api repos/o/r/pulls/8/reviews?'*) sleep 6 ;;
+  slow-wave:'api repos/o/r/pulls/8') clock_bump 3 ;;
+  # This read really hangs until the bound kills it, and costs those 5 seconds.
+  slow-wave:'api repos/o/r/pulls/8/reviews?'*) clock_bump 5; sleep 6 ;;
   exhaust:'api repos/o/r/issues/8/comments?'*) clock_bump 100 ;;
   fail-late:'api repos/o/r/pulls/8/reviews?'*) clock_bump 100; printf 'HTTP 502\n' >&2; exit 1 ;;
   fail:'api repos/o/r/pulls/8/reviews?'*) printf 'HTTP 502\n' >&2; exit 1 ;;
@@ -879,14 +894,15 @@ test_reservation_defers_later_url_when_fifteen_seconds_do_not_remain() {
   pass 'a later URL waits when fewer than fifteen seconds remain for its observation'
 }
 
-test_three_second_pr_reads_complete_fresh_in_one_cycle() { # 3-second reads: 8 sequential > 20s budget, parallel waves fit
+test_three_second_pr_reads_complete_fresh_in_one_cycle() { # 3-second waves fit 20s; the middle six must overlap
   local home out
   home=$(new_home three-second-pr)
   forge_home "$home"
   wrap_forge "$home"
   mutate_record "$home" delivery '.records[0].checked_at="2026-09-15T08:00:00Z" | .records[0].error="forge observation unavailable or changed during read"'
-  printf 'latency\n' > "$home/forge/fault"
-  out=$(with_home "$home" env FM_CONTRIBUTIONS_BUDGET=20 FORGE_LATENCY=3 "$ROOT/bin/fm-contributions.sh" poll) \
+  /bin/date +%s > "$home/forge/clock"
+  printf 'waves\n' > "$home/forge/fault"
+  out=$(with_home "$home" env FM_CONTRIBUTIONS_BUDGET=20 FORGE_TOGETHER=1 "$ROOT/bin/fm-contributions.sh" poll) \
     || fail 'a 3-second-read PR observation failed'
   [ -z "$out" ] || fail "a fresh 3-second-read PR observation woke: $out"
   jq -e --arg now "$NOW" '.records[0] | .checked_at == $now and .error == null' \
@@ -922,13 +938,14 @@ test_unmeasured_url_does_not_starve_the_tail() {
   record "$home" third 10 open mergeable
   mutate_record "$home" delivery '.records[0].checked_at="2026-09-15T08:00:00Z"'
   cp "$home/data/delivery/contributions.json" "$home/prior.json"
+  /bin/date +%s > "$home/forge/clock"
   printf 'slow-wave\n' > "$home/forge/fault"
   for cycle in 0 1 2; do
     at=$(jq -nr --arg now "$NOW" --argjson cycle "$cycle" '(($now | fromdateiso8601) + ($cycle + 1) * 300) | todateiso8601')
-    started=$(/bin/date +%s)
+    started=$(cat "$home/forge/clock")
     out=$(with_home "$home" env FM_CONTRIBUTIONS_NOW="$at" FM_CONTRIBUTIONS_BUDGET=20 "$ROOT/bin/fm-contributions.sh" poll) \
       || fail 'poll failed after an unmeasured first URL'
-    elapsed=$(( $(/bin/date +%s) - started ))
+    elapsed=$(( $(cat "$home/forge/clock") - started ))
     [ -z "$out" ] || fail "a poll after an unmeasured URL printed a wake: $out"
     [ "$elapsed" -le 23 ] || fail "poll exceeded its elapsed budget: $elapsed seconds"
     if [ "$cycle" -eq 0 ]; then
@@ -961,13 +978,14 @@ test_unmeasured_url_does_not_starve_the_tail() {
   for task in delivery second third; do
     mutate_record "$home" "$task" '.records[0].checked_at="2026-09-16T07:55:00Z"'
   done
-  printf 'latency\n' > "$home/forge/fault"
+  /bin/date +%s > "$home/forge/clock"
+  printf 'waves\n' > "$home/forge/fault"
   for cycle in 0 1 2 3 4 5; do
     at=$(jq -nr --arg now "$NOW" --argjson cycle "$cycle" '(($now | fromdateiso8601) + $cycle * 300) | todateiso8601')
-    started=$(/bin/date +%s)
-    out=$(with_home "$home" env FM_CONTRIBUTIONS_NOW="$at" FM_CONTRIBUTIONS_BUDGET=20 FORGE_LATENCY=3 "$ROOT/bin/fm-contributions.sh" poll) \
+    started=$(cat "$home/forge/clock")
+    out=$(with_home "$home" env FM_CONTRIBUTIONS_NOW="$at" FM_CONTRIBUTIONS_BUDGET=20 "$ROOT/bin/fm-contributions.sh" poll) \
       || fail 'sustained slow-read poll failed'
-    elapsed=$(( $(/bin/date +%s) - started ))
+    elapsed=$(( $(cat "$home/forge/clock") - started ))
     [ "$elapsed" -ge 9 ] && [ "$elapsed" -le 23 ] \
       || fail "slow successful poll did not respect its elapsed budget: $elapsed seconds"
     [ -z "$out" ] || fail "slow successful reads printed a wake: $out"
