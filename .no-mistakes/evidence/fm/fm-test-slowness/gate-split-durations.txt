@@ -1,0 +1,22 @@
+Gate baseline (bin/fm-nm-test.sh) per-script durations for this run; per-script limit 2100 s:
+FM_TEST_END 2026-12-02T10:35:11Z tests/fm-backend-herdr-part2.test.sh exit=0 duration_ms=370711 gate_skip=false
+FM_TEST_END 2026-12-02T10:36:17Z tests/fm-backend-herdr-part3.test.sh exit=0 duration_ms=65780 gate_skip=false
+FM_TEST_END 2026-12-02T10:37:15Z tests/fm-backend-herdr-part4.test.sh exit=0 duration_ms=56591 gate_skip=false
+FM_TEST_END 2026-12-02T10:38:02Z tests/fm-backend-herdr.test.sh exit=0 duration_ms=46191 gate_skip=false
+FM_TEST_END 2026-12-02T10:59:25Z tests/fm-crew-state-part2.test.sh exit=0 duration_ms=109771 gate_skip=false
+FM_TEST_END 2026-12-02T11:01:13Z tests/fm-crew-state-part3.test.sh exit=0 duration_ms=107503 gate_skip=false
+FM_TEST_END 2026-12-02T11:03:22Z tests/fm-crew-state-part4.test.sh exit=0 duration_ms=128151 gate_skip=false
+FM_TEST_END 2026-12-02T11:06:10Z tests/fm-crew-state.test.sh exit=0 duration_ms=167451 gate_skip=false
+FM_TEST_END 2026-12-02T11:23:46Z tests/fm-pr-merge-part2.test.sh exit=0 duration_ms=387336 gate_skip=false
+FM_TEST_END 2026-12-02T11:34:27Z tests/fm-pr-merge-part3.test.sh exit=0 duration_ms=639932 gate_skip=false
+FM_TEST_END 2026-12-02T11:41:55Z tests/fm-pr-merge.test.sh exit=0 duration_ms=446251 gate_skip=false
+FM_TEST_END 2026-12-02T12:23:30Z tests/fm-watch-arm.test.sh exit=129 duration_ms=42302 gate_skip=false
+FM_TEST_END 2026-12-02T12:31:26Z tests/fm-watch-triage-part2.test.sh exit=0 duration_ms=474765 gate_skip=false
+FM_TEST_END 2026-12-02T12:43:07Z tests/fm-watch-triage-part3.test.sh exit=0 duration_ms=700483 gate_skip=false
+FM_TEST_END 2026-12-02T12:54:45Z tests/fm-watch-triage-part4.test.sh exit=0 duration_ms=696912 gate_skip=false
+FM_TEST_END 2026-12-02T13:00:01Z tests/fm-watch-triage.test.sh exit=0 duration_ms=314608 gate_skip=false
+
+FM_TEST_END 2026-12-02T12:23:30Z tests/fm-watch-arm.test.sh exit=129 duration_ms=42302 gate_skip=false
+FM_TEST_SUMMARY total=1 failed=1 skipped_gate=0 duration_ms=42379
+3370:fm-nm-test: FAILED 1 of 42: tests/fm-watch-arm.test.sh
+4126:fm-nm-test: FAILED 1 of 42: tests/fm-watch-arm.test.sh

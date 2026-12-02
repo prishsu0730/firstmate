@@ -1,0 +1,18 @@
+$ bin/fm-test-run.sh --check-size-budget tests
+size budget ok: files=364 max=80
+exit=0
+tests/fm-pr-merge.test.sh test_fns=33
+tests/fm-pr-merge-part2.test.sh test_fns=70
+tests/fm-pr-merge-part3.test.sh test_fns=61
+tests/fm-crew-state.test.sh test_fns=5
+tests/fm-crew-state-part2.test.sh test_fns=55
+tests/fm-crew-state-part3.test.sh test_fns=65
+tests/fm-crew-state-part4.test.sh test_fns=65
+tests/fm-watch-triage.test.sh test_fns=52
+tests/fm-watch-triage-part2.test.sh test_fns=47
+tests/fm-watch-triage-part3.test.sh test_fns=28
+tests/fm-watch-triage-part4.test.sh test_fns=26
+tests/fm-backend-herdr.test.sh test_fns=38
+tests/fm-backend-herdr-part2.test.sh test_fns=70
+tests/fm-backend-herdr-part3.test.sh test_fns=70
+tests/fm-backend-herdr-part4.test.sh test_fns=52
