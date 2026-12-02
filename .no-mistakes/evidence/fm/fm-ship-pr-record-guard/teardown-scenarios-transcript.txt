@@ -1,0 +1,86 @@
+=== S1 incident: armed recorded PR still open, branch published
+  forge mode (view:list): open:open | teardown args: web-ship-543 
+  > REFUSED: ship task web-ship-543 still has open, unmerged PR https://github.com/example/site/pull/543.
+  > Merge or close the PR first, or get explicit approval to discard, then --force.
+  exit code: 1
+  task record: KEPT
+  backlog state: in_flight
+  forge call: pr view 543 --repo example/site
+
+=== S2 recorded PR merged, newer PR still open on same branch
+  forge mode (view:list): merged:open | teardown args: web-ship-543 
+  > REFUSED: ship task web-ship-543 recorded merged PR https://github.com/example/site/pull/543, but its branch fm/web-ship-543 still has open PR #544.
+  > Merge or close the PR first, or get explicit approval to discard, then --force.
+  exit code: 1
+  task record: KEPT
+  backlog state: in_flight
+  forge call: pr view 543 --repo example/site
+  forge call: pr list --repo example/site --state open --head fm/web-ship-543 --limit 1
+
+=== S3 recorded PR closed, newer PR still open on same branch
+  forge mode (view:list): closed:open | teardown args: web-ship-543 
+  > REFUSED: ship task web-ship-543 recorded closed PR https://github.com/example/site/pull/543, but its branch fm/web-ship-543 still has open PR #544.
+  > Merge or close the PR first, or get explicit approval to discard, then --force.
+  exit code: 1
+  task record: KEPT
+  backlog state: in_flight
+  forge call: pr view 543 --repo example/site
+  forge call: pr list --repo example/site --state open --head fm/web-ship-543 --limit 1
+
+=== S4 no pr= recorded, branch has an open PR
+  forge mode (view:list): open:open | teardown args: web-ship-543 
+  > REFUSED: ship task web-ship-543 recorded no PR, but its branch fm/web-ship-543 still has open PR #544.
+  > Merge or close the PR first, or get explicit approval to discard, then --force.
+  exit code: 1
+  task record: KEPT
+  backlog state: in_flight
+  forge call: pr list --state open --head fm/web-ship-543 --limit 1
+
+=== S5 recorded PR, forge unreachable
+  forge mode (view:list): unreachable | teardown args: web-ship-543 
+  > REFUSED: ship task web-ship-543 recorded PR https://github.com/example/site/pull/543, and the forge could not show that PR's state.
+  > Retry when GitHub is reachable, or get explicit approval to discard, then --force.
+  exit code: 1
+  task record: KEPT
+  backlog state: in_flight
+  forge call: pr view 543 --repo example/site
+
+=== S6 fork: origin is a fork, recorded PR upstream merged, open PR upstream only
+  > REFUSED: ship task web-ship-543 recorded merged PR https://github.com/upstream/site/pull/543, but its branch fm/web-ship-543 still has open PR #544.
+  > Merge or close the PR first, or get explicit approval to discard, then --force.
+  exit code: 1
+  task record: KEPT
+  backlog state: in_flight
+  forge call: pr view 543 --repo upstream/site
+  forge call: pr list --repo upstream/site --state open --head fm/web-ship-543 --limit 1
+
+=== S7 happy path: recorded PR merged, work landed on main, no open PR
+  > fm-gate-refuse: gate agent lifecycle permitted only against lab home /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-lab.scpS13
+  > site: synced 08d1fca..2b4506b
+  > teardown web-ship-543 complete (window firstmate:fm-web-ship-543, worktree /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-lab.scpS13/projects/s7/wt)
+  > Backlog: web-ship-543 is closed in /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-lab.scpS13/data/backlog.md. Run bin/fm-tasks-axi.sh ready for dependency-cleared candidates, check date gates, and dispatch only work whose blockers are gone and date is due.
+  exit code: 0
+  task record: REMOVED
+  backlog state: done
+  forge call: pr view 543 --repo example/site
+  forge call: pr list --repo example/site --state open --head fm/web-ship-543 --limit 1
+
+=== S8 --force with recorded PR still open (explicit discard)
+  forge mode (view:list): open:open | teardown args: web-ship-543 --force
+  exit code: 0
+  task record: REMOVED
+  backlog state: done
+
+=== S9 draft PR: fm-pr-check refuses the draft, then teardown runs
+  fm-pr-check exit code: 1
+  > error: https://github.com/example/site/pull/543 is a draft pull request; a draft cannot be merged, so merge monitoring would wait for an event that cannot occur - mark it ready for review and arm again, or declare a wait instead of done if the draft is deliberate
+  meta pr lines after pr-check:
+    project=/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-lab.scpS13/projects/s9/site
+    pr=https://github.com/example/site/pull/543
+  > REFUSED: ship task web-ship-543 still has open, unmerged PR https://github.com/example/site/pull/543.
+  > Merge or close the PR first, or get explicit approval to discard, then --force.
+  exit code: 1
+  task record: KEPT
+  backlog state: in_flight
+  forge call: pr view 543 --repo example/site
+
