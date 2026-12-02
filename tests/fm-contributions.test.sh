@@ -654,15 +654,21 @@ esac
 # started, so reading them one after another runs into the five-second bound.
 case "${FORGE_TOGETHER:-}:$*" in
   1:'api repos/o/r/issues/8/comments?'*|1:'api repos/o/r/pulls/8/'*|1:'api repos/o/r/commits/'*|1:'api repos/o/r')
+    # The stand-in bound never kills a reader, so the barrier carries its own
+    # failure limit: a sequential implementation fails here instead of hanging.
     mktemp "$FORGE/started.XXXXXX" >/dev/null
-    while started=("$FORGE"/started.*); [ "${#started[@]}" -lt 6 ]; do sleep 0.05; done ;;
+    while started=("$FORGE"/started.*); [ "${#started[@]}" -lt 6 ]; do
+      [ "$SECONDS" -lt 60 ] || { printf 'FORGE_TOGETHER: readers never overlapped\n' >&2; exit 1; }
+      sleep 0.05
+    done ;;
 esac
 case "$fault:$*" in
   # Advance once before the parallel read wave; its readers share this clock.
   reserve:'api repos/o/r/issues/9') clock_bump 6 ;;
   slow-wave:'api repos/o/r/pulls/8') clock_bump 3 ;;
-  # This read really hangs until the bound kills it, and costs those 5 seconds.
-  slow-wave:'api repos/o/r/pulls/8/reviews?'*) clock_bump 5; sleep 6 ;;
+  # This read hits its five-second bound: it costs those 5 seconds on the
+  # clock and reports the bound's own status, with no real wait to kill.
+  slow-wave:'api repos/o/r/pulls/8/reviews?'*) clock_bump 5; exit 124 ;;
   exhaust:'api repos/o/r/issues/8/comments?'*) clock_bump 100 ;;
   fail-late:'api repos/o/r/pulls/8/reviews?'*) clock_bump 100; printf 'HTTP 502\n' >&2; exit 1 ;;
   fail:'api repos/o/r/pulls/8/reviews?'*) printf 'HTTP 502\n' >&2; exit 1 ;;
@@ -682,7 +688,20 @@ SH
 #!/bin/sh
 if [ "$*" = +%s ] && [ -f "$FORGE/clock" ]; then cat "$FORGE/clock"; else exec /bin/date "$@"; fi
 SH
-  chmod +x "$home/fakebin/gh" "$home/fakebin/date"
+  # fm_run_timed calls `timeout -k 1 <seconds> <command...>`. This stand-in runs
+  # the command with no wall bound, so a loaded host cannot kill a read whose
+  # cost the fake clock already charges. Cases about a real kill remove it.
+  cat > "$home/fakebin/timeout" <<'SH'
+#!/usr/bin/env bash
+[ "$1" = -k ] && shift 2
+shift
+exec "$@"
+SH
+  chmod +x "$home/fakebin/gh" "$home/fakebin/date" "$home/fakebin/timeout"
+}
+
+real_read_bound() { # home: the case needs the real runner to kill a hung read
+  rm -f "$1/fakebin/timeout"
 }
 
 test_budget_exhaustion_keeps_prior_record() { # exhaust|stall
@@ -692,6 +711,7 @@ test_budget_exhaustion_keeps_prior_record() { # exhaust|stall
   wrap_forge "$home"
   mutate_record "$home" delivery '.records[0].checked_at="2026-09-15T08:00:00Z"'
   cp "$home/data/delivery/contributions.json" "$home/prior.json"
+  if [ "$mode" = stall ]; then real_read_bound "$home"; fi
   printf '%s\n' "$mode" > "$home/forge/fault"
   out=$(with_home "$home" "$ROOT/bin/fm-contributions.sh" poll) \
     || fail "poll failed when its budget ran out ($mode)"
@@ -916,6 +936,7 @@ test_slow_read_deadline_kill_is_budget_refusal() {
   wrap_forge "$home"
   mutate_record "$home" delivery '.records[0].checked_at="2026-09-15T08:00:00Z"'
   cp "$home/data/delivery/contributions.json" "$home/prior.json"
+  real_read_bound "$home"
   printf 'latency\n' > "$home/forge/fault"
   out=$(with_home "$home" env FM_CONTRIBUTIONS_BUDGET=20 FORGE_LATENCY=6 "$ROOT/bin/fm-contributions.sh" poll) \
     || fail 'poll failed on a deadline-killed slow read'
@@ -1014,6 +1035,7 @@ test_budget_is_cut_down_to_the_watcher_check_bound() {
   wrap_forge "$home"
   mutate_record "$home" delivery '.records[0].checked_at="2026-09-15T08:00:00Z"'
   cp "$home/data/delivery/contributions.json" "$home/prior.json"
+  real_read_bound "$home"
   printf 'hang\n' > "$home/forge/fault"
   out=$(with_home "$home" env FM_CHECK_TIMEOUT=6 "$ROOT/bin/fm-contributions.sh" poll) \
     || fail 'poll failed under a small watcher check bound'
