@@ -1,0 +1,3 @@
+not ok - a 3-second-read PR observation was not fresh within one cycle
+not ok - 1 contribution regressions
+exit=1 elapsed=309s
