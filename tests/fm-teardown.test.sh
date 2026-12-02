@@ -688,6 +688,41 @@ test_recorded_merged_pr_with_newer_open_pr_refuses() {
   pass "a recorded merged PR refuses while a newer open PR shares its branch"
 }
 
+# In a fork workflow origin is the fork, while the recorded PR lives upstream.
+# The branch lookup must ask the recorded PR's repository, where a newer open
+# PR from the same branch would be, not the fork origin.
+test_recorded_merged_pr_branch_lookup_uses_recorded_repo() {
+  local case_dir rc=0
+  case_dir=$(make_case recorded-merged-pr-fork)
+  write_meta "$case_dir" no-mistakes ship
+  printf '%s\n' 'branch=fm/task-x1' 'pr=https://github.com/upstream/repo/pull/543' \
+    'pr_head=0123456789abcdef0123456789abcdef01234567' >> "$case_dir/state/task-x1.meta"
+  wt_commit_file "$case_dir" feature.txt 'newer PR open upstream'
+  git -C "$case_dir/wt" push -q origin fm/task-x1
+  git -C "$case_dir/project" remote set-url origin https://github.com/fork/repo.git
+  seed_backlog_in_flight "$case_dir"
+  cat > "$case_dir/fakebin/gh-axi" <<'SH'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "${0%/*}/gh-axi.calls"
+case "${1:-} ${2:-} $*" in
+  "pr view "*) printf '%s\n' 'pull_request:' '  state: merged'; exit 0 ;;
+  "pr list "*"--repo upstream/repo "*) printf '%s\n' 'count: 1 of 1 total' \
+    'pull_requests[1]{number,title,state,author,draft,review}:' \
+    '  544,"follow-up",open,someone,no,none'; exit 0 ;;
+  "pr list "*) printf '%s\n' 'count: 0' 'pull_requests: []'; exit 0 ;;
+esac
+exit 1
+SH
+  chmod +x "$case_dir/fakebin/gh-axi"
+  run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
+  expect_code 1 "$rc" "recorded-merged-pr-fork: cleanup must refuse while the upstream branch has an open PR"
+  assert_grep 'open PR #544' "$case_dir/stderr" "recorded-merged-pr-fork: refusal must name the upstream open PR"
+  assert_present "$case_dir/state/task-x1.meta" "recorded-merged-pr-fork: task metadata was lost"
+  [ "$(backlog_row_state "$case_dir")" = in_flight ] \
+    || fail "recorded-merged-pr-fork: cleanup closed the backlog item"
+  pass "a recorded upstream PR's branch lookup asks the upstream repository"
+}
+
 # A true legacy record (no branch= and no spawn_gen) names no branch to ask
 # about, so a recorded merged PR still reaches the landed-work checks.
 test_legacy_record_with_recorded_merged_pr_tears_down() {
@@ -2280,6 +2315,7 @@ test_unrecorded_open_pr_with_branch_and_no_spawn_gen_refuses
 test_recorded_draft_pr_unreadable_forge_refuses
 test_recorded_closed_pr_with_newer_open_pr_refuses
 test_recorded_merged_pr_with_newer_open_pr_refuses
+test_recorded_merged_pr_branch_lookup_uses_recorded_repo
 test_legacy_record_with_recorded_merged_pr_tears_down
 test_legacy_record_with_live_branch_and_newer_open_pr_refuses
 test_recorded_open_pr_without_worktree_and_with_force

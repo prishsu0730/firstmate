@@ -3559,12 +3559,14 @@ ship_task_branch() {
 
 # Only an exact zero count from an open-PR lookup for the task branch proves
 # the branch has no open PR. Any open PR, a lookup error, unreadable output, or
-# an unknown branch refuses. The repository is the project's own GitHub origin,
-# or, for any other origin, whatever gh-axi resolves from inside the project.
-branch_open_pr_gate() {  # <what the task recorded>
-  local recorded=$1 branch first number list args=() repo
+# an unknown branch refuses. The repository is the given one, else the
+# project's own GitHub origin, or, for any other origin, whatever gh-axi
+# resolves from inside the project.
+branch_open_pr_gate() {  # <what the task recorded> [repo]
+  local recorded=$1 repo=${2:-} branch first number list args=()
   branch=$(ship_task_branch)
-  if repo=$(unrecorded_pr_github_repo "$(git -C "$PROJ" remote get-url origin 2>/dev/null)"); then
+  if [ -n "$repo" ] \
+      || repo=$(unrecorded_pr_github_repo "$(git -C "$PROJ" remote get-url origin 2>/dev/null)"); then
     args=(--repo "$repo")
   fi
   first=
@@ -3631,7 +3633,7 @@ if [ "$KIND" = ship ] && [ "$FORCE" != "--force" ] \
     exit 1
   fi
   if [ "$SHIP_TRUE_LEGACY_RECORD" != 1 ] || [ -n "$(ship_task_branch)" ]; then
-    branch_open_pr_gate "recorded $RECORDED_PR_STATE PR $PR_URL"
+    branch_open_pr_gate "recorded $RECORDED_PR_STATE PR $PR_URL" "$RECORDED_PR_REPO"
   fi
 fi
 
