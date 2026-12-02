@@ -138,6 +138,24 @@ test_bin_change_selects_its_colocated_test() {
   pass "bin/ change selects exactly the colocated test"
 }
 
+test_split_suite_parts_are_selected_together() {
+  local repo sel i
+  repo=$(make_fixture)
+  for i in fm-foo-part2 fm-backend-fm-be-part2 fm-big fm-big-part2 fm-big-part3; do
+    printf '#!/usr/bin/env bash\n' >"$repo/tests/$i.test.sh"
+  done
+  printf 'ORPHAN=bin/fm-orphan.sh\n' >"$repo/tests/fm-big-helpers.sh"
+  git_fx "$repo" add -A
+  git_fx "$repo" commit -qm split
+  git_fx "$repo" branch -f main HEAD
+  touch_and_commit "$repo" bin/fm-foo.sh bin/backends/fm-be.sh bin/fm-orphan.sh
+  sel=$(listed "$repo" --base main)
+  assert_equals "$(printf 'tests/%s.test.sh\n' fm-backend-fm-be-part2 fm-backend-fm-be \
+    fm-big-part2 fm-big-part3 fm-big fm-foo-part2 fm-foo | LC_ALL=C sort)" "$sel" \
+    "a split suite is selected with every part, by name or through its shared helpers"
+  pass "split suite parts are selected together"
+}
+
 test_test_change_selects_itself() {
   local repo sel
   repo=$(make_fixture)
@@ -430,6 +448,7 @@ test_test_failure_with_permission_words_still_fails
 test_reference_consumers_are_bounded
 
 test_bin_change_selects_its_colocated_test
+test_split_suite_parts_are_selected_together
 test_test_change_selects_itself
 test_selection_is_deduplicated_and_sorted
 test_extension_and_backend_mapping

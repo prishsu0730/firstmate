@@ -21,8 +21,10 @@
 #
 # Selection prefers a changed test itself, then a backend's
 # tests/fm-backend-<name>.test.sh, then tests/<basename>.test.sh.
-# Otherwise, references to the filename in tests/*.test.sh select up to eight
-# consumers, stable-sorted. Committed, uncommitted, and untracked changes count.
+# A source change selects that script and every <stem>-partN.test.sh beside it.
+# Otherwise, references to the filename in tests/*.test.sh, or in a split
+# suite's <stem>-helpers.sh, select up to eight consumers, stable-sorted; the
+# cap counts a split suite once. Committed, uncommitted, and untracked changes count.
 # Unmatched files (including references exceeding the cap) are named and add
 # tests/fm-nm-test-contract.test.sh and tests/fm-test-run.test.sh as fallback.
 # An empty diff uses the same fallback. No test family or suite walk runs.
@@ -53,8 +55,9 @@ ulimit -n 4096 2>/dev/null || true
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RUNNER="$ROOT/bin/fm-test-run.sh"
-# Per-script bound for the gate. tests/fm-watch-triage.test.sh runs 1564-1673s on
-# unchanged main, so 1500s timed out a passing suite; 2100s leaves headroom above it.
+# Per-script bound for the gate, kept far above any healthy script so that it
+# fails only a hang. Before the largest suites were split, one passing script ran
+# 1564-1673s on a busy host.
 PER_SCRIPT_TIMEOUT_SECS=2100
 FALLBACK_TESTS=(tests/fm-nm-test-contract.test.sh tests/fm-test-run.test.sh)
 
@@ -131,6 +134,28 @@ changed_paths() {
   git ls-files --others --exclude-standard 2>/dev/null || true
 }
 
+# A suite split into <stem>-partN.test.sh files is one subject with several files.
+suite_files() {  # <tests/stem.test.sh>
+  local part
+  printf '%s\n' "$1"
+  for part in "${1%.test.sh}"-part[0-9]*.test.sh; do
+    [ ! -f "$part" ] || printf '%s\n' "$part"
+  done
+}
+
+# Test scripts that name <name>, directly or through a split suite's helpers.
+reference_consumers() {  # <name>
+  local helpers suite
+  {
+    grep -Fl -- "$1" tests/*.test.sh 2>/dev/null
+    for helpers in tests/*-helpers.sh; do
+      suite=${helpers%-helpers.sh}.test.sh
+      [ -f "${suite%.test.sh}-part2.test.sh" ] || continue
+      ! grep -Fq -- "$1" "$helpers" || suite_files "$suite"
+    done
+  } | LC_ALL=C sort -u
+}
+
 focused_tests() {
   local path=$1 name candidate="" matches count
   name=$(basename "$path")
@@ -139,7 +164,10 @@ focused_tests() {
     bin/backends/*.sh) candidate="tests/fm-backend-${name%.sh}.test.sh" ;;
   esac
   if [ -n "$candidate" ] && [ -f "$ROOT/$candidate" ]; then
-    printf '%s\n' "$candidate"
+    case "$path" in
+      tests/*) printf '%s\n' "$candidate" ;;
+      *) suite_files "$candidate" ;;
+    esac
     return 0
   fi
   case "$path" in
@@ -147,11 +175,13 @@ focused_tests() {
     *) candidate= ;;
   esac
   if [ -n "$candidate" ] && [ -f "$ROOT/$candidate" ]; then
-    printf '%s\n' "$candidate"
+    suite_files "$candidate"
     return 0
   fi
-  matches=$(grep -Fl -- "$name" tests/*.test.sh 2>/dev/null | LC_ALL=C sort -u)
-  count=$(printf '%s\n' "$matches" | awk 'NF { n++ } END { print n+0 }')
+  matches=$(reference_consumers "$name")
+  # The cap counts subjects, so a split suite counts once.
+  count=$(printf '%s\n' "$matches" | sed 's/-part[0-9]*\.test\.sh$/.test.sh/' | LC_ALL=C sort -u |
+    awk 'NF { n++ } END { print n+0 }')
   if [ "$count" -gt 0 ] && [ "$count" -le 8 ]; then
     printf '%s\n' "$matches"
   else
