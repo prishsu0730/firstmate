@@ -1,0 +1,17 @@
+$ bin/fm-test-run.sh --check-size-budget tests   # this branch
+size budget ok: files=364 max=80
+exit=0
+
+$ bin/fm-test-run.sh --check-size-budget <base 157ac9c tests>
+over size budget: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/tmp.L6HseBsWR2/tests/fm-backend-herdr.test.sh defines 230 test functions (max 80)
+over size budget: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/tmp.L6HseBsWR2/tests/fm-backlog-atomicity.test.sh defines 100 test functions (max 80)
+over size budget: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/tmp.L6HseBsWR2/tests/fm-control-relaunch.test.sh defines 84 test functions (max 80)
+over size budget: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/tmp.L6HseBsWR2/tests/fm-crew-state.test.sh defines 190 test functions (max 80)
+over size budget: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/tmp.L6HseBsWR2/tests/fm-daemon.test.sh defines 140 test functions (max 80)
+over size budget: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/tmp.L6HseBsWR2/tests/fm-pr-merge.test.sh defines 164 test functions (max 80)
+over size budget: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/tmp.L6HseBsWR2/tests/fm-public-followup.test.sh defines 90 test functions (max 80)
+over size budget: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/tmp.L6HseBsWR2/tests/fm-teardown.test.sh defines 122 test functions (max 80)
+over size budget: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/tmp.L6HseBsWR2/tests/fm-turnend-guard.test.sh defines 89 test functions (max 80)
+over size budget: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/tmp.L6HseBsWR2/tests/fm-watch-triage.test.sh defines 153 test functions (max 80)
+over size budget: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/tmp.L6HseBsWR2/tests/fm-x-mode.test.sh defines 111 test functions (max 80)
+exit=1
