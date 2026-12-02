@@ -1,0 +1,4 @@
+$ fm-pr-check.sh ...   # Type: feature, no red-green.log
+Type: feature
+armed: state/bugfix-1.check.sh
+exit=0

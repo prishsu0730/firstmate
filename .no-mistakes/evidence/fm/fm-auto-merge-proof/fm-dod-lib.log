@@ -1,0 +1,46 @@
+FM_TEST_BEGIN 2026-12-02T05:59:32Z tests/fm-dod-lib.test.sh family=pure-contract-unit expected_gate_skip=none
+ok - scout done: is not gated
+ok - unpushed ship done: is refused
+ok - PR delivery done: without a PR URL is refused before and after push
+ok - no-mistakes done: with a PR URL is accepted
+ok - direct-PR done: with a PR URL still requires a pushed head
+ok - named head on a remote-tracking ref is accepted
+ok - a moved remote branch that lacks the named head is refused
+ok - a 40-hex token in the note is not the named head
+ok - a recorded merged PR satisfies the gate after prune
+ok - the merged-PR short-circuit applies only to the recorded PR the done line names
+ok - a forge-recorded head for the named PR is accepted without a local object
+ok - a direct-PR recorded head does not cover a later unpushed commit
+ok - no-mistakes CI-ready done: with extra text is gated
+ok - keyed and spaced ship done: lines are gated
+ok - local-only linked named branch is reachable from the project clone
+ok - local-only detached HEAD only in the disposable copy is refused
+ok - standalone local-only done: requires the named head in the project clone
+ok - non-done lines are not gated
+ok - fenced and indented Captain lines are not authorized intent
+ok - PR-based DoD draft check uses gh-axi
+ok - promotion keeps a scout's recorded base branch and refuses local-only for it
+ok - worker role names the skill and its fallback skill file
+ok - scope items number only the top-level intent and spec items
+ok - a partial scope map refuses done:
+ok - an absent scope map refuses done:
+ok - a full scope map accepts done:
+ok - scope map refs must be commits or files on the branch
+ok - a brief without the Scope map section is not gated
+ok - the scope map gates only ship done: lines
+ok - fm-scope-map.sh lists items and checks the map
+ok - fm-scope-map.sh refuses when no git worktree is available
+ok - a bug fix with both runs accepts done:
+ok - a bug fix with no red-green.log refuses done:
+ok - a brief with the Merge proof section and no Type line refuses done:
+ok - a bug fix with only a red run refuses done:
+ok - a green run at a head newer than a stale pr_head accepts done:
+ok - a non-bug-fix needs no red-green.log
+ok - an unrecognised Type or Review tier refuses done:
+ok - a brief without the Merge proof section is not gated
+ok - the merge proof gates only ship done: lines that name a PR
+all fm-dod-lib tests passed
+FM_TEST_END 2026-12-02T06:00:06Z tests/fm-dod-lib.test.sh exit=0 duration_ms=34012 gate_skip=false
+FM_TEST_SUMMARY total=1 failed=0 skipped_gate=0 duration_ms=35252
+FM_TEST_SUMMARY_FAMILY family=pure-contract-unit count=1 duration_ms=34012 failed=0
+FM_TEST_SLOWEST rank=1 script=tests/fm-dod-lib.test.sh duration_ms=34012

@@ -1,0 +1,5 @@
+fm-nm-test-contract exit 0
+fm-dod-lib exit 0
+fm-brief exit 0
+fm-contributions exit 1
+fm-secondmate-safety exit 0

@@ -1,0 +1,7 @@
+$ fm-pr-check.sh ...   # red run at merge base only, no green run
+https://github.com/o/site/pull/7|d088f8890edc739c6a16ed6545c27405100d2355|t1|red|1|node --test t1
+not ok 1
+WARNING: watcher still down (same stale episode; last beat: never, grace 300s) - full banner already printed this episode.
+error: merge proof missing, so done is refused: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.hr5UyB/data/bugfix-1/red-green.log holds no test that failed at an ancestor of head 6da995e9977b0b5c5a1aa5495a21bd29b47bc450 and then passed in a later run of the same test command;  append <pr-url>|<sha>|<test-id>|red|<nonzero exit>|<test-command> and <pr-url>|<pr-head-sha>|<test-id>|green|0|<test-command>, each followed by its captured output;  the merge needs the green run at the final pull request head
+exit=
+(exit status was 1; the zsh capture printed it blank)

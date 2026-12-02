@@ -1,0 +1,10 @@
+$ fm-pr-check.sh bugfix-1 https://github.com/o/site/pull/7   # bug fix, no red-green.log
+●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+●  WATCHER DOWN - SUPERVISION IS OFF
+●  1 task(s) in flight, but no watcher has a fresh beacon (last beat: never, grace 300s).
+●  Trust the emitted supervision protocol for this harness; do not use shell & for watcher repair.
+●  This is a supervision warning only; the guarded operation WILL still run.
+●  watcher supervision needs Stop-owned automatic recovery; inspect the hook registration and startup status before ending the turn.
+●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+error: merge proof missing, so done is refused: this bug fix has no readable /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.hr5UyB/data/bugfix-1/red-green.log;  run the new test on the merge base and on the final head and append each run to it
+exit=1

@@ -1,0 +1,14 @@
+$ fm-pr-check.sh ...   # red at merge base, green at head, same test command
+https://github.com/o/site/pull/7|d088f8890edc739c6a16ed6545c27405100d2355|t1|red|1|node --test t1
+not ok 1
+https://github.com/o/site/pull/7|6da995e9977b0b5c5a1aa5495a21bd29b47bc450|t1|green|0|node --test t1
+ok 1
+armed: state/bugfix-1.check.sh
+exit=0
+--- meta after
+kind=ship
+mode=direct-PR
+project=/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.hr5UyB/projects/site
+worktree=/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.hr5UyB/wt-bugfix-1
+branch=fm/bugfix-1
+pr=https://github.com/o/site/pull/7
