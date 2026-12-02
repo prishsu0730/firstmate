@@ -24,6 +24,9 @@
 #   fm-test-run.sh --concurrent-safe-family-jobs-max <name>
 #   fm-test-run.sh --list-lanes
 #   fm-test-run.sh --check-coverage
+#   fm-test-run.sh --check-size-budget [<dir>]
+#                   fail when one *.test.sh file under <dir> (default: tests)
+#                   defines more than 80 test_* functions; split such a file.
 #
 # Aggregation (no suite execution):
 #   fm-test-run.sh --aggregate-json <out.json> <lane.json> [more lane.json...]
@@ -223,6 +226,10 @@ PORTABLE_SERIAL_MAX_WEIGHT_MS=1200000
 # instead of silently. docs/fm-test-portable-shards.md owns the refresh.
 PORTABLE_SERIAL_MAX_UNHINTED_PERCENT=15
 
+# Most test_* functions one test script may define. A script is the unit the
+# per-script timeout bounds and the shards pack, so it must stay splittable.
+TEST_SIZE_BUDGET_MAX_FUNCTIONS=80
+
 usage() {
   awk '
     NR == 1 { next }
@@ -309,7 +316,7 @@ family_for_basename() {
     fm-test-load.test.sh|fm-timeout-lib.test.sh|\
     fm-tmux-submit-busy.test.sh|fm-trace-context-lib.test.sh|\
     fm-transition-lib.test.sh|\
-    fm-test-run.test.sh|fm-test-isolation-proof.test.sh)
+    fm-test-run.test.sh|fm-test-isolation-proof.test.sh|fm-test-size-budget.test.sh)
       printf '%s\n' pure-contract-unit
       ;;
     fm-daemon.test.sh|fm-guard-stale-banner.test.sh|fm-pi-watch-extension.test.sh|\
@@ -894,6 +901,7 @@ tests/fm-test-fixture-cleanup.test.sh 866
 tests/fm-test-fixtures.test.sh 1802
 tests/fm-test-isolation-proof.test.sh 2866
 tests/fm-test-load.test.sh 175
+tests/fm-test-size-budget.test.sh 3266
 tests/fm-timeout-lib.test.sh 10750
 tests/fm-tmux-agent-liveness.test.sh 3770
 tests/fm-tool-update-check.test.sh 14383
@@ -1133,6 +1141,23 @@ select_lane() {
       ;;
   esac
   [ "$found" -eq 1 ] || die "lane '$want' selected no tests"
+}
+
+check_size_budget() {  # <dir>
+  local dir=$1 script count files=0 over=0
+  for script in "$dir"/*.test.sh; do
+    [ -f "$script" ] || continue
+    files=$((files + 1))
+    count=$(grep -cE '^[[:space:]]*(function[[:space:]]+test_[A-Za-z0-9_]*|test_[A-Za-z0-9_]*[[:space:]]*\(\))' "$script") || true
+    if [ "$count" -gt "$TEST_SIZE_BUDGET_MAX_FUNCTIONS" ]; then
+      printf 'over size budget: %s defines %s test functions (max %s)\n' \
+        "$script" "$count" "$TEST_SIZE_BUDGET_MAX_FUNCTIONS" >&2
+      over=$((over + 1))
+    fi
+  done
+  [ "$files" -gt 0 ] || die "no *.test.sh files under $dir"
+  [ "$over" -eq 0 ] || return 1
+  printf 'size budget ok: files=%s max=%s\n' "$files" "$TEST_SIZE_BUDGET_MAX_FUNCTIONS"
 }
 
 run_coverage_guard() {
@@ -2127,6 +2152,15 @@ while [ "$#" -gt 0 ]; do
       CHECK_COVERAGE=1
       shift
       ;;
+    --check-size-budget)
+      shift
+      if [ "$#" -gt 0 ]; then
+        check_size_budget "$1"
+      else
+        check_size_budget tests
+      fi
+      exit $?
+      ;;
     --aggregate-json)
       [ "$#" -gt 1 ] || die "--aggregate-json requires an output path"
       AGGREGATE_OUT=$2
@@ -2230,7 +2264,8 @@ esac
 
 # Refuse before any suite is selected or run. The inspection modes execute
 # nothing: --list-families, --list-concurrent-safe-families, --list-lanes,
-# --check-coverage, --concurrent-safe-family-jobs-max and --aggregate-json have
+# --check-coverage, --check-size-budget, --concurrent-safe-family-jobs-max and
+# --aggregate-json have
 # already exited above, and --list/--list-scheduled print their selection and
 # exit below. An unset MODE still falls through to the usage error, so a caller
 # who named no selection mode is told that rather than this.
