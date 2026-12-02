@@ -128,6 +128,13 @@
 # home paths or backend selection. Direct invocations bypass this cleanup;
 # tests/lib.sh owns the inherited-path refusal for suites that source it.
 #
+# Runs that execute scripts hold one per-user, machine-wide test slot for their
+# whole duration, so concurrent runs from any worktree wait in line. Waiting
+# happens before the first script, so neither --per-script-timeout-secs nor
+# --max-wall-ms counts it. A runner started inside a holding run passes through.
+# FM_TEST_SLOT_FILE overrides the lock path (default /tmp/fm-test-slot.<uid>).
+# Without perl or a writable lock file the run proceeds with a warning.
+#
 # Family labels, the changed-file map, and production portable-shard composition
 # live in this script only (one owner). The proven-isolated candidate set remains
 # owned by bin/fm-test-isolation-proof.sh; portable parallel shards are a
@@ -314,7 +321,8 @@ family_for_basename() {
     fm-test-load.test.sh|fm-timeout-lib.test.sh|\
     fm-tmux-submit-busy.test.sh|fm-trace-context-lib.test.sh|\
     fm-transition-lib.test.sh|\
-    fm-test-run.test.sh|fm-test-isolation-proof.test.sh|fm-test-size-budget.test.sh)
+    fm-test-run.test.sh|fm-test-isolation-proof.test.sh|fm-test-size-budget.test.sh|\
+    fm-test-slot.test.sh)
       printf '%s\n' pure-contract-unit
       ;;
     fm-daemon.test.sh|fm-daemon-part2.test.sh|fm-daemon-part3.test.sh|fm-guard-stale-banner.test.sh|fm-pi-watch-extension.test.sh|\
@@ -979,6 +987,7 @@ tests/fm-test-fixtures.test.sh 1802
 tests/fm-test-isolation-proof.test.sh 2866
 tests/fm-test-load.test.sh 175
 tests/fm-test-size-budget.test.sh 3266
+tests/fm-test-slot.test.sh 12000
 tests/fm-timeout-lib.test.sh 10750
 tests/fm-timing-lib.test.sh 40
 tests/fm-tmux-agent-liveness.test.sh 3770
@@ -2514,6 +2523,54 @@ cleanup_run() {
 }
 
 trap cleanup_run EXIT
+
+# Take the machine-wide test slot, so runs from different worktrees queue instead
+# of slowing each other past the per-script bound. A detached holder keeps the
+# kernel lock while this runner lives, so a killed runner cannot leave it held and
+# no test process inherits it. A runner started by a test is already inside the
+# slot and passes through.
+acquire_test_slot() {
+  local lock ready holder announced=0 polls=0
+  [ -z "${FM_TEST_SLOT_HELD:-}" ] || return 0
+  lock=${FM_TEST_SLOT_FILE:-/tmp/fm-test-slot.$(id -u)}
+  ready="$RUN_TMP/slot-ready"
+  # shellcheck disable=SC2016  # Perl owns the variables in this program.
+  holder=$(
+    perl -MFcntl=:flock -e '
+      my ($lock, $ready, $owner, $dir) = @ARGV;
+      sub report { open my $r, ">", "$ready.tmp" or exit 1; print $r $_[0]; close $r; rename "$ready.tmp", $ready }
+      open my $f, "+>>", $lock or do { report("unavailable"); exit 0 };
+      until (flock $f, LOCK_EX | LOCK_NB) { exit 0 unless kill 0, $owner; select undef, undef, undef, 0.5 }
+      truncate $f, 0;
+      syswrite $f, "pid=$owner dir=$dir\n";
+      report("held");
+      select undef, undef, undef, 0.5 while kill 0, $owner;
+    ' "$lock" "$ready" "$$" "$ROOT" >/dev/null 2>&1 </dev/null &
+    echo $!
+  )
+  while [ ! -e "$ready" ]; do
+    if ! kill -0 "$holder" 2>/dev/null && [ ! -e "$ready" ]; then
+      log "machine-wide test slot unavailable (needs perl); running without it"
+      return 0
+    fi
+    polls=$((polls + 1))
+    if [ "$announced" -eq 0 ] && [ "$polls" -ge 10 ]; then
+      log "waiting for the machine-wide test slot held by $(cat "$lock" 2>/dev/null)"
+      announced=1
+    fi
+    sleep 0.2
+  done
+  if [ "$(cat "$ready")" != held ]; then
+    log "machine-wide test slot unavailable ($lock); running without it"
+    return 0
+  fi
+  export FM_TEST_SLOT_HELD=1
+}
+
+acquire_test_slot
+# The wait for the slot is not part of this run's measured duration.
+RUN_STARTED_ISO=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+RUN_STARTED_MS=$(now_ms)
 
 RUN_ID="fm-test-run-${RUN_STARTED_MS}-$$"
 TOTAL=0
