@@ -898,6 +898,7 @@ tests/fm-pi-seeded-home-trust-live-e2e.test.sh 45
 tests/fm-pi-watch-extension.test.sh 56515
 tests/fm-pi-windows-shell-invocation.test.sh 5121
 tests/fm-pipeline-spend.test.sh 1258
+tests/fm-pr-adopt.test.sh 29601
 tests/fm-pr-check-security.test.sh 300675
 tests/fm-pr-merge-part2.test.sh 112514
 tests/fm-pr-merge-part3.test.sh 248064
