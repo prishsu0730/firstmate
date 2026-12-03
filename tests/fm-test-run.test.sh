@@ -1242,7 +1242,9 @@ test_portable_serial_packing_budget_boundary() {
   repo="$tmp/repo"
   mkdir -p "$repo/bin" "$repo/tests"
   # Preserve the real inventory and packing policy without executing suites.
-  # Only the fixture's measured timing input changes at the boundary.
+  # Only the fixture's measured timing input changes at the boundary: the
+  # boundary script takes its weight and every other serial hint weighs 1ms,
+  # so no other script can join the boundary script's shard as the suite grows.
   while IFS= read -r script; do
     printf '#!/usr/bin/env bash\nexit 0\n' >"$repo/$script"
   done < <("$RUNNER" --list --all)
@@ -1254,11 +1256,18 @@ test_portable_serial_packing_budget_boundary() {
 from pathlib import Path
 import re, sys
 runner = Path(sys.argv[1])
-runner.write_text(re.sub(
-    r"(?m)^tests/fm-watch-triage\.test\.sh [0-9]+$",
+text = runner.read_text()
+start = text.index("portable_serial_weight_hints() {")
+end = text.index("\nEOF\n", start)
+hints = re.sub(r"(?m)^(tests/[^ ]+\.test\.sh) [0-9]+$", r"\1 1", text[start:end])
+hints, seeded = re.subn(
+    r"(?m)^tests/fm-watch-triage\.test\.sh 1$",
     f"tests/fm-watch-triage.test.sh {sys.argv[2]}",
-    runner.read_text(),
-))
+    hints,
+)
+if seeded != 1:
+    sys.exit("boundary script hint not found")
+runner.write_text(text[:start] + hints + text[end:])
 PY
     out=$(bash "$repo/bin/fm-test-run.sh" --check-coverage 2>&1) && rc=0 || rc=$?
     if [ "$weight" -eq 1200000 ]; then
