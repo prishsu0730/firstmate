@@ -1,80 +1,67 @@
 === S1: GNHF PR with no task record, land by URL ===
-$ fm-pr-land.sh https://github.com/example/repo/pull/812
-exit=1
-  err| error: no recorded local task owns https://github.com/example/repo/pull/812; remote homes require their own guarded landing
-  gh merge calls: 0
+error: no recorded local task owns https://github.com/example/repo/pull/812; remote homes require their own guarded landing
+[exit 1]
+gh merge calls: 0
 
-=== S2: adopt it, then land by URL (green, reviewed) ===
+=== S2: adopt then land (Base review tier, feature) ===
 $ fm-pr-adopt.sh gnhf-812 https://github.com/example/repo/pull/812
-exit=0
-  | adopted: https://github.com/example/repo/pull/812 is task gnhf-812; land it with bin/fm-pr-land.sh https://github.com/example/repo/pull/812
-  record: kind=adopted mode=no-mistakes pr=https://github.com/example/repo/pull/812 
+adopted: https://github.com/example/repo/pull/812 is task gnhf-812; land it with bin/fm-pr-land.sh https://github.com/example/repo/pull/812
+[exit 0]
+record:
+kind=adopted
+mode=no-mistakes
+pr=https://github.com/example/repo/pull/812
 $ fm-pr-land.sh https://github.com/example/repo/pull/812
-exit=0
-  out| resolved: https://github.com/example/repo/pull/812 belongs to task gnhf-812 in /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-pr-merge-tests.WDwwgJ/s1/home
-  out| armed: state/gnhf-812.check.sh
-  out| verified: https://github.com/example/repo/pull/812 is merged (state=MERGED, merged=true, isInMergeQueue=false)
-  err| ●  watcher supervision needs Stop-owned automatic recovery; inspect the hook registration and startup status before ending the turn.
-  err| verified: https://github.com/example/repo/pull/812 is open and mergeable, with every unwaived required check reported and every unwaived check green at head 8128128128128128128128128128128128128128
-  err| verified: review tier medium (base) met by 1 of 1 review(s) at head 8128128128128128128128128128128128128128
-  gh merge calls: 1
-  gh.log| pr merge 812 --repo example/repo --match-head-commit 8128128128128128128128128128128128128128 --squash
+resolved: https://github.com/example/repo/pull/812 belongs to task gnhf-812 in /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-pr-merge-tests.GtwIIy/s2/home
+verified: https://github.com/example/repo/pull/812 is open and mergeable, with every unwaived required check reported and every unwaived check green at head 8128128128128128128128128128128128128128
+verified: review tier medium (base) met by 1 of 1 review(s) at head 8128128128128128128128128128128128128128
+verified: https://github.com/example/repo/pull/812 is merged (state=MERGED, merged=true, isInMergeQueue=false)
+[exit 0]
+gh merge calls: 1
+pr merge 812 --repo example/repo --match-head-commit 8128128128128128128128128128128128128128 --squash
 
-=== S3: adopted PR with a red CI check ===
-$ fm-pr-land.sh https://github.com/example/repo/pull/812
-exit=1
-  out| resolved: https://github.com/example/repo/pull/812 belongs to task gnhf-812 in /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-pr-merge-tests.WDwwgJ/s3/home
-  out| armed: state/gnhf-812.check.sh
-  err| ●  watcher supervision needs Stop-owned automatic recovery; inspect the hook registration and startup status before ending the turn.
-  err| error: refusing to merge https://github.com/example/repo/pull/812
-  err| error: these checks are not green: ci
-  gh merge calls: 0
+=== S3: adopted bug fix, no red/green proof, then with proof ===
+adopted: https://github.com/example/repo/pull/812 is task gnhf-812; land it with bin/fm-pr-land.sh https://github.com/example/repo/pull/812
+[exit 0]
+error: refusing to merge https://github.com/example/repo/pull/812: task gnhf-812 is a bug fix with no red/green evidence in /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-pr-merge-tests.GtwIIy/s3/home/data/gnhf-812/red-green.log: no test failed at an ancestor (merge base 0120120120120120120120120120120120120120) and then passed at head 8128128128128128128128128128128128128128
+run the same test on the old code and on the fix, and append each run as one marker line followed by its captured output: https://github.com/example/repo/pull/812|0120120120120120120120120120120120120120|<test-id>|red|<nonzero exit>|<test-command> and https://github.com/example/repo/pull/812|8128128128128128128128128128128128128128|<test-id>|green|0|<test-command>
+[exit 1]
+gh merge calls: 0
+verified: https://github.com/example/repo/pull/812 is open and mergeable, with every unwaived required check reported and every unwaived check green at head 8128128128128128128128128128128128128128
+verified: bug fix https://github.com/example/repo/pull/812 names its root cause
+verified: bug fix https://github.com/example/repo/pull/812 has red/green evidence for test t1 (red at 0120120120120120120120120120120120120120, green at head 8128128128128128128128128128128128128128)
+verified: https://github.com/example/repo/pull/812 is merged (state=MERGED, merged=true, isInMergeQueue=false)
+[exit 0]
+gh merge calls: 1
 
-=== S4: adopted PR with no review yet ===
-$ fm-pr-land.sh https://github.com/example/repo/pull/812
-exit=1
-  out| resolved: https://github.com/example/repo/pull/812 belongs to task gnhf-812 in /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-pr-merge-tests.WDwwgJ/s4/home
-  out| armed: state/gnhf-812.check.sh
-  err| ●  watcher supervision needs Stop-owned automatic recovery; inspect the hook registration and startup status before ending the turn.
-  err| verified: https://github.com/example/repo/pull/812 is open and mergeable, with every unwaived required check reported and every unwaived check green at head 8128128128128128128128128128128128128128
-  err| error: refusing to merge https://github.com/example/repo/pull/812: review tier medium (base) needs 1 independent review at head 8128128128128128128128128128128128128128, found 0 in /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-pr-merge-tests.WDwwgJ/s4/home/data/gnhf-812/reviews
-  gh merge calls: 0
+=== S4: brief with no Type line ===
+error: the brief of task gnhf-812 needs exactly one 'Type:' line under '## Risk and review', so the merge cannot skip a gate: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-pr-merge-tests.GtwIIy/s4/home/data/gnhf-812/brief.md
+[exit 1]
+ls: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-pr-merge-tests.GtwIIy/s4/state/gnhf-812.meta: No such file or directory
+error: no recorded local task owns https://github.com/example/repo/pull/812; remote homes require their own guarded landing
+[exit 1]
+gh merge calls: 0
 
-=== S5: adopted bug fix with no red/green proof ===
-$ fm-pr-land.sh https://github.com/example/repo/pull/812
-exit=1
-  out| resolved: https://github.com/example/repo/pull/812 belongs to task gnhf-812 in /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-pr-merge-tests.WDwwgJ/s5/home
-  out| armed: state/gnhf-812.check.sh
-  err| ●  watcher supervision needs Stop-owned automatic recovery; inspect the hook registration and startup status before ending the turn.
-  err| verified: https://github.com/example/repo/pull/812 is open and mergeable, with every unwaived required check reported and every unwaived check green at head 8128128128128128128128128128128128128128
-  err| verified: bug fix https://github.com/example/repo/pull/812 names its root cause
-  err| error: refusing to merge https://github.com/example/repo/pull/812: task gnhf-812 is a bug fix with no red/green evidence in /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-pr-merge-tests.WDwwgJ/s5/home/data/gnhf-812/red-green.log: no test failed at an ancestor (merge base 0120120120120120120120120120120120120120) and then passed at head 8128128128128128128128128128128128128128
-  gh merge calls: 0
+=== S4b: brief with two Type lines / bad Type ===
+error: the brief of task gnhf-812 needs exactly one 'Type:' line under '## Risk and review', so the merge cannot skip a gate: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-pr-merge-tests.GtwIIy/s4b/home/data/gnhf-812/brief.md
+[exit 1]
+error: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-pr-merge-tests.GtwIIy/s4c/home/data/gnhf-812/brief.md has a Type that bin/fm-pr-merge.sh would refuse at merge (read 'bugs'); set the 'Type:' line under '## Risk and review' to 'bug fix' or a non-bug-fix type such as feature, docs, chore, or refactor
+[exit 1]
+ls: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-pr-merge-tests.GtwIIy/s4c/state/gnhf-812.meta: No such file or directory
 
-=== S6: adopt refusals ===
-$ fm-pr-adopt.sh gnhf-812 not-a-url
-exit=2
-  | error: usage: fm-pr-adopt.sh <task-id> <pr-url>
-$ fm-pr-adopt.sh nobrief https://github.com/example/repo/pull/812
-exit=1
-  | error: write the brief of task nobrief first, with Review tier and Type lines under ## Risk and review: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-pr-merge-tests.WDwwgJ/s6/home/data/nobrief/brief.md
-$ fm-pr-adopt.sh task-x1 https://github.com/example/repo/pull/812 (existing record)
-exit=1
-  | error: task task-x1 already has a record; choose another task ID
-$ fm-pr-adopt.sh gnhf-812 https://github.com/example/repo/pull/812 (task-x1 already owns the PR)
-exit=1
-  | error: https://github.com/example/repo/pull/812 is already owned by task task-x1; land it as that task
+=== S5: Base tier with no review refuses ===
+a push after a review gives the pull request a new head and voids that review
+[exit 1]
+gh merge calls: 0
 
-=== S7: teardown of the landed adopted task (from S2) ===
-  before: gnhf-812.check.sh gnhf-812.merge-authority gnhf-812.meta gnhf-812.pr-poll gnhf-812.pr-poll-merge-notified gnhf-812.pr-poll-registration 
-$ fm-teardown.sh gnhf-812 (PR open)
-exit=1
-  | error: https://github.com/example/repo/pull/812 is OPEN, not merged; refusing teardown of adopted task gnhf-812 - nothing was changed
-  after open: gnhf-812.check.sh gnhf-812.merge-authority gnhf-812.meta gnhf-812.pr-poll gnhf-812.pr-poll-merge-notified gnhf-812.pr-poll-registration 
-$ fm-teardown.sh gnhf-812 (PR merged)
-exit=0
-  | ==> /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-pr-merge-tests.WDwwgJ/s1/o <==
-  | teardown gnhf-812 complete (adopted record for merged https://github.com/example/repo/pull/812 removed)
-  | 
-  | ==> /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-pr-merge-tests.WDwwgJ/s1/e <==
-  after merged: []  other task kept: 1
+=== S6: teardown after merge ===
+[exit 0]
+-- PR still open:
+error: https://github.com/example/repo/pull/812 is OPEN, not merged; refusing teardown of adopted task gnhf-812 - nothing was changed
+/private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-pr-merge-tests.GtwIIy/s6/state/gnhf-812.meta
+-- PR merged:
+teardown gnhf-812 complete (adopted record for merged https://github.com/example/repo/pull/812 removed)
+[exit 0]
+contributions.check-trust
+contributions.check.sh
+task-x1.meta
