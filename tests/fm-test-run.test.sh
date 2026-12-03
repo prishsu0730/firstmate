@@ -459,6 +459,27 @@ test_changed_bin_reference_selects_per_script_not_per_family() {
   pass "a bin reference selects the referencing scripts, and consumers still select their curated families"
 }
 
+test_changed_bin_named_only_by_split_helpers_selects_every_part() {
+  local tmp repo listed script
+  tmp=$(fm_test_tmproot fm-test-run-changed-split)
+  repo="$tmp/repo"
+  init_changed_fixture_repo "$repo"
+  : >"$repo/bin/split-probe.sh"
+  printf 'PROBE=bin/split-probe.sh\n' >"$repo/tests/fm-zz-split-helpers.sh"
+  : >"$repo/tests/fm-zz-split.test.sh"
+  : >"$repo/tests/fm-zz-split-part2.test.sh"
+  git -C "$repo" add .
+  git -C "$repo" -c user.name=test -c user.email=test@example.invalid commit -qm split
+
+  printf '\n' >>"$repo/bin/split-probe.sh"
+  listed=$(cd "$repo" && bin/fm-test-run.sh --list --changed --base HEAD)
+
+  for script in tests/fm-zz-split.test.sh tests/fm-zz-split-part2.test.sh; do
+    assert_contains "$listed" "$script" "a helper-only reference must select every part of the split suite"
+  done
+  pass "a bin reference in split-suite helpers selects every part"
+}
+
 # Exercise begin/end markers from real fixture processes to prove the automatic
 # changed-suite default and its explicit serial override.
 test_changed_uses_bounded_automatic_concurrency() {
@@ -1411,6 +1432,55 @@ test_unmapped_new_test_never_inherits_family_concurrency() {
   pass "an unclassified new test stays serial while the proven residual family runs concurrently"
 }
 
+# docs/fm-test-isolation-proof.md: a family proof covers only the members it
+# ran. A -partN file split out of a proven script joined its family after that
+# proof, so it must stay serial instead of riding the family's admission.
+test_split_part_awaits_its_family_proof() {
+  local tmp repo rc script
+  tmp=$(mktemp -d "${TMPDIR:-/tmp}/fm-test-run-awaiting.XXXXXX")
+  repo="$tmp/repo"
+  mkdir -p "$repo/bin" "$repo/tests"
+  cp "$RUNNER" "$repo/bin/fm-test-run.sh"
+  cp "$ROOT/tests/git-config-helpers.sh" "$repo/tests/"
+  chmod +x "$repo/bin/fm-test-run.sh"
+  for script in fm-supervision-events.test.sh fm-watch-triage.test.sh fm-watch-triage-part2.test.sh; do
+    printf '#!/usr/bin/env bash\necho "ok - %s fixture"\n' "$script" >"$repo/tests/$script"
+    chmod +x "$repo/tests/$script"
+  done
+
+  set +e
+  (cd "$repo" && bin/fm-test-run.sh --jobs 2 \
+    tests/fm-supervision-events.test.sh tests/fm-watch-triage.test.sh) \
+    >"$tmp/proven.out" 2>"$tmp/proven.err"
+  rc=$?
+  set -e
+  [ "$rc" -eq 0 ] \
+    || fail "two proven watcher-wake-lock members must be admitted, got $rc: $(cat "$tmp/proven.err")"
+
+  set +e
+  (cd "$repo" && bin/fm-test-run.sh --jobs 2 \
+    tests/fm-watch-triage.test.sh tests/fm-watch-triage-part2.test.sh) \
+    >"$tmp/part.out" 2>"$tmp/part.err"
+  rc=$?
+  set -e
+  [ "$rc" -eq 2 ] \
+    || fail "a split part awaiting its family proof must not be admitted under --jobs, got $rc: $(cat "$tmp/part.out")"
+  grep -Fq 'fm-watch-triage-part2.test.sh' "$tmp/part.err" \
+    || fail "the refusal did not name the split part: $(cat "$tmp/part.err")"
+
+  set +e
+  (cd "$repo" && bin/fm-test-run.sh tests/fm-watch-triage-part2.test.sh) \
+    >"$tmp/serial.out" 2>"$tmp/serial.err"
+  rc=$?
+  set -e
+  [ "$rc" -eq 0 ] \
+    || fail "a split part must still run serially, got $rc: $(cat "$tmp/serial.err")"
+  grep -Eq '^FM_TEST_BEGIN .+ family=watcher-wake-lock expected_gate_skip=none$' "$tmp/serial.out" \
+    || fail "the split part left its family, so changed-file selection would miss it: $(cat "$tmp/serial.out")"
+  rm -rf "$tmp"
+  pass "a split part keeps its family but stays serial until that family is proven again"
+}
+
 test_changed_shared_fixture_selects_its_readers() {
   local tmp repo listed rc
   tmp=$(mktemp -d "${TMPDIR:-/tmp}/fm-test-run-fixture.XXXXXX")
@@ -1860,6 +1930,7 @@ test_changed_runner_surfaces_select_their_family
 test_shell_line_ending_policy_selects_runner_contract
 test_changed_dependency_selection_and_unmapped_failure
 test_changed_bin_reference_selects_per_script_not_per_family
+test_changed_bin_named_only_by_split_helpers_selects_every_part
 test_changed_uses_bounded_automatic_concurrency
 test_windows_posix_mode_emulation_does_not_fail_parallel_runs
 test_script_list_uses_bounded_automatic_concurrency
@@ -1885,6 +1956,7 @@ test_portable_serial_shard_lane_refusals
 test_jobs_requires_proven_isolated
 test_jobs_admits_a_concurrent_safe_family
 test_unmapped_new_test_never_inherits_family_concurrency
+test_split_part_awaits_its_family_proof
 test_changed_shared_fixture_selects_its_readers
 test_concurrent_runs_are_ordered_longest_first
 test_per_script_timeout_bounds_a_hang

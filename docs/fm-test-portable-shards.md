@@ -28,9 +28,15 @@ The split did not stay balanced on CI: in run [41690399227](https://github.com/p
 Their hints now use those per-script measurements, so the first hint no longer understates the heavier half by about 400 seconds.
 That understated hint left serial shard 3 modeled near 19 minutes while it ran 29 minutes and hit its 30-minute cap.
 The same refresh raised hints that were more than 40 seconds below that run's measurement and added a hint for every serial script that had none.
-`tests/fm-watch-triage.test.sh` measured 1256657 ms but keeps its lower hint, because a hint above the packing budget would make the coverage guard refuse the lane; it is the indivisible floor and sits in a shard with little else.
 The native-Windows-only `tests/fm-pi-windows-shell-invocation.test.sh` retains its separate 5121 ms measurement from 2026-09-06T21:02Z instead of a portable capability skip.
 The session-start hint retains its pre-optimization maximum until CI measures the shorter fixture-only home-summary bound; do not discount a local speedup from CI packing weights.
+
+Eleven scripts that each defined more than 80 cases were later split into `<name>.test.sh` plus `<name>-partN.test.sh` files: backend-herdr, backlog-atomicity, control-relaunch, crew-state, daemon, pr-merge, public-followup, teardown, turnend-guard, watch-triage, and x-mode.
+Their hints apportion each original script's `duration_ms` from main run [46809227042](https://github.com/prishsu0730/firstmate/actions/runs/46809227042) by the timestamps of its `ok -` case lines.
+They are estimates until a CI run of the split files supplies per-script samples.
+The `-partN` files run in the portable serial lane, because no concurrent isolation proof covers them.
+Local runs keep them serial too: `list_awaiting_family_proof` in `bin/fm-test-run.sh` holds them out of family concurrency until their family is proven again.
+`bin/fm-test-run.sh --check-size-budget` owns the case limit, and `tests/fm-test-size-budget.test.sh` enforces it.
 
 ## Parallel lanes
 
@@ -73,9 +79,9 @@ Refresh the hints whenever a serial member grows materially or the lane gains sc
 `bin/fm-test-run.sh` owns the per-shard packing, so its `--check-coverage` output is the current account of lane size and coverage rather than a copied inventory.
 Its header and `--help` own the modeled-budget check and output fields; read the current estimates from `--check-coverage` instead of retaining copied lane sums here.
 [`tests/fm-test-run.test.sh`](../tests/fm-test-run.test.sh), in `test_portable_serial_packing_budget_boundary`, verifies acceptance exactly at the budget and refusal one millisecond above it through the executable runner.
-The longest script, `tests/fm-watch-triage.test.sh`, is the indivisible floor for this layout.
+The longest single script sets the floor for this layout, currently `tests/fm-supervision-host.test.sh`.
 The estimates use per-file maxima from different runs, not measured rebalanced jobs or an end-to-end latency guarantee.
-The baseline watch-triage samples range from 944375 to 1074843 ms, while each observed completed portable job adds at most 30 seconds beyond its summed scripts in these runs.
+Each observed completed portable job adds at most 30 seconds beyond its summed scripts in the baseline runs.
 Even so, maxima from five runs do not establish a P95 or guarantee future headroom.
 Job timeouts remain hang tripwires under the policy in [Timeouts](#timeouts) below; they are not the desired healthy duration.
 `tests/fm-ci-workflow.test.sh` compares the parsed CI matrix to the executable runner lanes, and the runner rejects parallel `--jobs` on a serial lane even when that shard has only one member.
@@ -121,9 +127,9 @@ Its `--list-files` interface exposes partition membership; `tests/fm-lint.test.s
 The workflow uploads each partition's quiet telemetry plus its per-root lifecycle sidecar to distinguish analysis cost, memory use, and host contention.
 Both lint check names remain present even when there are no changed shell targets, and no fast mode or paid runner provisioning is part of this layout.
 
-The longer-term performance objective remains a complete green run under fifteen minutes including start delay, but the current watch-triage floor alone exceeds that objective.
+The longer-term performance objective remains a complete green run under fifteen minutes including start delay, but the slowest single script, `tests/fm-supervision-host.test.sh`, alone exceeds that objective.
 The immediate packing target is the runner's modeled script budget, not a claim that more shards alone can make an indivisible script faster.
-The layout uses fourteen long-lived Linux jobs (nine serial, two parallel, Herdr, two lint), plus short checks and macOS; insufficient shared account capacity can erase the packing gain.
+The layout uses fifteen long-lived Linux jobs (ten serial, two parallel, Herdr, two lint), plus short checks and macOS; insufficient shared account capacity can erase the packing gain.
 Compare complete before/after runs, preserve cancelled and partial-run evidence, and measure a representative normal-run sample before claiming a P95 improvement.
 The workflow retains per-PR supersession without cancelling main pushes or changing the compliance workflow's event semantics.
 
