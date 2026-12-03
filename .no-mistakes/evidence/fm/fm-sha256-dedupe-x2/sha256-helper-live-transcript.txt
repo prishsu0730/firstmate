@@ -1,0 +1,105 @@
+### TARGET
+stored: state/handoff/sm1.outbox.md bytes=14
+remote-file put good hash -> exit 0
+error: handoff transfer does not match its payload commitment
+remote-file put BAD hash -> exit 1
+  file: sm1.outbox.md
+payload bytes
+remote-file get -> exit 0
+pushed: config/backend
+remote-inherit put good hash -> exit 0
+error: inherited material digest does not match its commitment
+remote-inherit put BAD hash -> exit 1
+removed: config/backend
+remote-inherit absent empty-hash -> exit 0
+error: absent inheritance digest is not the empty payload
+remote-inherit absent BAD empty-hash -> exit 1
+  config: .
+  config: ..
+  config: .fm-inherit-backend.generation
+### BASE
+stored: state/handoff/sm1.outbox.md bytes=14
+remote-file put good hash -> exit 0
+error: handoff transfer does not match its payload commitment
+remote-file put BAD hash -> exit 1
+  file: sm1.outbox.md
+payload bytes
+remote-file get -> exit 0
+pushed: config/backend
+remote-inherit put good hash -> exit 0
+error: inherited material digest does not match its commitment
+remote-inherit put BAD hash -> exit 1
+removed: config/backend
+remote-inherit absent empty-hash -> exit 0
+error: absent inheritance digest is not the empty payload
+remote-inherit absent BAD empty-hash -> exit 1
+  config: .
+  config: ..
+  config: .fm-inherit-backend.generation
+### TARGET, shasum hidden from PATH
+stored: state/handoff/sm1.outbox.md bytes=14
+remote-file put good hash -> exit 0
+error: handoff transfer does not match its payload commitment
+remote-file put BAD hash -> exit 1
+  file: sm1.outbox.md
+payload bytes
+remote-file get -> exit 0
+pushed: config/backend
+remote-inherit put good hash -> exit 0
+error: inherited material digest does not match its commitment
+remote-inherit put BAD hash -> exit 1
+removed: config/backend
+remote-inherit absent empty-hash -> exit 0
+error: absent inheritance digest is not the empty payload
+remote-inherit absent BAD empty-hash -> exit 1
+  config: .
+  config: ..
+  config: .fm-inherit-backend.generation
+fallback calls:        6
+### push from primary home over loopback transport into remote home (TARGET bin)
+unchanged: config/crew-dispatch.json
+unchanged: config/dispatch-never-send
+pushed: config/crew-harness
+unchanged: config/backlog-backend
+pushed: config/backend
+unchanged: config/herdr-presentation-spaces
+unchanged: config/startup-memory-budget
+unchanged: config/trace-context
+unchanged: config/launch-env-allowlist
+unchanged: config/claude-permission-mode
+unchanged: config/lavish-axi-host
+removed: config/keep-ai-trailers
+unchanged: config/supervision-host-off
+unchanged: data/captain-shared.md
+push exit 0
+backend: herdr
+crew-harness: claude
+keep-ai-trailers: (absent)
+### upload then receive a backlog outbox (TARGET bin)
+stored: state/handoff/sm1.outbox.md bytes=82
+put exit 0
+error: delivered outbox generation is superseded or conflicting
+receive with WRONG hash exit 1
+received: sm1 moved=1 already=0
+receive with right hash exit 0
+--- data/backlog.md:
+## In flight
+
+## Queued
+- [ ] ship-item - moved by receipt (repo: alpha)
+
+## Done
+--- handoff dir:
+.
+..
+.sm1.upload-generation
+### tamper: same length, different bytes after upload
+stored: state/handoff/sm1.outbox.md bytes=82
+error: delivered outbox digest does not match its commitment
+receive tampered exit 1
+sm1.outbox.md
+### strict caller helper survives a runtime re-source via fm-pending-reply-lib.sh
+after re-source: strict-caller
+### fresh shell: shared helper hashes empty file
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+oracle (NIST SHA-256 of empty input): e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
