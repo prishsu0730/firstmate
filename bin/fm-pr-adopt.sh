@@ -12,7 +12,8 @@
 # reviews, the red/green log, the captain hold, and the away-posture record.
 # Refuses a malformed ID or URL, an existing record for the ID, a PR that any
 # record in this home's state directory already claims, and a missing brief.
-# After the merge, bin/fm-teardown.sh closes the record like any other task.
+# bin/fm-teardown.sh refuses this record because it names no window endpoint,
+# so after the merge the record stays until firstmate removes it.
 set -eu
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FM_HOME="${FM_HOME:-${FM_ROOT_OVERRIDE:-$(cd "$SCRIPT_DIR/.." && pwd)}}"
@@ -21,7 +22,7 @@ DATA="${FM_DATA_OVERRIDE:-$FM_HOME/data}"
 # shellcheck source=bin/fm-pr-lib.sh
 . "$SCRIPT_DIR/fm-pr-lib.sh"
 case "${1:-}" in
-  -h|--help) sed -n '2,15s/^# \{0,1\}//p' "$0"; exit 0 ;;
+  -h|--help) sed -n '2,16s/^# \{0,1\}//p' "$0"; exit 0 ;;
 esac
 if [ "$#" -ne 2 ] || ! fm_task_id_creation_valid "$1" || ! fm_pr_url_parse "$2"; then
   echo 'error: usage: fm-pr-adopt.sh <task-id> <pr-url>' >&2
