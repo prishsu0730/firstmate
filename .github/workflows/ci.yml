@@ -524,7 +524,10 @@ jobs:
     # macOS minutes cost about ten times a Linux minute, so this runs only when
     # the planner selects parsing or a stock-Bash suite (see its header).
     if: needs.plan.outputs.macos == 'true'
-    runs-on: macos-latest
+    # Intel, not macos-latest: GitHub's hosted macOS arm64 pool is capacity
+    # constrained and cancelled this job with "not acquired by Runner" and no
+    # steps run. Stock /bin/bash is 3.2.57 on either architecture.
+    runs-on: macos-15-intel
     # Normal tier (see the timeout policy above).
     timeout-minutes: 30
     steps:
