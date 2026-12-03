@@ -643,48 +643,77 @@ clock_bump() {
   printf '%s\n' "$(( $(cat "$FORGE/clock") + $1 ))" > "$tmp"
   mv -f "$tmp" "$FORGE/clock"
 }
+# Slow reads cost budget on that clock, not wall time, so process startup on a
+# loaded host cannot push a successful read past the real five-second bound.
+# waves: each 3-second wave is charged once, by its core, reviews or head read.
+case "$fault:$*" in
+  waves:'api repos/o/r/pulls/8'|waves:'api repos/o/r/pulls/9'|waves:'api repos/o/r/pulls/10') clock_bump 3 ;;
+  waves:'api repos/o/r/pulls/'*'/reviews?'*|waves:'pr view '*) clock_bump 3 ;;
+esac
+# FORGE_TOGETHER: the six parallel pull reads answer only once all six have
+# started, so reading them one after another runs into the five-second bound.
+case "${FORGE_TOGETHER:-}:$*" in
+  1:'api repos/o/r/issues/8/comments?'*|1:'api repos/o/r/pulls/8/'*|1:'api repos/o/r/commits/'*|1:'api repos/o/r')
+    # The stand-in bound never kills a reader, so the barrier carries its own
+    # failure limit: a sequential implementation fails here instead of hanging.
+    mktemp "$FORGE/started.XXXXXX" >/dev/null
+    while started=("$FORGE"/started.*); [ "${#started[@]}" -lt 6 ]; do
+      [ "$SECONDS" -lt 60 ] || { printf 'FORGE_TOGETHER: readers never overlapped\n' >&2; exit 1; }
+      sleep 0.05
+    done ;;
+esac
 case "$fault:$*" in
   # Advance once before the parallel read wave; its readers share this clock.
   reserve:'api repos/o/r/issues/9') clock_bump 6 ;;
-  # Slow reads that advance the shared clock instead of sleeping, so a loaded
-  # host cannot stretch them past the five-second read bound. One 3-second step
-  # each for the core read, the parallel wave (bumped by one member) and the
-  # final head read matches the wall-clock FORGE_LATENCY=3 timings.
-  slow-clock:'api repos/o/r/pulls/'[0-9]|slow-clock:'api repos/o/r/pulls/'[0-9][0-9]) clock_bump 3 ;;
-  slow-clock:'api repos/o/r/issues/'*'/comments?'*) clock_bump 3 ;;
-  slow-clock:'pr view '*) clock_bump 3 ;;
-  slow-wave:'api repos/o/r/pulls/8') sleep 3 ;;
-  slow-wave:'api repos/o/r/pulls/8/reviews?'*) sleep 6 ;;
+  slow-wave:'api repos/o/r/pulls/8') clock_bump 3 ;;
+  # This read hits its five-second bound: it costs those 5 seconds on the
+  # clock and reports the bound's own status, with no real wait to kill.
+  slow-wave:'api repos/o/r/pulls/8/reviews?'*) clock_bump 5; exit 124 ;;
   exhaust:'api repos/o/r/issues/8/comments?'*) clock_bump 100 ;;
   fail-late:'api repos/o/r/pulls/8/reviews?'*) clock_bump 100; printf 'HTTP 502\n' >&2; exit 1 ;;
   fail:'api repos/o/r/pulls/8/reviews?'*) printf 'HTTP 502\n' >&2; exit 1 ;;
   down:*) printf 'HTTP 502\n' >&2; exit 1 ;;
   not-found:'api repos/o/r/'*) printf 'HTTP 404\n' >&2; exit 1 ;;
   hang:'api repos/o/r/pulls/8') sleep 4 ;;
+  stall:'api repos/o/r/pulls/8') sleep 6 ;;
+  spend:'api repos/o/r/pulls/8') clock_bump 6 ;;
   head:'pr view '*) printf '{"headRefOid":"%s","reviewDecision":"APPROVED"}\n' "$(printf 'b%.0s' $(seq 40))"; exit 0 ;;
 esac
 exec "$(dirname "$0")/gh-fixture" "$@"
 SH
-  # A controllable clock lets the budget expire between two forge calls.
+  # The poll's budget clock stands still until a fault advances it, so host load
+  # cannot spend the budget; each real call still has its real bound.
+  /bin/date +%s > "$home/forge/clock"
   cat > "$home/fakebin/date" <<'SH'
 #!/bin/sh
 if [ "$*" = +%s ] && [ -f "$FORGE/clock" ]; then cat "$FORGE/clock"; else exec /bin/date "$@"; fi
 SH
-  chmod +x "$home/fakebin/gh" "$home/fakebin/date"
+  # fm_run_timed calls `timeout -k 1 <seconds> <command...>`. This stand-in runs
+  # the command with no wall bound, so a loaded host cannot kill a read whose
+  # cost the fake clock already charges. Cases about a real kill remove it.
+  cat > "$home/fakebin/timeout" <<'SH'
+#!/usr/bin/env bash
+[ "$1" = -k ] && shift 2
+shift
+exec "$@"
+SH
+  chmod +x "$home/fakebin/gh" "$home/fakebin/date" "$home/fakebin/timeout"
 }
 
-test_budget_exhaustion_keeps_prior_record() { # exhaust|hang
+real_read_bound() { # home: the case needs the real runner to kill a hung read
+  rm -f "$1/fakebin/timeout"
+}
+
+test_budget_exhaustion_keeps_prior_record() { # exhaust|stall
   local mode=$1 home out
   home=$(new_home "budget-$mode")
   forge_home "$home"
   wrap_forge "$home"
   mutate_record "$home" delivery '.records[0].checked_at="2026-09-15T08:00:00Z"'
   cp "$home/data/delivery/contributions.json" "$home/prior.json"
-  # Both modes freeze the clock: an unfrozen one can tick past a one-second
-  # budget before the first forge call, so nothing is ever observed.
-  /bin/date +%s > "$home/forge/clock"
+  if [ "$mode" = stall ]; then real_read_bound "$home"; fi
   printf '%s\n' "$mode" > "$home/forge/fault"
-  out=$(with_home "$home" env FM_CONTRIBUTIONS_BUDGET=1 "$ROOT/bin/fm-contributions.sh" poll) \
+  out=$(with_home "$home" "$ROOT/bin/fm-contributions.sh" poll) \
     || fail "poll failed when its budget ran out ($mode)"
   [ -z "$out" ] || fail "budget exhaustion ($mode) printed a wake line: $out"
   grep -F 'api repos/o/r/pulls/8' "$home/forge/calls" >/dev/null \
@@ -696,7 +725,7 @@ test_budget_exhaustion_keeps_prior_record() { # exhaust|hang
 }
 
 test_budget_refusal_between_calls() { test_budget_exhaustion_keeps_prior_record exhaust; }
-test_budget_bounded_call_timeout() { test_budget_exhaustion_keeps_prior_record hang; }
+test_budget_bounded_call_timeout() { test_budget_exhaustion_keeps_prior_record stall; }
 
 test_genuine_failure_near_deadline_is_unavailable() {
   local home out
@@ -704,7 +733,6 @@ test_genuine_failure_near_deadline_is_unavailable() {
   forge_home "$home"
   wrap_forge "$home"
   mutate_record "$home" delivery '.records[0].checked_at="2026-09-15T08:00:00Z"'
-  /bin/date +%s > "$home/forge/clock"
   printf 'fail-late\n' > "$home/forge/fault"
   out=$(with_home "$home" "$ROOT/bin/fm-contributions.sh" poll) || fail 'poll failed on a genuine forge failure'
   [ "$out" = 'contributions: observation unavailable for https://github.com/o/r/pull/8' ] \
@@ -871,7 +899,6 @@ test_reservation_defers_later_url_when_fifteen_seconds_do_not_remain() {
   wrap_forge "$home"
   printf -- '- [ ] filed - Measured defect https://github.com/o/r/issues/9 (repo: sample) (kind: ship)\n' >> "$home/data/backlog.md"
   mutate_record "$home" delivery '.records[0].checked_at="2026-09-15T08:00:00Z"'
-  /bin/date +%s > "$home/forge/clock"
   printf 'reserve\n' > "$home/forge/fault"
   out=$(with_home "$home" env FM_CONTRIBUTIONS_BUDGET=20 "$ROOT/bin/fm-contributions.sh" poll) \
     || fail 'reservation poll failed'
@@ -886,14 +913,14 @@ test_reservation_defers_later_url_when_fifteen_seconds_do_not_remain() {
   pass 'a later URL waits when fewer than fifteen seconds remain for its observation'
 }
 
-test_three_second_pr_reads_complete_fresh_in_one_cycle() { # 3-second reads: 8 sequential > 20s budget, parallel waves fit
+test_three_second_pr_reads_complete_fresh_in_one_cycle() { # 3-second waves fit 20s; the middle six must overlap
   local home out
   home=$(new_home three-second-pr)
   forge_home "$home"
   wrap_forge "$home"
   mutate_record "$home" delivery '.records[0].checked_at="2026-09-15T08:00:00Z" | .records[0].error="forge observation unavailable or changed during read"'
-  printf 'latency\n' > "$home/forge/fault"
-  out=$(with_home "$home" env FM_CONTRIBUTIONS_BUDGET=20 FORGE_LATENCY=3 "$ROOT/bin/fm-contributions.sh" poll) \
+  printf 'waves\n' > "$home/forge/fault"
+  out=$(with_home "$home" env FM_CONTRIBUTIONS_BUDGET=20 FORGE_TOGETHER=1 "$ROOT/bin/fm-contributions.sh" poll) \
     || fail 'a 3-second-read PR observation failed'
   [ -z "$out" ] || fail "a fresh 3-second-read PR observation woke: $out"
   jq -e --arg now "$NOW" '.records[0] | .checked_at == $now and .error == null' \
@@ -909,7 +936,7 @@ test_slow_read_deadline_kill_is_budget_refusal() {
   wrap_forge "$home"
   mutate_record "$home" delivery '.records[0].checked_at="2026-09-15T08:00:00Z"'
   cp "$home/data/delivery/contributions.json" "$home/prior.json"
-  /bin/date +%s > "$home/forge/clock"
+  real_read_bound "$home"
   printf 'latency\n' > "$home/forge/fault"
   out=$(with_home "$home" env FM_CONTRIBUTIONS_BUDGET=20 FORGE_LATENCY=6 "$ROOT/bin/fm-contributions.sh" poll) \
     || fail 'poll failed on a deadline-killed slow read'
@@ -932,10 +959,10 @@ test_unmeasured_url_does_not_starve_the_tail() {
   printf 'slow-wave\n' > "$home/forge/fault"
   for cycle in 0 1 2; do
     at=$(jq -nr --arg now "$NOW" --argjson cycle "$cycle" '(($now | fromdateiso8601) + ($cycle + 1) * 300) | todateiso8601')
-    started=$(/bin/date +%s)
+    started=$(cat "$home/forge/clock")
     out=$(with_home "$home" env FM_CONTRIBUTIONS_NOW="$at" FM_CONTRIBUTIONS_BUDGET=20 "$ROOT/bin/fm-contributions.sh" poll) \
       || fail 'poll failed after an unmeasured first URL'
-    elapsed=$(( $(/bin/date +%s) - started ))
+    elapsed=$(( $(cat "$home/forge/clock") - started ))
     [ -z "$out" ] || fail "a poll after an unmeasured URL printed a wake: $out"
     [ "$elapsed" -le 23 ] || fail "poll exceeded its elapsed budget: $elapsed seconds"
     if [ "$cycle" -eq 0 ]; then
@@ -968,10 +995,9 @@ test_unmeasured_url_does_not_starve_the_tail() {
   for task in delivery second third; do
     mutate_record "$home" "$task" '.records[0].checked_at="2026-09-16T07:55:00Z"'
   done
-  printf 'slow-clock\n' > "$home/forge/fault"
+  printf 'waves\n' > "$home/forge/fault"
   for cycle in 0 1 2 3 4 5; do
     at=$(jq -nr --arg now "$NOW" --argjson cycle "$cycle" '(($now | fromdateiso8601) + $cycle * 300) | todateiso8601')
-    /bin/date +%s > "$home/forge/clock"
     started=$(cat "$home/forge/clock")
     out=$(with_home "$home" env FM_CONTRIBUTIONS_NOW="$at" FM_CONTRIBUTIONS_BUDGET=20 "$ROOT/bin/fm-contributions.sh" poll) \
       || fail 'sustained slow-read poll failed'
@@ -1009,7 +1035,7 @@ test_budget_is_cut_down_to_the_watcher_check_bound() {
   wrap_forge "$home"
   mutate_record "$home" delivery '.records[0].checked_at="2026-09-15T08:00:00Z"'
   cp "$home/data/delivery/contributions.json" "$home/prior.json"
-  /bin/date +%s > "$home/forge/clock"
+  real_read_bound "$home"
   printf 'hang\n' > "$home/forge/fault"
   out=$(with_home "$home" env FM_CHECK_TIMEOUT=6 "$ROOT/bin/fm-contributions.sh" poll) \
     || fail 'poll failed under a small watcher check bound'
@@ -1028,28 +1054,22 @@ test_arm_plumbs_a_configured_budget_into_the_check_shim() {
     wrap_forge "$home"
     mutate_record "$home" delivery '.records[0].checked_at="2026-09-15T08:00:00Z"'
     cp "$home/data/delivery/contributions.json" "$home/prior.json"
-    # Freeze the clock: an unfrozen one can tick past the one-second budget
-    # before the first forge call, so nothing is ever observed.
-    /bin/date +%s > "$home/forge/clock"
-    printf 'hang\n' > "$home/forge/fault"
-    # Freeze the clock. An unfrozen one-second budget can tick past before the
-    # first forge call, so the generated check never writes forge/calls.
-    /bin/date +%s > "$home/forge/clock"
+    printf 'spend\n' > "$home/forge/fault"
     if [ "$mode" = configured ]; then
-      with_home "$home" env FM_CONTRIBUTIONS_BUDGET=1 "$ROOT/bin/fm-contributions.sh" arm >/dev/null \
+      with_home "$home" env FM_CONTRIBUTIONS_BUDGET=6 "$ROOT/bin/fm-contributions.sh" arm >/dev/null \
         || fail 'arm with a configured budget failed'
       out=$(with_home "$home" env -u FM_CONTRIBUTIONS_BUDGET bash "$home/state/contributions.check.sh") \
         || fail 'configured check shim failed'
     else
       with_home "$home" env -u FM_CONTRIBUTIONS_BUDGET "$ROOT/bin/fm-contributions.sh" arm >/dev/null \
         || fail 'arm without a configured budget failed'
-      out=$(with_home "$home" env FM_CONTRIBUTIONS_BUDGET=1 bash "$home/state/contributions.check.sh") \
+      out=$(with_home "$home" env FM_CONTRIBUTIONS_BUDGET=6 bash "$home/state/contributions.check.sh") \
         || fail 'inherited-budget check shim failed'
     fi
     [ -z "$out" ] || fail "generated check printed an unavailable wake: $out"
     grep -Fxq 'api repos/o/r/pulls/8' "$home/forge/calls" || fail 'generated check did not attempt a read'
     cmp -s "$home/prior.json" "$home/data/delivery/contributions.json" \
-      || fail "generated check failed to preserve the $mode one-second budget"
+      || fail "generated check failed to preserve the $mode six-second budget"
   done
   pass 'generated checks enforce configured and inherited budgets at runtime'
 }
