@@ -4,14 +4,17 @@
 # Usage: fm-pr-adopt.sh <task-id> <pr-url>
 # Use it for a PR opened outside bin/fm-spawn.sh, such as one an unattended
 # night run opened. Write <data>/<task-id>/brief.md first: its
-# `## Risk and review` section carries the `Review tier:` and `Type:` lines the
-# merge reads, and adopting refuses without that file.
+# `## Risk and review` section must carry exactly one `Review tier:` line and
+# exactly one `Type:` line with values the merge accepts. A spawned brief's
+# `# Merge proof` section makes the merge refuse a missing Type line; a
+# hand-written brief lacks it, so adopting refuses here instead.
 # The record is <state>/<task-id>.meta holding kind=adopted, mode=no-mistakes,
 # and pr=<url>. It names no worker, window, or worktree, and grants no merge
 # authority: every merge gate still reads the live forge, the brief, the
 # reviews, the red/green log, the captain hold, and the away-posture record.
 # Refuses a malformed ID or URL, an existing record for the ID, a PR that any
-# record in this home's state directory already claims, and a missing brief.
+# record in this home's state directory already claims, and a missing brief or
+# one without those two labels.
 # Once the PR is merged, bin/fm-teardown.sh <task-id> removes the record; it
 # refuses while the PR is open.
 set -eu
@@ -21,8 +24,12 @@ STATE="${FM_STATE_OVERRIDE:-$FM_HOME/state}"
 DATA="${FM_DATA_OVERRIDE:-$FM_HOME/data}"
 # shellcheck source=bin/fm-pr-lib.sh
 . "$SCRIPT_DIR/fm-pr-lib.sh"
+# shellcheck source=bin/fm-brief-heading-lib.sh
+. "$SCRIPT_DIR/fm-brief-heading-lib.sh"
+# shellcheck source=bin/fm-brief-labels-lib.sh
+. "$SCRIPT_DIR/fm-brief-labels-lib.sh"
 case "${1:-}" in
-  -h|--help) sed -n '2,16s/^# \{0,1\}//p' "$0"; exit 0 ;;
+  -h|--help) sed -n '2,19s/^# \{0,1\}//p' "$0"; exit 0 ;;
 esac
 if [ "$#" -ne 2 ] || ! fm_task_id_creation_valid "$1" || ! fm_pr_url_parse "$2"; then
   echo 'error: usage: fm-pr-adopt.sh <task-id> <pr-url>' >&2
@@ -43,6 +50,14 @@ BRIEF="$DATA/$ID/brief.md"
   printf 'error: write the brief of task %s first, with Review tier and Type lines under ## Risk and review: %s\n' "$ID" "$BRIEF" >&2
   exit 1
 }
+SECTION=$(fm_brief_task_heading_body "$BRIEF" "## Risk and review") || SECTION=
+for label in 'Type' 'Review tier'; do
+  [ "$(printf '%s\n' "$SECTION" | grep -c "^$label:" || true)" -eq 1 ] || {
+    printf "error: the brief of task %s needs exactly one '%s:' line under '## Risk and review', so the merge cannot skip a gate: %s\n" "$ID" "$label" "$BRIEF" >&2
+    exit 1
+  }
+done
+fm_brief_labels_check "$BRIEF" || exit 1
 for other in "$STATE"/*.meta; do
   [ -e "$other" ] || [ -L "$other" ] || continue
   [ -f "$other" ] && [ ! -L "$other" ] && [ -r "$other" ] || {
