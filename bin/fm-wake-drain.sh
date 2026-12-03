@@ -646,7 +646,7 @@ commit_open_decisions_presented() {
   case "$OPEN_DECISIONS_PENDING" in
     '') return 0 ;;
     none) rm -f -- "$OPEN_DECISIONS_PRESENTED" ;;
-    *) mv -f -- "$OPEN_DECISIONS_PENDING" "$OPEN_DECISIONS_PRESENTED" ;;
+    *) mv -f -- "$OPEN_DECISIONS_PENDING" "$OPEN_DECISIONS_PRESENTED" || return 1 ;;
   esac
   OPEN_DECISIONS_PENDING=
 }
@@ -948,7 +948,6 @@ print_status_sections() {
   # leave the receipt behind so the next drain can recover the presentation.
   if ! command cat "$prepared"; then
     rm -f -- "$prepared"
-    [ -z "$OPEN_DECISIONS_PENDING" ] || [ "$OPEN_DECISIONS_PENDING" = none ] || rm -f -- "$OPEN_DECISIONS_PENDING"
     return 1
   fi
   if ! status_commit_presentation_snapshot "$STATE" "$acknowledged"; then
@@ -987,6 +986,9 @@ print_status_presentation() {  # [<deduped-raw-rows>]
     fi
   fi
   if [ "$rc" -eq 0 ] && [ -n "$snapshot" ]; then print_status_sections "$snapshot" "$fully_presented" || rc=1; fi
+  # A committed receipt clears this name, so a surviving one is a failed
+  # presentation's temp file.
+  case "$OPEN_DECISIONS_PENDING" in ''|none) ;; *) rm -f -- "$OPEN_DECISIONS_PENDING" ;; esac
   fm_lock_release "$lock"
   return "$rc"
 }
