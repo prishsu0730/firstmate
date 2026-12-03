@@ -662,6 +662,50 @@ test_outcome_processed_marker_is_sequence_bound() {
   pass "the processed marker is sequence-bound, never ahead of the read cursor, never backwards, and never adopts delivered history"
 }
 
+# A command that fails while holding the store lock must still drop it. The
+# lock path is checked directly because the next acquirer would silently
+# reclaim a dead holder's lock.
+test_outcome_failures_release_the_store_lock() {
+  local home state lock fakebin status cmd
+  home="$TMP_ROOT/failed-lock-home"
+  state="$home/state"
+  lock="$state/.branch-outcomes.lock"
+  fakebin="$TMP_ROOT/failed-lock-bin"
+  mkdir -p "$state" "$fakebin"
+  FM_HOME="$home" "$ROOT/bin/fm-branch-outcome.sh" append \
+    --task task-1 --verdict captain --summary 'needs a look' >/dev/null || fail "append failed"
+
+  printf 'garbage\n' > "$state/.branch-outcomes-cursor"
+  for cmd in unprocessed unread startup-replay; do
+    status=0
+    FM_HOME="$home" "$ROOT/bin/fm-branch-outcome.sh" "$cmd" >/dev/null 2>&1 || status=$?
+    [ "$status" -ne 0 ] || fail "$cmd accepted a malformed cursor"
+    [ ! -e "$lock" ] && [ ! -L "$lock" ] || fail "a failed $cmd left the outcome store lock behind"
+  done
+
+  # The marker write is the last step of mark-processed; fail it there.
+  printf '1\n' > "$state/.branch-outcomes-cursor"
+  printf '#!/bin/sh\nexit 1\n' > "$fakebin/mv"
+  chmod +x "$fakebin/mv"
+  status=0
+  PATH="$fakebin:$PATH" FM_HOME="$home" "$ROOT/bin/fm-branch-outcome.sh" mark-processed --through 1 \
+    >/dev/null 2>&1 || status=$?
+  [ "$status" -ne 0 ] || fail "mark-processed reported success after its marker write failed"
+  [ ! -e "$lock" ] && [ ! -L "$lock" ] || fail "a failed mark-processed left the outcome store lock behind"
+
+  # A --held-lock child never took the lock, so its failure must leave it alone.
+  printf 'garbage\n' > "$state/.branch-outcomes-cursor"
+  # shellcheck disable=SC2016  # expanded by the child shell
+  FM_HOME="$home" bash -c '
+    . "$1/bin/fm-wake-lib.sh"
+    fm_lock_acquire_wait "$2"
+    ! "$1/bin/fm-branch-outcome.sh" processed-init --held-lock >/dev/null 2>&1 || exit 1
+    [ -e "$2" ] || [ -L "$2" ] || exit 1
+    fm_lock_release "$2"
+  ' _ "$ROOT" "$lock" || fail "a failed processed-init --held-lock removed its parent's lock"
+  pass "outcome store: a command that fails mid-way releases the store lock and still exits non-zero"
+}
+
 # --- lease contract -----------------------------------------------------------
 
 test_lease_exclusivity_release_stale_and_sweep() {
@@ -1604,6 +1648,7 @@ test_outcome_non_jsonl_layout_fails_closed
 test_outcome_processed_marker_is_sequence_bound
 test_outcome_present_reads_without_advancing
 test_outcome_rows_carry_their_recorded_age
+test_outcome_failures_release_the_store_lock
 test_lease_exclusivity_release_stale_and_sweep
 test_mutating_scripts_refuse_the_other_actors_lease
 test_main_owned_actions_refuse_the_branch_actor
