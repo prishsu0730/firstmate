@@ -1,0 +1,21 @@
+## source each changed library in lab home
+bin/fm-backlog-transition-lib.sh
+  kept fm_backlog_close_marker_remove: defined
+  deleted fm_backlog_close_marker_clear: gone
+bin/fm-config-inherit-lib.sh
+  kept fm_inherit_file_link_count: defined
+  deleted fm_inherit_file_mode: gone
+  deleted fm_inherit_file_device: gone
+bin/fm-pending-reply-lib.sh
+  kept fm_pending_reply_tick: defined
+  deleted fm_pending_reply_task_has_open: gone
+bin/fm-remote-job-lib.sh
+  kept fm_remote_job_safe_id: defined
+  deleted fm_remote_job_die: gone
+  deleted fm_remote_job_worker_alive: gone
+bin/fm-wake-lib.sh
+  kept fm_wake_queue_prune_task: defined
+  deleted fm_wake_restore_queue: gone
+bin/fm-afk-contract.sh
+  kept fm_afk_contract_read_field: defined
+  deleted fm_afk_contract_write_atomic: gone

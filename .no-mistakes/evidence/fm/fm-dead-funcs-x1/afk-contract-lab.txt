@@ -1,0 +1,23 @@
+## afk contract enter/readback/validate/archive in lab home /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.lBbtD5
+Away posture recorded at 2026-12-03T17:46:26Z: hold-for-return only. No phone channel is configured; anything that needs you waits for your return. Your away instructions are recorded verbatim; the away session will carry them out where it can, and anything it is unsure of, or that needs you, waits for your return. Destructive, irreversible, and security-sensitive actions are never pre-authorizable, whatever the words say. Expected return: 2026-12-04T09:00Z. Spend cap: 4 concurrent workers.
+Away posture (recorded):
+  entered: 2026-12-03T17:46:26Z
+  expected return: 2026-12-04T09:00Z
+  spend cap: 4 concurrent workers
+  reach: hold-for-return only. No phone channel is configured; anything that needs you waits for your return.
+  your words (verbatim):
+    back at 9, keep merging green PRs
+enter rc=0
+-rw-------@ 1 priscillahsu  staff  357 Dec  4 01:46 .afk-contract
+Away posture (recorded):
+  entered: 2026-12-03T17:46:26Z
+  expected return: 2026-12-04T09:00Z
+  spend cap: 4 concurrent workers
+  reach: hold-for-return only. No phone channel is configured; anything that needs you waits for your return.
+  your words (verbatim):
+    back at 9, keep merging green PRs
+readback rc=0
+validate rc=0
+/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.lBbtD5/state/afk-contracts/1796319986.afk-contract
+archive rc=0
+ls: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.lBbtD5/state/.afk-contract: No such file or directory
