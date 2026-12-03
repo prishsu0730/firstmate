@@ -1,0 +1,2 @@
+fm-test-run: waiting for the machine-wide test slot held by pid=69130 dir={run-worktree}
+bin/fm-test-run.sh: line 2549: 41089 Terminated: 15          sleep 0.2

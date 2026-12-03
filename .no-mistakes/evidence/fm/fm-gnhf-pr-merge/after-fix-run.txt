@@ -1,0 +1,9 @@
+ok - a PR with no task record is refused by URL landing
+ok - an adopted PR lands by URL through the guarded merge
+ok - an adopted PR passes the same merge checks as a spawned task's PR
+ok - an adopted PR with a red check is refused
+ok - an adopted PR is refused until its review tier is met, then lands on retry
+ok - an adopted bug fix lands only with its root cause and red/green proof
+ok - adopt refuses a bad URL, a missing brief, an existing record, and an owned PR
+ok - teardown keeps an adopted landed record while its PR is open and removes it and its PR-check files once merged
+head exit=0

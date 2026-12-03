@@ -1,0 +1,45 @@
+== state before: task-x1.meta
+
+$ bin/fm-pr-land.sh https://github.com/example/self-care-app/pull/812   # GNHF-made PR, no task record (the bug)
+error: no recorded local task owns https://github.com/example/self-care-app/pull/812; remote homes require their own guarded landing
+[exit 1]
+merge calls to forge: 0
+
+$ bin/fm-pr-adopt.sh gnhf-812 https://github.com/example/self-care-app/pull/812
+adopted: https://github.com/example/self-care-app/pull/812 is task gnhf-812; land it with bin/fm-pr-land.sh https://github.com/example/self-care-app/pull/812
+[exit 0]
+--- state/gnhf-812.meta:
+kind=adopted
+mode=no-mistakes
+pr=https://github.com/example/self-care-app/pull/812
+
+$ bin/fm-pr-adopt.sh other-id https://github.com/example/self-care-app/pull/812   # second owner for same PR
+error: https://github.com/example/self-care-app/pull/812 is already owned by task gnhf-812; land it as that task
+[exit 1]
+
+$ bin/fm-pr-land.sh https://github.com/example/self-care-app/pull/812   # after adopt
+resolved: https://github.com/example/self-care-app/pull/812 belongs to task gnhf-812 in /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-pr-merge-tests.bbE7ni/live-gnhf/home
+●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+●  WATCHER DOWN - SUPERVISION IS OFF
+●  2 task(s) in flight, but no watcher has a fresh beacon (last beat: never, grace 300s).
+●  Trust the emitted supervision protocol for this harness; do not use shell & for watcher repair.
+●  This is a supervision warning only; the guarded operation WILL still run.
+●  watcher supervision needs Stop-owned automatic recovery; inspect the hook registration and startup status before ending the turn.
+●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+armed: state/gnhf-812.check.sh
+verified: https://github.com/example/self-care-app/pull/812 is open and mergeable, with every unwaived required check reported and every unwaived check green at head 8128128128128128128128128128128128128128
+verified: review tier medium (base) met by 1 of 1 review(s) at head 8128128128128128128128128128128128128128
+verified: https://github.com/example/self-care-app/pull/812 is merged (state=MERGED, merged=true, isInMergeQueue=false)
+[exit 0]
+--- forge merge call:
+pr merge 812 --repo example/self-care-app --match-head-commit 8128128128128128128128128128128128128128 --squash
+
+$ bin/fm-teardown.sh gnhf-812   # PR still open
+error: https://github.com/example/self-care-app/pull/812 is OPEN, not merged; refusing teardown of adopted task gnhf-812 - nothing was changed
+[exit 1]
+record present: yes
+
+$ bin/fm-teardown.sh gnhf-812   # PR merged
+teardown gnhf-812 complete (adopted record for merged https://github.com/example/self-care-app/pull/812 removed)
+[exit 0]
+== state after: (no gnhf-812 files left)

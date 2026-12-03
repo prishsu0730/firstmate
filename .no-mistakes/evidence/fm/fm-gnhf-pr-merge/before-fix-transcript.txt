@@ -1,0 +1,13 @@
+=== S1 GNHF PR with no task record, landed by URL ===
+$ fm-pr-land.sh https://github.com/example/repo/pull/812
+  err| error: no recorded local task owns https://github.com/example/repo/pull/812; remote homes require their own guarded landing
+  exit=1
+  forge merge calls: 0
+
+=== S2 adopt the GNHF PR, then land it ===
+$ fm-pr-adopt.sh gnhf-812 https://github.com/example/repo/pull/812
+  (bin/fm-pr-adopt.sh does not exist in this tree)
+$ fm-pr-land.sh https://github.com/example/repo/pull/812
+  err| error: no recorded local task owns https://github.com/example/repo/pull/812; remote homes require their own guarded landing
+  exit=1
+  forge merge calls: 0
