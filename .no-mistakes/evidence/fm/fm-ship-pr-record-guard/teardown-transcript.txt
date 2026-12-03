@@ -1,0 +1,60 @@
+=================== SCENARIO: open-pr-543
+forge: recorded PR #543 state=open; open PRs on branch upstream=0 origin-repo=0; origin=https://github.com/upstream/repo.git
+backlog before: in_flight
+$ fm-teardown.sh task-x1
+  | REFUSED: ship task task-x1 still has open, unmerged PR https://github.com/upstream/repo/pull/543.
+  | Merge or close the PR first, or get explicit approval to discard, then --force.
+exit code: 1
+task record present: yes
+backlog after: in_flight
+forge calls:
+  > gh-axi pr view 543 --repo upstream/repo
+=================== SCENARIO: fork-merged-newer-open
+forge: recorded PR #543 state=merged; open PRs on branch upstream=1 origin-repo=0; origin=https://github.com/fork/repo.git
+backlog before: in_flight
+$ fm-teardown.sh task-x1
+  | REFUSED: ship task task-x1 recorded merged PR https://github.com/upstream/repo/pull/543, but its branch fm/task-x1 still has open PR #544.
+  | Merge or close the PR first, or get explicit approval to discard, then --force.
+exit code: 1
+task record present: yes
+backlog after: in_flight
+forge calls:
+  > gh-axi pr view 543 --repo upstream/repo
+  > gh-axi pr list --repo upstream/repo --state open --head fm/task-x1 --limit 1
+=================== SCENARIO: closed-newer-open-same
+forge: recorded PR #543 state=closed; open PRs on branch upstream=1 origin-repo=0; origin=https://github.com/upstream/repo.git
+backlog before: in_flight
+$ fm-teardown.sh task-x1
+  | REFUSED: ship task task-x1 recorded closed PR https://github.com/upstream/repo/pull/543, but its branch fm/task-x1 still has open PR #544.
+  | Merge or close the PR first, or get explicit approval to discard, then --force.
+exit code: 1
+task record present: yes
+backlog after: in_flight
+forge calls:
+  > gh-axi pr view 543 --repo upstream/repo
+  > gh-axi pr list --repo upstream/repo --state open --head fm/task-x1 --limit 1
+=================== SCENARIO: forge-unreachable
+forge: recorded PR #543 state=ERR; open PRs on branch upstream=0 origin-repo=0; origin=https://github.com/upstream/repo.git
+backlog before: in_flight
+$ fm-teardown.sh task-x1
+  | REFUSED: ship task task-x1 recorded PR https://github.com/upstream/repo/pull/543, and the forge could not show that PR's state.
+  | Retry when GitHub is reachable, or get explicit approval to discard, then --force.
+exit code: 1
+task record present: yes
+backlog after: in_flight
+forge calls:
+  > gh-axi pr view 543 --repo upstream/repo
+=================== SCENARIO: merged-nothing-open
+forge: recorded PR #543 state=merged; open PRs on branch upstream=0 origin-repo=0; origin=https://github.com/fork/repo.git
+backlog before: in_flight
+$ fm-teardown.sh task-x1
+  | /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-teardown-tests.kq3joy/merged-nothing-open/project: skipped: fetch failed: fatal: could not read Username for 'https://github.com': terminal prompts disabled
+  | teardown task-x1 complete (window firstmate:fm-task-x1, worktree /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-teardown-tests.kq3joy/merged-nothing-open/wt)
+  | Backlog: task-x1 is closed in /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-teardown-tests.kq3joy/merged-nothing-open/data/backlog.md. Run bin/fm-tasks-axi.sh ready for dependency-cleared candidates, check date gates, and dispatch only work whose blockers are gone and date is due.
+exit code: 0
+task record present: no
+backlog after: done
+forge calls:
+  > gh-axi pr view 543 --repo upstream/repo
+  > gh-axi pr list --repo upstream/repo --state open --head fm/task-x1 --limit 1
+TMP_ROOT=/private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-teardown-tests.kq3joy
