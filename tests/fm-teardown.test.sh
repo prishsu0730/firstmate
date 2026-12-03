@@ -89,6 +89,9 @@ add_gh_pr_merged_for_head() {
 #!/usr/bin/env bash
 case "${1:-} ${2:-}" in
   "pr list")
+    case " $* " in
+      *" --state open "*) printf '%s\n' "count: 0" "pull_requests: []" ; exit 0 ;;
+    esac
     printf '%s\n' "count: 1 (showing first 1)" "pull_requests[1]{number,state}:" "  7,merged" ; exit 0 ;;
   "pr view")
     printf '%s\n' "pull_request:" "  number: 7" "  state: merged" '  merged: "2026-06-26T00:00:00Z"' ; exit 0 ;;
@@ -295,6 +298,7 @@ test_teardown_closes_the_backlog_item_itself() {
   case_dir=$(make_case tasks-axi-close)
   write_meta "$case_dir" no-mistakes ship
   printf '%s\n' 'pr=https://github.com/example/repo/pull/7' >> "$case_dir/state/task-x1.meta"
+  fm_fake_gh_axi_merged_pr "$case_dir/fakebin"
   seed_backlog_in_flight "$case_dir"
 
   out=$(run_teardown "$case_dir") || fail "teardown failed with a real backlog"
@@ -318,6 +322,7 @@ test_teardown_cleans_the_file_boundary_marker() {
   case_dir=$(make_case file-boundary-marker)
   write_meta "$case_dir" no-mistakes ship
   printf '%s\n' 'pr=https://github.com/example/repo/pull/7' >> "$case_dir/state/task-x1.meta"
+  fm_fake_gh_axi_merged_pr "$case_dir/fakebin"
   seed_backlog_in_flight "$case_dir"
   printf 'bin/*.sh\n' > "$case_dir/state/task-x1.file-boundary"
 
@@ -363,6 +368,7 @@ SH
   case_dir=$(make_case tasks-axi-close-github-under-refusal)
   write_meta "$case_dir" no-mistakes ship
   printf '%s\n' 'pr=https://github.com/example/repo/pull/7' >> "$case_dir/state/task-x1.meta"
+  fm_fake_gh_axi_merged_pr "$case_dir/fakebin"
   seed_backlog_in_flight "$case_dir"
   cp "$TMP_ROOT/tasks-axi-close-gerrit/fakebin/tasks-axi" "$case_dir/fakebin/tasks-axi"
   out=$(run_teardown "$case_dir" 2>&1) || fail "teardown of a landed GitHub task failed: $out"
@@ -377,6 +383,7 @@ test_teardown_manual_backend_leaves_the_backlog_to_the_operator() {
   case_dir=$(make_case tasks-axi-manual-optout)
   write_meta "$case_dir" no-mistakes ship
   printf '%s\n' 'pr=https://github.com/example/repo/pull/7' >> "$case_dir/state/task-x1.meta"
+  fm_fake_gh_axi_merged_pr "$case_dir/fakebin"
   printf '%s\n' manual > "$case_dir/config/backlog-backend"
   seed_backlog_in_flight "$case_dir"
 
@@ -461,6 +468,299 @@ SH
   [ "$(backlog_row_state "$case_dir")" = "done" ] \
     || fail "recorded-merged-pr: cleanup did not close the backlog item"
   pass "the same published ship closes after its recorded PR merges"
+}
+
+# Write a gh-axi stub whose open-PR lookup for the branch answers in the real
+# gh-axi list format. A recorded PR reads closed unless the outcome is open.
+# Args: case_dir open|none|error
+add_gh_open_pr_lookup() {
+  local case_dir=$1 outcome=$2 stub=$1/fakebin/gh-axi
+  cat > "$stub" <<'SH'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "${0%/*}/gh-axi.calls"
+SH
+  case "$outcome" in
+    open) cat >> "$stub" <<'SH'
+case "${1:-} ${2:-}" in
+  "pr list") printf '%s\n' 'count: 1 of 1 total' \
+    'pull_requests[1]{number,title,state,author,draft,review}:' \
+    '  543,"rewrite",open,someone,yes,none'; exit 0 ;;
+  "pr view") printf '%s\n' 'pull_request:' '  state: open'; exit 0 ;;
+esac
+SH
+      ;;
+    closed-open) cat >> "$stub" <<'SH'
+case "${1:-} ${2:-}" in
+  "pr list") printf '%s\n' 'count: 1 of 1 total' \
+    'pull_requests[1]{number,title,state,author,draft,review}:' \
+    '  544,"rewrite again",open,someone,no,none'; exit 0 ;;
+  "pr view") printf '%s\n' 'pull_request:' '  state: closed'; exit 0 ;;
+esac
+SH
+      ;;
+    merged-open) cat >> "$stub" <<'SH'
+case "${1:-} ${2:-}" in
+  "pr list") printf '%s\n' 'count: 1 of 1 total' \
+    'pull_requests[1]{number,title,state,author,draft,review}:' \
+    '  544,"follow-up",open,someone,no,none'; exit 0 ;;
+  "pr view") printf '%s\n' 'pull_request:' '  state: merged'; exit 0 ;;
+esac
+SH
+      ;;
+    none) cat >> "$stub" <<'SH'
+case "${1:-} ${2:-}" in
+  "pr list") printf '%s\n' 'count: 0' 'pull_requests: []'; exit 0 ;;
+  "pr view") printf '%s\n' 'pull_request:' '  state: closed'; exit 0 ;;
+esac
+SH
+      ;;
+    error) cat >> "$stub" <<'SH'
+echo "error: gh-axi unavailable" >&2
+exit 1
+SH
+      ;;
+    closed-list-error) cat >> "$stub" <<'SH'
+case "${1:-} ${2:-}" in
+  "pr view") printf '%s\n' 'pull_request:' '  state: closed'; exit 0 ;;
+esac
+echo "error: gh-axi unavailable" >&2
+exit 1
+SH
+      ;;
+  esac
+  printf '%s\n' 'exit 0' >> "$stub"
+  chmod +x "$stub"
+}
+
+# A PR-mode ship whose done report never recorded pr= (a deliberately kept
+# draft PR is refused registration) must not be closed while the forge shows
+# its branch still has an open PR, nor when the forge cannot be read; only a
+# forge answer of zero open PRs lets the published branch close as before.
+test_unrecorded_open_pr_preserves_task() {
+  local case_dir rc=0
+  case_dir=$(make_case unrecorded-open-pr)
+  write_meta "$case_dir" no-mistakes ship
+  printf '%s\n' 'branch=fm/task-x1' >> "$case_dir/state/task-x1.meta"
+  wt_commit_file "$case_dir" feature.txt 'draft PR still open'
+  git -C "$case_dir/wt" push -q origin fm/task-x1
+  seed_backlog_in_flight "$case_dir"
+  add_gh_open_pr_lookup "$case_dir" open
+  run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
+  expect_code 1 "$rc" "unrecorded-open-pr: cleanup must refuse while the branch has an open PR"
+  assert_grep 'REFUSED' "$case_dir/stderr" "unrecorded-open-pr: refusal must be printed"
+  assert_grep '543' "$case_dir/stderr" "unrecorded-open-pr: refusal must name the open PR"
+  assert_grep '--head fm/task-x1' "$case_dir/fakebin/gh-axi.calls" \
+    "unrecorded-open-pr: lookup must ask about the task branch"
+  assert_present "$case_dir/state/task-x1.meta" "unrecorded-open-pr: task metadata was lost"
+  [ "$(backlog_row_state "$case_dir")" = in_flight ] \
+    || fail "unrecorded-open-pr: cleanup closed the backlog item"
+  pass "a ship with no recorded PR keeps its record while its branch has an open PR"
+
+  add_gh_open_pr_lookup "$case_dir" error
+  rc=0
+  run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
+  expect_code 1 "$rc" "unrecorded-pr-unreadable: cleanup must refuse when the forge cannot be read"
+  assert_present "$case_dir/state/task-x1.meta" "unrecorded-pr-unreadable: metadata lost"
+  [ "$(backlog_row_state "$case_dir")" = in_flight ] \
+    || fail "unrecorded-pr-unreadable: cleanup closed the backlog item"
+  pass "a ship with no recorded PR keeps its record when the forge cannot be read"
+
+  add_gh_open_pr_lookup "$case_dir" none
+  rc=0
+  run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
+  expect_code 0 "$rc" "unrecorded-no-open-pr: cleanup must succeed once the forge shows no open PR"
+  assert_absent "$case_dir/state/task-x1.meta" "unrecorded-no-open-pr: metadata remains"
+  pass "a ship with no recorded PR closes once the forge proves no open PR"
+}
+
+# Only a true legacy record (no branch= and no spawn_gen) is exempt from the
+# open-PR lookup. A record without spawn_gen that does name its branch is still
+# gated, even with its worktree gone.
+test_unrecorded_open_pr_with_branch_and_no_spawn_gen_refuses() {
+  local case_dir rc=0
+  case_dir=$(make_case unrecorded-open-pr-legacy-branch)
+  write_windowless_legacy_meta "$case_dir" no-mistakes ship "$case_dir/missing-wt"
+  printf '%s\n' 'branch=fm/task-x1' >> "$case_dir/state/task-x1.meta"
+  seed_backlog_in_flight "$case_dir"
+  add_gh_open_pr_lookup "$case_dir" open
+  run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
+  expect_code 1 "$rc" "unrecorded-open-pr-legacy-branch: cleanup must refuse while the branch has an open PR"
+  assert_grep 'open PR #543' "$case_dir/stderr" "unrecorded-open-pr-legacy-branch: refusal must name the open PR"
+  assert_present "$case_dir/state/task-x1.meta" "unrecorded-open-pr-legacy-branch: task metadata was lost"
+  [ "$(backlog_row_state "$case_dir")" = in_flight ] \
+    || fail "unrecorded-open-pr-legacy-branch: cleanup closed the backlog item"
+  pass "a record naming its branch but no spawn_gen still refuses while that branch has an open PR"
+}
+
+# A recorded GitHub PR, draft or armed, may still be open, so an unreadable
+# forge must refuse it. Only a readable merged state lets teardown close it.
+test_recorded_draft_pr_unreadable_forge_refuses() {
+  local case_dir rc=0
+  case_dir=$(make_case recorded-draft-unreadable)
+  write_meta "$case_dir" no-mistakes ship
+  printf '%s\n' 'branch=fm/task-x1' 'pr=https://github.com/example/repo/pull/543' \
+    >> "$case_dir/state/task-x1.meta"
+  wt_commit_file "$case_dir" feature.txt 'draft PR still open'
+  git -C "$case_dir/wt" push -q origin fm/task-x1
+  seed_backlog_in_flight "$case_dir"
+  add_gh_open_pr_lookup "$case_dir" error
+  run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
+  expect_code 1 "$rc" "recorded-draft-unreadable: cleanup must refuse when the forge cannot be read"
+  assert_grep 'pull/543' "$case_dir/stderr" "recorded-draft-unreadable: refusal must name the PR"
+  assert_present "$case_dir/state/task-x1.meta" "recorded-draft-unreadable: task metadata was lost"
+  [ "$(backlog_row_state "$case_dir")" = in_flight ] \
+    || fail "recorded-draft-unreadable: cleanup closed the backlog item"
+
+  printf '%s\n' 'pr_head=0123456789abcdef0123456789abcdef01234567' >> "$case_dir/state/task-x1.meta"
+  rc=0
+  run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
+  expect_code 1 "$rc" "recorded-armed-pr-unreadable: cleanup must refuse when the forge cannot be read"
+  assert_grep 'pull/543' "$case_dir/stderr" "recorded-armed-pr-unreadable: refusal must name the PR"
+  assert_present "$case_dir/state/task-x1.meta" "recorded-armed-pr-unreadable: task metadata was lost"
+  [ "$(backlog_row_state "$case_dir")" = in_flight ] \
+    || fail "recorded-armed-pr-unreadable: cleanup closed the backlog item"
+
+  fm_fake_gh_axi_merged_pr "$case_dir/fakebin"
+  rc=0
+  run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
+  expect_code 0 "$rc" "recorded-armed-pr-merged: a readable merged state closes the task"
+  assert_absent "$case_dir/state/task-x1.meta" "recorded-armed-pr-merged: metadata remains"
+  pass "a recorded draft or armed PR refuses while the forge cannot be read"
+}
+
+# A recorded PR that reads closed may share its branch with a newer open PR
+# that fm-pr-check refused to record. The branch lookup must prove no open PR.
+test_recorded_closed_pr_with_newer_open_pr_refuses() {
+  local case_dir rc=0
+  case_dir=$(make_case recorded-closed-pr)
+  write_meta "$case_dir" no-mistakes ship
+  printf '%s\n' 'branch=fm/task-x1' 'pr=https://github.com/example/repo/pull/543' \
+    'pr_head=0123456789abcdef0123456789abcdef01234567' >> "$case_dir/state/task-x1.meta"
+  wt_commit_file "$case_dir" feature.txt 'newer PR still open'
+  git -C "$case_dir/wt" push -q origin fm/task-x1
+  seed_backlog_in_flight "$case_dir"
+  add_gh_open_pr_lookup "$case_dir" closed-open
+  run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
+  expect_code 1 "$rc" "recorded-closed-pr-open-branch: cleanup must refuse while the branch has an open PR"
+  assert_grep 'open PR #544' "$case_dir/stderr" "recorded-closed-pr-open-branch: refusal must name the open PR"
+  assert_grep '--head fm/task-x1' "$case_dir/fakebin/gh-axi.calls" \
+    "recorded-closed-pr-open-branch: lookup must ask about the task branch"
+  assert_present "$case_dir/state/task-x1.meta" "recorded-closed-pr-open-branch: task metadata was lost"
+  [ "$(backlog_row_state "$case_dir")" = in_flight ] \
+    || fail "recorded-closed-pr-open-branch: cleanup closed the backlog item"
+  pass "a recorded closed PR refuses while a newer open PR shares its branch"
+
+  add_gh_open_pr_lookup "$case_dir" closed-list-error
+  rc=0
+  run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
+  expect_code 1 "$rc" "recorded-closed-pr-lookup-error: cleanup must refuse when the branch lookup fails"
+  assert_present "$case_dir/state/task-x1.meta" "recorded-closed-pr-lookup-error: task metadata was lost"
+  [ "$(backlog_row_state "$case_dir")" = in_flight ] \
+    || fail "recorded-closed-pr-lookup-error: cleanup closed the backlog item"
+  pass "a recorded closed PR refuses when the branch lookup fails"
+
+  add_gh_open_pr_lookup "$case_dir" none
+  rc=0
+  run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
+  expect_code 0 "$rc" "recorded-closed-pr-no-open: cleanup must succeed once the branch has no open PR"
+  assert_absent "$case_dir/state/task-x1.meta" "recorded-closed-pr-no-open: metadata remains"
+  pass "a recorded closed PR closes once the branch has no open PR"
+}
+
+# A recorded PR that reads merged may also share its branch with a newer open
+# PR that fm-pr-check refused to record.
+test_recorded_merged_pr_with_newer_open_pr_refuses() {
+  local case_dir rc=0
+  case_dir=$(make_case recorded-merged-pr)
+  write_meta "$case_dir" no-mistakes ship
+  printf '%s\n' 'branch=fm/task-x1' 'pr=https://github.com/example/repo/pull/543' \
+    'pr_head=0123456789abcdef0123456789abcdef01234567' >> "$case_dir/state/task-x1.meta"
+  wt_commit_file "$case_dir" feature.txt 'newer PR still open'
+  git -C "$case_dir/wt" push -q origin fm/task-x1
+  seed_backlog_in_flight "$case_dir"
+  add_gh_open_pr_lookup "$case_dir" merged-open
+  run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
+  expect_code 1 "$rc" "recorded-merged-pr-open-branch: cleanup must refuse while the branch has an open PR"
+  assert_grep 'open PR #544' "$case_dir/stderr" "recorded-merged-pr-open-branch: refusal must name the open PR"
+  assert_present "$case_dir/state/task-x1.meta" "recorded-merged-pr-open-branch: task metadata was lost"
+  [ "$(backlog_row_state "$case_dir")" = in_flight ] \
+    || fail "recorded-merged-pr-open-branch: cleanup closed the backlog item"
+  pass "a recorded merged PR refuses while a newer open PR shares its branch"
+}
+
+# In a fork workflow origin is the fork, while the recorded PR lives upstream.
+# The branch lookup must ask the recorded PR's repository, where a newer open
+# PR from the same branch would be, not the fork origin.
+test_recorded_merged_pr_branch_lookup_uses_recorded_repo() {
+  local case_dir rc=0
+  case_dir=$(make_case recorded-merged-pr-fork)
+  write_meta "$case_dir" no-mistakes ship
+  printf '%s\n' 'branch=fm/task-x1' 'pr=https://github.com/upstream/repo/pull/543' \
+    'pr_head=0123456789abcdef0123456789abcdef01234567' >> "$case_dir/state/task-x1.meta"
+  wt_commit_file "$case_dir" feature.txt 'newer PR open upstream'
+  git -C "$case_dir/wt" push -q origin fm/task-x1
+  git -C "$case_dir/project" remote set-url origin https://github.com/fork/repo.git
+  seed_backlog_in_flight "$case_dir"
+  cat > "$case_dir/fakebin/gh-axi" <<'SH'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "${0%/*}/gh-axi.calls"
+case "${1:-} ${2:-} $*" in
+  "pr view "*) printf '%s\n' 'pull_request:' '  state: merged'; exit 0 ;;
+  "pr list "*"--repo upstream/repo "*) printf '%s\n' 'count: 1 of 1 total' \
+    'pull_requests[1]{number,title,state,author,draft,review}:' \
+    '  544,"follow-up",open,someone,no,none'; exit 0 ;;
+  "pr list "*) printf '%s\n' 'count: 0' 'pull_requests: []'; exit 0 ;;
+esac
+exit 1
+SH
+  chmod +x "$case_dir/fakebin/gh-axi"
+  run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
+  expect_code 1 "$rc" "recorded-merged-pr-fork: cleanup must refuse while the upstream branch has an open PR"
+  assert_grep 'open PR #544' "$case_dir/stderr" "recorded-merged-pr-fork: refusal must name the upstream open PR"
+  assert_present "$case_dir/state/task-x1.meta" "recorded-merged-pr-fork: task metadata was lost"
+  [ "$(backlog_row_state "$case_dir")" = in_flight ] \
+    || fail "recorded-merged-pr-fork: cleanup closed the backlog item"
+  pass "a recorded upstream PR's branch lookup asks the upstream repository"
+}
+
+# A true legacy record (no branch= and no spawn_gen) names no branch to ask
+# about, so a recorded merged PR still reaches the landed-work checks.
+test_legacy_record_with_recorded_merged_pr_tears_down() {
+  local case_dir rc=0
+  case_dir=$(make_case legacy-recorded-merged-pr)
+  write_windowless_legacy_meta "$case_dir" no-mistakes ship "$case_dir/missing-wt"
+  printf '%s\n' 'pr=https://github.com/example/repo/pull/543' >> "$case_dir/state/task-x1.meta"
+  seed_backlog_in_flight "$case_dir"
+  fm_fake_gh_axi_merged_pr "$case_dir/fakebin"
+  run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
+  expect_code 0 "$rc" "legacy-recorded-merged-pr: a legacy record with a merged PR must tear down"
+  assert_absent "$case_dir/state/task-x1.meta" "legacy-recorded-merged-pr: metadata remains"
+  [ "$(backlog_row_state "$case_dir")" = "done" ] \
+    || fail "legacy-recorded-merged-pr: teardown left the backlog item open"
+  pass "a true legacy record with a recorded merged PR tears down without a branch lookup"
+}
+
+# A true legacy record whose live worktree still names its branch must pass the
+# branch lookup, since a newer open PR can share that branch.
+test_legacy_record_with_live_branch_and_newer_open_pr_refuses() {
+  local case_dir rc=0
+  case_dir=$(make_case legacy-recorded-merged-live-branch)
+  write_windowless_legacy_meta "$case_dir" no-mistakes ship
+  printf '%s\n' 'pr=https://github.com/example/repo/pull/543' \
+    'pr_head=0123456789abcdef0123456789abcdef01234567' >> "$case_dir/state/task-x1.meta"
+  wt_commit_file "$case_dir" feature.txt 'newer PR still open'
+  git -C "$case_dir/wt" push -q origin fm/task-x1
+  seed_backlog_in_flight "$case_dir"
+  add_gh_open_pr_lookup "$case_dir" merged-open
+  run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
+  expect_code 1 "$rc" "legacy-recorded-merged-live-branch: cleanup must refuse while the branch has an open PR"
+  assert_grep 'open PR #544' "$case_dir/stderr" "legacy-recorded-merged-live-branch: refusal must name the open PR"
+  assert_grep '--head fm/task-x1' "$case_dir/fakebin/gh-axi.calls" \
+    "legacy-recorded-merged-live-branch: lookup must ask about the worktree branch"
+  assert_present "$case_dir/state/task-x1.meta" "legacy-recorded-merged-live-branch: task metadata was lost"
+  [ "$(backlog_row_state "$case_dir")" = in_flight ] \
+    || fail "legacy-recorded-merged-live-branch: cleanup closed the backlog item"
+  pass "a true legacy record refuses while its live worktree branch has a newer open PR"
 }
 
 test_recorded_open_pr_without_worktree_and_with_force() {
@@ -746,6 +1046,7 @@ test_squash_merged_stale_local_refuses_when_forge_unreachable() {
     'pr=https://github.com/example/repo/pull/7' \
     "pr_head=$pr_head" >> "$case_dir/state/task-x1.meta"
   add_gh_axi_error "$case_dir"
+  fm_fake_gh_axi_merged_pr "$case_dir/fakebin"
 
   set +e
   run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr"
@@ -1341,6 +1642,7 @@ test_gh_error_and_content_absent_refuses() {
   # content. The fail-safe must refuse rather than allow on a transient gh failure.
   wt_commit_file "$case_dir" feature.txt hello "add feature"
   add_gh_axi_error "$case_dir"
+  fm_fake_gh_axi_merged_pr "$case_dir/fakebin"
 
   set +e
   run_teardown "$case_dir" > "$case_dir/stdout" 2> "$case_dir/stderr"
@@ -2008,6 +2310,14 @@ test_retained_sources_still_reach_the_ordinary_refusal() {
 }
 
 test_recorded_open_pr_preserves_task
+test_unrecorded_open_pr_preserves_task
+test_unrecorded_open_pr_with_branch_and_no_spawn_gen_refuses
+test_recorded_draft_pr_unreadable_forge_refuses
+test_recorded_closed_pr_with_newer_open_pr_refuses
+test_recorded_merged_pr_with_newer_open_pr_refuses
+test_recorded_merged_pr_branch_lookup_uses_recorded_repo
+test_legacy_record_with_recorded_merged_pr_tears_down
+test_legacy_record_with_live_branch_and_newer_open_pr_refuses
 test_recorded_open_pr_without_worktree_and_with_force
 test_missing_startup_source_refuses_before_cleanup
 test_unreadable_startup_source_refuses_before_cleanup
