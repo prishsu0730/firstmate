@@ -1,0 +1,39 @@
+== S1 happy path: append, unread, present, mark-read, unprocessed, mark-processed
+$ fm-branch-outcome.sh append --task task-1 --verdict captain --summary needs a look -> exit 0 | lock released
+    1
+$ fm-branch-outcome.sh append --task task-1 --verdict routine --summary merged fine -> exit 0 | lock released
+    2
+$ fm-branch-outcome.sh unread -> exit 0 | lock released
+    {"seq":1,"epoch":1796284288,"task":"task-1","wake":"","verdict":"captain","summary":"needs a look","silent":false,"statusEndpoint":0,"statusIdent":"-"}
+{"seq":2,"epoch":1796284288,"task":"task-1","wake":"","verdict":"routine","summary":"merged fine","silent":false,"statusEndpoint":0,"statusIdent":"-"}
+$ fm-branch-outcome.sh present -> exit 0 | lock released
+    {"seq":1,"epoch":1796284288,"task":"task-1","wake":"","verdict":"captain","summary":"needs a look","silent":false,"statusEndpoint":0,"statusIdent":"-","unread":true,"recordedAgo":"0m"}
+{"seq":2,"epoch":1796284288,"task":"task-1","wake":"","verdict":"routine","summary":"merged fine","silent":false,"statusEndpoint":0,"statusIdent":"-","unread":true}
+$ fm-branch-outcome.sh mark-read --through 2 -> exit 0 | lock released
+$ fm-branch-outcome.sh unprocessed -> exit 0 | lock released
+    {"seq":1,"epoch":1796284288,"task":"task-1","wake":"","verdict":"captain","summary":"needs a look","silent":false,"statusEndpoint":0,"statusIdent":"-","recordedAgo":"0m"}
+$ fm-branch-outcome.sh mark-processed --through 1 -> exit 0 | lock released
+$ fm-branch-outcome.sh unprocessed -> exit 0 | lock released
+$ fm-branch-outcome.sh list -> exit 0 | lock released
+    {"seq":1,"epoch":1796284288,"task":"task-1","wake":"","verdict":"captain","summary":"needs a look","silent":false,"statusEndpoint":0,"statusIdent":"-"}
+{"seq":2,"epoch":1796284288,"task":"task-1","wake":"","verdict":"routine","summary":"merged fine","silent":false,"statusEndpoint":0,"statusIdent":"-"}
+== S2 malformed cursor: unprocessed / unread / startup-replay fail mid-command
+$ fm-branch-outcome.sh unprocessed -> exit 1 | lock released
+    error: refusing operation because the outcome cursor is malformed
+$ fm-branch-outcome.sh unread -> exit 1 | lock released
+    error: refusing operation because the outcome cursor is malformed
+$ fm-branch-outcome.sh startup-replay -> exit 2 | lock released
+    error: refusing operation because the outcome cursor is malformed
+{run-worktree}/bin/fm-branch-outcome.sh: line 381: [: : integer expression expected
+jq: invalid JSON text passed to --argjson
+Use jq --help for help with command-line options,
+== S3 mark-processed whose final marker write (mv) fails
+$ mark-processed --through 1 (mv broken) -> exit 1 | lock released
+== S4 after failures, next command runs at once (no wait on a leftover lock)
+$ fm-branch-outcome.sh unprocessed -> exit 0 | lock released
+    {"seq":1,"epoch":1796284288,"task":"task-1","wake":"","verdict":"captain","summary":"needs a look","silent":false,"statusEndpoint":0,"statusIdent":"-","recordedAgo":"0m"}
+    took 0s
+== S5 --held-lock child fails: parent's lock must stay
+child exit 1 | parent lock still held (correct)
+    after parent release: lock released
+WORKDIR /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-outcome-lock.49sfyy
