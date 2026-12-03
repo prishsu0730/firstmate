@@ -1570,9 +1570,12 @@ test_forced_secondmate_dirty_child_return_warns_and_completes() {
     "kind=scout" \
     "mode=local-only"
   add_treehouse_that_leaves_residue "$case_dir"
+  # The pool-slot lock lives under the active home's state dir; give the case
+  # its own home so the lock never depends on the repository root.
+  mkdir -p "$case_dir/home/state"
 
   rc=0
-  run_teardown "$case_dir" --force > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
+  FM_HOME="$case_dir/home" run_teardown "$case_dir" --force > "$case_dir/stdout" 2> "$case_dir/stderr" || rc=$?
 
   expect_code 4 "$rc" "secondmate-child-dirty-return: a lost child slot should exit 4 after retirement"
   assert_grep "lost this slot" "$case_dir/stderr" \
