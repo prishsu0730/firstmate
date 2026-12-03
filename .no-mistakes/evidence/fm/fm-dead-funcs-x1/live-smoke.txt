@@ -1,0 +1,42 @@
+# bash -n on all 9 changed files
+syntax ok bin/fm-afk-contract.sh
+syntax ok bin/fm-backlog-handoff.sh
+syntax ok bin/fm-backlog-transition-lib.sh
+syntax ok bin/fm-config-inherit-lib.sh
+syntax ok bin/fm-pending-reply-lib.sh
+syntax ok bin/fm-remote-job-lib.sh
+syntax ok bin/fm-supervise-daemon.sh
+syntax ok bin/fm-teardown.sh
+syntax ok bin/fm-wake-lib.sh
+# source each lib in a clean shell; deleted functions must be undefined
+chk: command not found: timeout
+chk: command not found: timeout
+chk: command not found: timeout
+chk: command not found: timeout
+chk: command not found: timeout
+# CLI usage paths (no side effects)
+== fm-afk-contract.sh --help
+(eval):12: command not found: timeout
+== fm-backlog-handoff.sh (no args)
+(eval):13: command not found: timeout
+exit=
+# source each lib in a clean shell; deleted functions must be undefined
+sourced bin/fm-backlog-transition-lib.sh rc=0 functions=103
+  gone fm_backlog_close_marker_clear
+sourced bin/fm-config-inherit-lib.sh rc=0 functions=61
+  gone fm_inherit_file_mode
+  gone fm_inherit_file_device
+sourced bin/fm-pending-reply-lib.sh rc=0 functions=310
+  gone fm_pending_reply_task_has_open
+sourced bin/fm-remote-job-lib.sh rc=0 functions=76
+  gone fm_remote_job_die
+  gone fm_remote_job_worker_alive
+sourced bin/fm-wake-lib.sh rc=0 functions=132
+  gone fm_wake_restore_queue
+# CLI usage paths
+== fm-afk-contract.sh --help
+Usage:
+  fm-afk-contract.sh enter [--words-file <path> | --words <text>]
+== fm-backlog-handoff.sh (no args)
+usage: fm-backlog-handoff.sh <secondmate-id> <item-key>...
+exit=

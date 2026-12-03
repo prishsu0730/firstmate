@@ -1,0 +1,718 @@
+fm-nm-test: no focused test for bin/fm-pending-reply-lib.sh (consumer matches: 14); running fallback contract tests
+fm-nm-test: no focused test for bin/fm-remote-job-lib.sh (consumer matches: 13); running fallback contract tests
+fm-nm-test: no focused test for bin/fm-supervise-daemon.sh (consumer matches: 10); running fallback contract tests
+fm-nm-test: no focused test for bin/fm-wake-lib.sh (consumer matches: 53); running fallback contract tests
+fm-nm-test: running 19 test script(s) one at a time
+FM_TEST_BEGIN 2026-12-03T11:23:03Z tests/fm-afk-contract.test.sh family=afk expected_gate_skip=none
+ok - the read-back renders the words verbatim beside the expected return, spend cap, and reach line
+ok - words preserve their final newline shape in storage and read-back
+ok - one enter call writes a version 2 record, announces hold-for-return only, reads it back without asking for a go, and every read subcommand reflects it
+ok - the retired propose, confirm, and --proposal inputs are refused by name and write nothing
+ok - enter removes a proposal an older version left behind and records only the new words
+ok - a same-turn entry records never-set words verbatim, adds no authority field, and restates the never-set
+ok - a plain entry records no mandate in one step, and a refresh leaves the standing record untouched
+ok - new words archive the old words and keep the session start
+ok - a failed replacement keeps the standing posture live
+ok - a failed final replacement publication rolls back its superseded archive
+ok - validation and archive refuse damaged words blocks
+ok - a words line that lost its record prefix fails validate, read, read-back, and archive instead of truncating the mandate
+ok - archive keys the record by its entry time, empties the posture, and is idempotent
+ok - malformed inputs and foreign record versions are refused rather than guessed
+ok - retired clause fields, --grant, and the clause and grant subcommands are refused by name
+ok - a version 1 record validates, reads its words and scalars with the clause and grant sections ignored, refreshes untouched, and archives
+ok - new words over a live version 1 record archive it and write version 2 with the same session start
+ok - enter and archive refuse while the record is locked, and proceed once it clears
+ok - a quiet record announces, refreshes, and reads back as a present captain holding nothing, while an away record keeps hold-for-return
+ok - an away entry over quiet mode records away, and a quiet entry never masks a standing away record
+FM_TEST_END 2026-12-03T11:23:20Z tests/fm-afk-contract.test.sh exit=0 duration_ms=17358 gate_skip=false
+FM_TEST_SUMMARY total=1 failed=0 skipped_gate=0 duration_ms=17435
+FM_TEST_SUMMARY_FAMILY family=afk count=1 duration_ms=17358 failed=0
+FM_TEST_SLOWEST rank=1 script=tests/fm-afk-contract.test.sh duration_ms=17358
+FM_TEST_BEGIN 2026-12-03T11:23:21Z tests/fm-afk-return.test.sh family=afk expected_gate_skip=none
+ok - episode-qualified closes preserve concurrent reopens across status readers
+ok - listing retains one snapshot for blocker summary and episode
+ok - guarded resolution validates, records reason, and clears catch-up
+ok - legacy gate rows remain readable and require identity refresh before resolution
+ok - duplicate blocker keys resolve within the selected task
+ok - configured close verb closes blocker and supports repeated resolution
+ok - unstamped blockers bind to their saved status line
+ok - identically reopened blockers are not treated as resolved
+ok - blocker scan folds each status file once
+ok - resolution binds the listed blocker to its opening event
+ok - pending-reply resolution stays with its owner workflow
+ok - return catch-up owns live blocker remediation, reports itself to Bearings as content, preserves evidence once, and clears idempotently
+ok - tmux and Herdr blockers require the same explicit durable reclassification before ordinary work
+ok - needs-decision remains reportable without masquerading as a firstmate-actionable blocker
+ok - AFK return re-drains published wakes until handling acknowledges
+ok - away-mode re-entry fails closed while the prior return catch-up is pending
+ok - /quiet off's return path behaves identically for a quiet-content flag as for a legacy away-content one
+ok - check retries recorded terminal teardown and keeps catch-up gated until success
+ok - an unreadable superseded mandate stays required until its record validates
+ok - the retained contract epoch requires its final archive on every check
+ok - the return brief renders health, the words with the session account, waiting, could-not-fix, handled, and cost from durable records, and the gate shrinks to what the away session could not fix
+ok - the return brief lists landed work whose worker is still up, from the durable merge marker only, without gating on it and never offering a secondmate for teardown
+ok - the return brief shows recorded PR changes and selects one next action by precedence
+ok - return checks exclude outcomes recorded after the return began
+ok - a later routine outcome does not make a pre-away merge an away-window change
+ok - return brief reconciles crew states and normal PR records with away-window proof
+ok - the return brief lists visible outcomes, points to the drain, and leaves the read cursor alone
+ok - the all-silent return keeps the outcome stored without promising a drain presentation
+ok - a drain that cannot record its branch-outcome presentation keeps the return's catch-up gated until a check records it
+ok - a refreshed posture keeps its original window, superseded mandate, and earlier outcomes
+ok - a malformed posture record stays live and gates return catch-up
+ok - an epochless malformed record remains required until restored valid
+ok - an unreadable outcome store gates catch-up until a successful reread
+ok - an unavailable held listing gates catch-up until a successful reread
+ok - an unreadable status stays private and gates until a successful reread
+ok - a status-file-less leftover record gates return; a readable status on that same record is the proven path that passes
+ok - a leftover record with a readable status file lets return catch-up clear
+ok - a launched worker that has not written its first status line does not gate return catch-up
+ok - the read-only guard treats the away-posture record as active away mode without the legacy flag
+ok - the return brief names every detected health gap before the instructions
+ok - the return brief lists every health row and the lifecycle problems that gate catch-up
+ok - a clean return's Details line names only records that still exist
+ok - the return brief does not report an already-acked watcher-down marker as an open gap
+ok - the return brief reports a wake mid-handling at return as information, and only an open downtime episode as a gap
+ok - the return brief's failures section names an engine latch inside the away window with its time, error count, and cooldown state
+ok - a lost second trip append does not attach the current pause to a recovered episode
+ok - a recovered row preceding the stale retry time does not invent a second trip
+ok - a later failed probe does not change the trip-row error count
+ok - the return brief excludes prior-session latch rows
+ok - the return brief retains in-window trips and failed turns across a main restart
+ok - a return with only the legacy away flag still renders the brief and measures the window from the flag
+FM_TEST_END 2026-12-03T11:26:16Z tests/fm-afk-return.test.sh exit=0 duration_ms=174735 gate_skip=false
+FM_TEST_SUMMARY total=1 failed=0 skipped_gate=0 duration_ms=174814
+FM_TEST_SUMMARY_FAMILY family=afk count=1 duration_ms=174735 failed=0
+FM_TEST_SLOWEST rank=1 script=tests/fm-afk-return.test.sh duration_ms=174735
+FM_TEST_BEGIN 2026-12-03T11:26:16Z tests/fm-backend-herdr-presentation-e2e.test.sh family=real-herdr-gated expected_gate_skip=herdr
+skip: herdr not found
+fm-test-run: gate skip: tests/fm-backend-herdr-presentation-e2e.test.sh: herdr not found
+FM_TEST_END 2026-12-03T11:26:16Z tests/fm-backend-herdr-presentation-e2e.test.sh exit=0 duration_ms=46 gate_skip=true
+FM_TEST_SUMMARY total=1 failed=0 skipped_gate=1 duration_ms=130
+FM_TEST_SUMMARY_FAMILY family=real-herdr-gated count=1 duration_ms=46 failed=0
+FM_TEST_SLOWEST rank=1 script=tests/fm-backend-herdr-presentation-e2e.test.sh duration_ms=46
+FM_TEST_BEGIN 2026-12-03T11:26:18Z tests/fm-backlog-atomicity-part2.test.sh family=session-bootstrap expected_gate_skip=none
+ok - backend resolution preserves unreadable configuration errors for every caller
+ok - backend resolution preserves environment, project, user, and default precedence
+ok - backlog readers and mutations refuse unresolved backends without touching either backlog
+ok - captain hold refuses backend errors and preserves relocated addressing for valid configuration
+ok - dispatch publishes the record and moves the backlog item In flight in one run
+ok - dispatch omits the markdown file when probing a Beads backlog
+ok - a leftover markdown symlink does not brick a Beads home's dispatch
+ok - completion applies and closes a Beads backlog without any markdown file
+ok - dispatch refuses to supersede a pending authoritative close
+ok - dispatch refuses held rows before creating resources
+ok - dispatch refuses dependency-blocked rows before creating resources
+ok - dispatch refuses held In-flight rows before relaunch
+ok - dispatch reads backlog rows from the backlog addressing root
+ok - recovery uses the parent of a trailing-slash data record
+ok - completion targets nested relative data from the caller directory
+ok - an immediate-child absolute data path keeps one paired backlog
+ok - bare relative data addresses one backlog through dispatch and completion
+ok - dispatch refuses symlinked backlogs without crossing homes
+ok - automatic homes refuse lifecycle mutation without compatible tasks-axi
+ok - dispatch refuses an unresolvable backlog data directory
+ok - completion refuses before mutation when backlog data is unresolvable
+ok - dispatch refuses, before creating anything, when the home has no item for the id
+ok - dispatch distinguishes backlog read failures from missing items
+ok - dispatch refuses a closed item instead of silently reopening it
+ok - dispatch cannot commit without a verified task-record publication
+ok - a failed backlog transition fails the dispatch loudly and leaves no record
+ok - dispatch reports when failed-transition rollback cannot remove its record
+ok - dispatch verifies both task and busy records during rollback
+ok - dispatch commits neither record nor backlog state before launch delivery succeeds
+ok - dispatch retries interrupted transitions before honoring termination
+ok - a signal-deferred spawn verifies its preserved state and repairs a row that did not move
+ok - a signal-deferred spawn reports attempted preservation as attempted when it cannot be verified
+ok - a signal-deferred spawn bounds its verification so an unresponsive tasks-axi cannot hold the meta lock forever
+ok - fm_tasks_axi bounds the call through its perl watchdog when no timeout binary exists
+ok - fm_tasks_axi's perl watchdog passes the child status and output through unchanged
+ok - fm_tasks_axi fails closed rather than running unbounded when no bounding mechanism exists
+ok - fm_tasks_axi's GNU timeout forces termination (skipped: no timeout binary on this host)
+ok - Kimi readiness interruptions fail before backlog commit
+ok - dispatch does not resurrect a row closed after preflight
+ok - dispatch fails when its backlog row vanishes after preflight
+FM_TEST_END 2026-12-03T11:29:11Z tests/fm-backlog-atomicity-part2.test.sh exit=0 duration_ms=173610 gate_skip=false
+FM_TEST_SUMMARY total=1 failed=0 skipped_gate=0 duration_ms=173689
+FM_TEST_SUMMARY_FAMILY family=session-bootstrap count=1 duration_ms=173610 failed=0
+FM_TEST_SLOWEST rank=1 script=tests/fm-backlog-atomicity-part2.test.sh duration_ms=173610
+FM_TEST_BEGIN 2026-12-03T11:29:12Z tests/fm-backlog-atomicity.test.sh family=session-bootstrap expected_gate_skip=none
+ok - completion closes a local-only ship, with its landing note, before reporting success
+ok - completion closes a scout item against its report
+ok - completion leaves legacy records open when no incarnation can be recorded
+ok - completion refuses ambiguous task incarnations
+ok - completion records relocated scout reports relative to the backlog root
+ok - space-containing scout report paths round-trip through recovery
+ok - control-byte data paths fail closed before paired transitions
+ok - unreplayable data paths are refused before destructive cleanup
+ok - completion preserves recovery state when task-record removal fails
+ok - completion refuses to report success while its item is still open, and records what it owes
+ok - restart recovers closes recorded before destructive cleanup
+ok - completion refuses directory-symlink close targets
+ok - completion reports failure until its durable close marker is removed
+ok - session start retries a close whose marker could not be removed
+ok - session start reports owned backlog rows it cannot read
+ok - Orca cleanup recovery is excluded from backlog lifecycle transitions
+ok - session start marks an item In flight when this home already owns a worker for it
+ok - session start rejects internal worker-record symlinks
+ok - session start rejects symlinked worker records
+ok - session start finishes a close an interrupted cleanup recorded but never landed
+ok - session start replays a recorded Gerrit close with its change URL as a note
+ok - recovery backfills recorded links onto already Done items
+ok - session start preserves a pending close across a transient backlog read failure
+ok - recovery preserves incomplete-cleanup evidence across a failed replay
+ok - session start finishes a close for the matching meta incarnation
+ok - recovery preserves closes for ambiguous task incarnations
+ok - recovery preserves both records when meta removal fails
+ok - recovery preserves closes beside symlinked metadata
+ok - recovery binds close-marker identity to its locked filename
+ok - recovery rejects close markers targeting another home's data
+ok - recovery validates an unterminated final marker field
+ok - recovery rejects lexical traversal before resolving marker data
+ok - recovery rejects marker control bytes before parsing
+ok - recovery rejects malformed PR URL values
+ok - a retained pending close is never started by reconciliation
+ok - recovery rejects close-marker arguments outside its protocol
+ok - recovery reports and rejects dangling symlink close markers
+ok - session start drops a close recorded for an older meta incarnation
+ok - session start rejects an unversioned close marker
+ok - bootstrap rechecks worker-record containment after locking
+ok - lifecycle files reject ancestor symlinks outside home roots
+ok - same-home state overrides remain supported
+ok - bootstrap refuses symlinked state before reconciliation
+ok - bootstrap data-disappears fault injection is PATH-based; skipped on Darwin where stat is /usr/bin/stat
+ok - bootstrap preserves secondmate, manual, and absent-backlog exemptions
+ok - session start leaves a captain-held item where the captain put it
+ok - no-backlog teardown refuses symlinked records before resource actions
+ok - teardown rechecks record parents after locking
+ok - teardown refuses symlinked state before resource actions
+ok - a home with no backlog remains exempt from lifecycle transitions
+ok - spawn refuses a special-file tasks-axi config instead of blocking on it
+ok - spawn refuses an unsafe tasks-axi config before any exemption is derived from it
+ok - spawn refuses a data directory symlinked outside the home
+ok - a configured adapter refuses a data directory outside the home
+ok - dispatch and completion transition structurally with evidence
+ok - refused teardown leaves the backlog item in flight
+ok - environment-selected adapters bypass the legacy markdown file override
+ok - a manual-backlog home dispatches and completes without a hard failure
+ok - a secondmate home keeps its own books paired through dispatch and completion
+ok - dispatching a persistent secondmate needs no backlog item
+FM_TEST_END 2026-12-03T11:32:45Z tests/fm-backlog-atomicity.test.sh exit=0 duration_ms=212804 gate_skip=false
+FM_TEST_SUMMARY total=1 failed=0 skipped_gate=0 duration_ms=212881
+FM_TEST_SUMMARY_FAMILY family=session-bootstrap count=1 duration_ms=212804 failed=0
+FM_TEST_SLOWEST rank=1 script=tests/fm-backlog-atomicity.test.sh duration_ms=212804
+FM_TEST_BEGIN 2026-12-03T11:32:46Z tests/fm-backlog-handoff.test.sh family=secondmate expected_gate_skip=none
+ok - a routed handoff wakes once and a successful rerun stays idempotent
+ok - a cwd .tasks.toml for another backend does not redirect a markdown handoff
+ok - a failed receiver wake is loud and retries from an already-present handoff
+ok - a failed advisory doorbell leaves the inbox delivery successful and idempotent
+ok - concurrent reconciliation treats enqueue as delivery despite a failed advisory ring
+tests/fm-backlog-handoff.test.sh: line 263: 64147 Killed: 9               FM_REAL_TASKS_AXI="$real_tasks" PATH="$fakebin:$PATH" FM_HOME="$home" "$ROOT/bin/fm-backlog-handoff.sh" design crash-item > "$TMP_ROOT/move-crash.out" 2>&1
+ok - a post-move crash preserves wake intent for an idempotent retry
+tests/fm-backlog-handoff.test.sh: line 339: 67188 Killed: 9               FM_REAL_TASKS_AXI="$real_tasks" PATH="$fakebin:$PATH" FM_HOME="$home" "$ROOT/bin/fm-backlog-handoff.sh" design pre-move-crash > "$TMP_ROOT/pre-move-crash.out" 2>&1
+ok - a pre-move crash wakes only after retry makes the item durable
+tests/fm-backlog-handoff.test.sh: line 414: 72720 Killed: 9               PATH="$fakebin:$PATH" FM_REAL_RM="$real_rm" FM_CONFIRM_CRASH_ONCE="$TMP_ROOT/confirm-crash.once" FM_CONFIRM_WAKE_MARKER="$home/state/.backlog-handoff-design.wake-pending" FM_HOME="$home" "$ROOT/bin/fm-backlog-handoff.sh" design confirm-crash > "$TMP_ROOT/confirm-crash.out" 2>&1
+ok - a post-confirmation crash reconciles once without suppressing a later handoff wake
+ok - an unresolved delivery attempt refuses an immediate duplicate wake
+ok - concurrent local handoffs serialize each durable move with its wake
+ok - local teardown waits for the routed move and receiver wake
+ok - failed local home removal preserves its wake and a retry retires both
+ok - body followed by another item moves intact with no source orphans
+ok - body followed by section heading moves intact; section stays
+ok - multi-paragraph body with internal blank lines moves whole and is idempotent
+ok - body as last lines of the file moves intact
+ok - EOF body before a seeded destination section keeps its boundary
+ok - untouched EOF line preserves its original terminator
+ok - body-carrying handoff is idempotent: re-run changes nothing
+ok - noncanonical one-space and tab continuations refuse without changes
+ok - indented ## Intent / ## Acceptance are body, not section boundaries
+ok - registry home parses when summary has parentheses before (home: ...)
+ok - registry entry without (home: ...) fails cleanly with has no home
+ok - handoff reports a moved item whose public commitment still binds this home
+ok - handoff says nothing about public commitments in a relay-free home
+ALL TESTS PASSED
+FM_TEST_END 2026-12-03T11:34:08Z tests/fm-backlog-handoff.test.sh exit=0 duration_ms=82011 gate_skip=false
+FM_TEST_SUMMARY total=1 failed=0 skipped_gate=0 duration_ms=82088
+FM_TEST_SUMMARY_FAMILY family=secondmate count=1 duration_ms=82011 failed=0
+FM_TEST_SLOWEST rank=1 script=tests/fm-backlog-handoff.test.sh duration_ms=82011
+FM_TEST_BEGIN 2026-12-03T11:34:09Z tests/fm-backlog-read-bound.test.sh family=unclassified expected_gate_skip=none
+ok - a hanging tasks-axi show returns within the per-item bound instead of running unbounded
+ok - a timed-out row read reports one error naming the item that timed out
+ok - after the first bound hit the sweep continues and names every remaining item without paying the bound again
+ok - a padded-zero bound falls back to the default instead of disabling the deadline
+ok - a bound hit stops a captain hold loudly instead of being read as a missing task
+ok - the teardown verify gate reports a bound hit by name instead of as an absent inventory entry
+ok - the reconcile-requests intake stops loudly on a bound hit instead of refusing the row as absent
+ok - a bound hit in the migrated-prefix scan stops verify by name instead of resolving to nothing
+ok - a wedged backlog backend still leaves a complete digest: wake queue, supervision instructions, fleet state, and context all print
+ok - an unreachable backlog backend degrades to a loud partial reconcile naming the item it could not read
+# fm-backlog-read-bound.test.sh: all assertions passed
+FM_TEST_END 2026-12-03T11:34:40Z tests/fm-backlog-read-bound.test.sh exit=0 duration_ms=31701 gate_skip=false
+FM_TEST_SUMMARY total=1 failed=0 skipped_gate=0 duration_ms=31780
+FM_TEST_SUMMARY_FAMILY family=unclassified count=1 duration_ms=31701 failed=0
+FM_TEST_SLOWEST rank=1 script=tests/fm-backlog-read-bound.test.sh duration_ms=31701
+FM_TEST_BEGIN 2026-12-03T11:34:41Z tests/fm-control-relaunch-part2.test.sh family=backend-dispatch expected_gate_skip=none
+ok - fm-control relaunch: a launch failure after the stop keeps the prior record and reports the real state
+ok - fm-control relaunch: unpublished rollback keeps concurrent durable metadata
+ok - fm-control relaunch: post-publication failure keeps the new durable record
+ok - fm-control relaunch: partial stop reconciles actual agent state
+ok - fm-control relaunch: failed journal replacement preserves durable phase
+ok - fm-spawn relaunch: prepublication abort removes replacement state
+ok - fm-control relaunch: the checkpoint records the exact unlanded work it preserved
+ok - fm-control relaunch: a secondmate's child work is accounted for and its charter is left alone
+ok - fm-control relaunch: a secondmate home that is not this secondmate's is refused
+ok - fm-control relaunch: unreadable child records fail checkpoint
+ok - fm-control relaunch: unlistable state fails checkpoint
+ok - fm-control relaunch: a vanished watcher scratch file does not fail the child-record checkpoint
+ok - fm-control relaunch: two control actions on one task serialize instead of interleaving
+ok - fm-spawn relaunch: direct entry participates in lifecycle serialization
+ok - fm-promote: promotion participates in lifecycle serialization
+ok - fm-spawn --relaunch: refuses to launch a second agent into a live endpoint
+ok - fm-spawn --relaunch: symlinked records refuse before inspection
+ok - fm-spawn --relaunch: keeps its early meta lock continuous
+ok - fm-spawn --relaunch: pending closes refuse before replacement begins
+ok - fm-spawn --relaunch: every identity axis comes from the record, and a contradicting flag refuses
+ok - fm-spawn --relaunch: an unrecorded task is refused
+ok - fm-spawn --relaunch: refuses to start a replacement outside the copy holding its work
+ok - tmux: a window absent from its session refuses both verbs rather than being assumed gone
+ok - tmux: an unfindable session refuses both verbs, so a live agent is never duplicated
+ok - tmux: a dead server on this socket refuses both verbs rather than proving absence
+ok - tmux: a record written before the boot is proven gone, so both verbs reclaim the task
+ok - boot time: the reader returns the seconds field of macOS kern.boottime
+ok - tmux: a record written after the boot still refuses both verbs
+ok - tmux: an unreadable boot time keeps the refusal on both verbs
+ok - tmux: a record that cannot say when it launched keeps the refusal
+ok - tmux: a relaunch rebinds into the same worktree once a server restart is proven
+ok - tmux: a live window or an unreadable socket still refuses both verbs
+ok - tmux: an adopting relaunch keeps the server identity on the record
+ok - reclaim: an unclassifiable endpoint is still refused, so two agents cannot share one
+ok - fm-spawn --relaunch: resumes the bound Pi session only for a Pi registration
+ok - reclaim: a herdr pane that outlived its stopped server is adopted, never orphaned beside a new tab
+ok - fm-control exit: a herdr pane that outlived its stopped server is already-stopped, not gone
+ok - reclaim: a herdr rebind is created in the session the record names, never the ambient one
+ok - reclaim: a herdr agent that came back with its server refuses, so one worktree keeps one agent
+ok - reclaim: a herdr reclaim rebinds the endpoint and leaves the whole rest of the task alone
+ok - reclaim: a herdr secondmate whose endpoint is gone is sent to its own respawn owner
+ok - reclaim: a rebind refused from a plain shell reports the real cause, not a fabricated session mismatch
+ok - relaunch re-reads the backlog item instead of blindly re-running the transition
+ok - relaunch heals an item that drifted out of In flight while the task stayed live
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/reverify-5372/home/state/rl40.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/reverify-5372/home/state/rl40.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/reverify-5372/home/state/rl40.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/reverify-5372/home/state/rl40.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/reverify-5372/home/state/rl40.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/reverify-5372/home/state/rl40.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/reverify-5372/home/state/rl40.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/reverify-5372/home/state/rl40.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/reverify-5372/home/state/rl40.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/reverify-5372/home/state/rl40.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/reverify-5372/home/state/rl40.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/reverify-5372/home/state/rl40.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/reverify-5372/home/state/rl40.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/reverify-5372/home/state/rl40.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/reverify-5372/home/state/rl40.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/reverify-5372/home/state/rl40.git-hooks: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/reverify-5372/home/state: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/reverify-5372/home: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/reverify-5372: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-30144/home/state/rl68.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-30144/home/state/rl68.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-30144/home/state/rl68.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-30144/home/state/rl68.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-30144/home/state/rl68.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-30144/home/state/rl68.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-30144/home/state/rl68.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-30144/home/state/rl68.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-30144/home/state/rl68.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-30144/home/state/rl68.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-30144/home/state/rl68.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-30144/home/state/rl68.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-30144/home/state/rl68.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-30144/home/state/rl68.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-30144/home/state/rl68.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-30144/home/state/rl68.git-hooks: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-30144/home/state: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-30144/home: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-30144: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-adopt-8932/home/state/rl67.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-adopt-8932/home/state/rl67.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-adopt-8932/home/state/rl67.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-adopt-8932/home/state/rl67.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-adopt-8932/home/state/rl67.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-adopt-8932/home/state/rl67.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-adopt-8932/home/state/rl67.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-adopt-8932/home/state/rl67.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-adopt-8932/home/state/rl67.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-adopt-8932/home/state/rl67.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-adopt-8932/home/state/rl67.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-adopt-8932/home/state/rl67.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-adopt-8932/home/state/rl67.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-adopt-8932/home/state/rl67.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-adopt-8932/home/state/rl67.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-adopt-8932/home/state/rl67.git-hooks: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-adopt-8932/home/state: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-adopt-8932/home: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-adopt-8932: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/journal-9912/home/state/rl14.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/journal-9912/home/state/rl14.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/journal-9912/home/state/rl14.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/journal-9912/home/state/rl14.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/journal-9912/home/state/rl14.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/journal-9912/home/state/rl14.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/journal-9912/home/state/rl14.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/journal-9912/home/state/rl14.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/journal-9912/home/state/rl14.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/journal-9912/home/state/rl14.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/journal-9912/home/state/rl14.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/journal-9912/home/state/rl14.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/journal-9912/home/state/rl14.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/journal-9912/home/state/rl14.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/journal-9912/home/state/rl14.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/journal-9912/home/state/rl14.git-hooks: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/journal-9912/home/state: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/journal-9912/home: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/journal-9912: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/prepublishcleanup-18340/home/state/rl28.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/prepublishcleanup-18340/home/state/rl28.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/prepublishcleanup-18340/home/state/rl28.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/prepublishcleanup-18340/home/state/rl28.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/prepublishcleanup-18340/home/state/rl28.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/prepublishcleanup-18340/home/state/rl28.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/prepublishcleanup-18340/home/state/rl28.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/prepublishcleanup-18340/home/state/rl28.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/prepublishcleanup-18340/home/state/rl28.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/prepublishcleanup-18340/home/state/rl28.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/prepublishcleanup-18340/home/state/rl28.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/prepublishcleanup-18340/home/state/rl28.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/prepublishcleanup-18340/home/state/rl28.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/prepublishcleanup-18340/home/state/rl28.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/prepublishcleanup-18340/home/state/rl28.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/prepublishcleanup-18340/home/state/rl28.git-hooks: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/prepublishcleanup-18340/home/state: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/prepublishcleanup-18340/home: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/prepublishcleanup-18340: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-work-729/home/state/rl75.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-work-729/home/state/rl75.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-work-729/home/state/rl75.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-work-729/home/state/rl75.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-work-729/home/state/rl75.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-work-729/home/state/rl75.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-work-729/home/state/rl75.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-work-729/home/state/rl75.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-work-729/home/state/rl75.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-work-729/home/state/rl75.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-work-729/home/state/rl75.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-work-729/home/state/rl75.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-work-729/home/state/rl75.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-work-729/home/state/rl75.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-work-729/home/state/rl75.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-work-729/home/state/rl75.git-hooks: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-work-729/home/state: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-work-729/home: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-work-729: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/sm-7149/home/state/sm1.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/sm-7149/home/state/sm1.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/sm-7149/home/state/sm1.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/sm-7149/home/state/sm1.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/sm-7149/home/state/sm1.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/sm-7149/home/state/sm1.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/sm-7149/home/state/sm1.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/sm-7149/home/state/sm1.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/sm-7149/home/state/sm1.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/sm-7149/home/state/sm1.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/sm-7149/home/state/sm1.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/sm-7149/home/state/sm1.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/sm-7149/home/state/sm1.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/sm-7149/home/state/sm1.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/sm-7149/home/state/sm1.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/sm-7149/home/state/sm1.git-hooks: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/sm-7149/home/state: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/sm-7149/home: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/sm-7149: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/continuous-meta-lock-8615/home/state/rl38.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/continuous-meta-lock-8615/home/state/rl38.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/continuous-meta-lock-8615/home/state/rl38.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/continuous-meta-lock-8615/home/state/rl38.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/continuous-meta-lock-8615/home/state/rl38.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/continuous-meta-lock-8615/home/state/rl38.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/continuous-meta-lock-8615/home/state/rl38.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/continuous-meta-lock-8615/home/state/rl38.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/continuous-meta-lock-8615/home/state/rl38.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/continuous-meta-lock-8615/home/state/rl38.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/continuous-meta-lock-8615/home/state/rl38.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/continuous-meta-lock-8615/home/state/rl38.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/continuous-meta-lock-8615/home/state/rl38.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/continuous-meta-lock-8615/home/state/rl38.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/continuous-meta-lock-8615/home/state/rl38.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/continuous-meta-lock-8615/home/state/rl38.git-hooks: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/continuous-meta-lock-8615/home/state: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/continuous-meta-lock-8615/home: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/continuous-meta-lock-8615: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/completejournal-17236/home/state/rl27.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/completejournal-17236/home/state/rl27.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/completejournal-17236/home/state/rl27.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/completejournal-17236/home/state/rl27.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/completejournal-17236/home/state/rl27.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/completejournal-17236/home/state/rl27.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/completejournal-17236/home/state/rl27.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/completejournal-17236/home/state/rl27.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/completejournal-17236/home/state/rl27.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/completejournal-17236/home/state/rl27.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/completejournal-17236/home/state/rl27.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/completejournal-17236/home/state/rl27.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/completejournal-17236/home/state/rl27.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/completejournal-17236/home/state/rl27.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/completejournal-17236/home/state/rl27.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/completejournal-17236/home/state/rl27.git-hooks: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/completejournal-17236/home/state: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/completejournal-17236/home: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/completejournal-17236: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/smfindrace-23920/home/state/sm6.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/smfindrace-23920/home/state/sm6.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/smfindrace-23920/home/state/sm6.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/smfindrace-23920/home/state/sm6.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/smfindrace-23920/home/state/sm6.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/smfindrace-23920/home/state/sm6.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/smfindrace-23920/home/state/sm6.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/smfindrace-23920/home/state/sm6.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/smfindrace-23920/home/state/sm6.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/smfindrace-23920/home/state/sm6.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/smfindrace-23920/home/state/sm6.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/smfindrace-23920/home/state/sm6.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/smfindrace-23920/home/state/sm6.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/smfindrace-23920/home/state/sm6.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/smfindrace-23920/home/state/sm6.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/smfindrace-23920/home/state/sm6.git-hooks: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/smfindrace-23920/home/state: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/smfindrace-23920/home: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/smfindrace-23920: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/drifted-23740/home/state/rl41.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/drifted-23740/home/state/rl41.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/drifted-23740/home/state/rl41.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/drifted-23740/home/state/rl41.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/drifted-23740/home/state/rl41.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/drifted-23740/home/state/rl41.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/drifted-23740/home/state/rl41.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/drifted-23740/home/state/rl41.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/drifted-23740/home/state/rl41.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/drifted-23740/home/state/rl41.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/drifted-23740/home/state/rl41.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/drifted-23740/home/state/rl41.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/drifted-23740/home/state/rl41.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/drifted-23740/home/state/rl41.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/drifted-23740/home/state/rl41.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/drifted-23740/home/state/rl41.git-hooks: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/drifted-23740/home/state: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/drifted-23740/home: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/drifted-23740: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/published-31211/home/state/rl24.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/published-31211/home/state/rl24.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/published-31211/home/state/rl24.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/published-31211/home/state/rl24.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/published-31211/home/state/rl24.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/published-31211/home/state/rl24.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/published-31211/home/state/rl24.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/published-31211/home/state/rl24.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/published-31211/home/state/rl24.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/published-31211/home/state/rl24.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/published-31211/home/state/rl24.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/published-31211/home/state/rl24.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/published-31211/home/state/rl24.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/published-31211/home/state/rl24.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/published-31211/home/state/rl24.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/published-31211/home/state/rl24.git-hooks: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/published-31211/home/state: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/published-31211/home: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/published-31211: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-claude-20515/home/state/resume-claude.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-claude-20515/home/state/resume-claude.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-claude-20515/home/state/resume-claude.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-claude-20515/home/state/resume-claude.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-claude-20515/home/state/resume-claude.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-claude-20515/home/state/resume-claude.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-claude-20515/home/state/resume-claude.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-claude-20515/home/state/resume-claude.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-claude-20515/home/state/resume-claude.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-claude-20515/home/state/resume-claude.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-claude-20515/home/state/resume-claude.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-claude-20515/home/state/resume-claude.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-claude-20515/home/state/resume-claude.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-claude-20515/home/state/resume-claude.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-claude-20515/home/state/resume-claude.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-claude-20515/home/state/resume-claude.git-hooks: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-claude-20515/home/state: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-claude-20515/home: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-claude-20515: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-restarted-19050/home/state/rl64.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-restarted-19050/home/state/rl64.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-restarted-19050/home/state/rl64.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-restarted-19050/home/state/rl64.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-restarted-19050/home/state/rl64.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-restarted-19050/home/state/rl64.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-restarted-19050/home/state/rl64.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-restarted-19050/home/state/rl64.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-restarted-19050/home/state/rl64.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-restarted-19050/home/state/rl64.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-restarted-19050/home/state/rl64.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-restarted-19050/home/state/rl64.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-restarted-19050/home/state/rl64.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-restarted-19050/home/state/rl64.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-restarted-19050/home/state/rl64.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-restarted-19050/home/state/rl64.git-hooks: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-restarted-19050/home/state: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-restarted-19050/home: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-restarted-19050: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-pin-12846/home/state/rl73.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-pin-12846/home/state/rl73.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-pin-12846/home/state/rl73.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-pin-12846/home/state/rl73.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-pin-12846/home/state/rl73.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-pin-12846/home/state/rl73.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-pin-12846/home/state/rl73.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-pin-12846/home/state/rl73.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-pin-12846/home/state/rl73.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-pin-12846/home/state/rl73.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-pin-12846/home/state/rl73.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-pin-12846/home/state/rl73.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-pin-12846/home/state/rl73.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-pin-12846/home/state/rl73.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-pin-12846/home/state/rl73.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-pin-12846/home/state/rl73.git-hooks: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-pin-12846/home/state: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-pin-12846/home: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/gone-herdr-pin-12846: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-reboot-4931/home/state/rl64.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-reboot-4931/home/state/rl64.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-reboot-4931/home/state/rl64.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-reboot-4931/home/state/rl64.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-reboot-4931/home/state/rl64.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-reboot-4931/home/state/rl64.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-reboot-4931/home/state/rl64.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-reboot-4931/home/state/rl64.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-reboot-4931/home/state/rl64.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-reboot-4931/home/state/rl64.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-reboot-4931/home/state/rl64.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-reboot-4931/home/state/rl64.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-reboot-4931/home/state/rl64.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-reboot-4931/home/state/rl64.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-reboot-4931/home/state/rl64.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-reboot-4931/home/state/rl64.git-hooks: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-reboot-4931/home/state: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-reboot-4931/home: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/tmux-reboot-4931: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-pi-15429/home/state/resume-pi.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-pi-15429/home/state/resume-pi.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-pi-15429/home/state/resume-pi.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-pi-15429/home/state/resume-pi.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-pi-15429/home/state/resume-pi.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-pi-15429/home/state/resume-pi.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-pi-15429/home/state/resume-pi.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-pi-15429/home/state/resume-pi.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-pi-15429/home/state/resume-pi.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-pi-15429/home/state/resume-pi.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-pi-15429/home/state/resume-pi.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-pi-15429/home/state/resume-pi.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-pi-15429/home/state/resume-pi.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-pi-15429/home/state/resume-pi.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-pi-15429/home/state/resume-pi.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-pi-15429/home/state/resume-pi.git-hooks: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-pi-15429/home/state: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-pi-15429/home: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG/resume-pi-15429: Directory not empty
+rm: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-control-relaunch.4E6IAG: Directory not empty
+FM_TEST_END 2026-12-03T11:36:39Z tests/fm-control-relaunch-part2.test.sh exit=0 duration_ms=117256 gate_skip=false
+FM_TEST_SUMMARY total=1 failed=0 skipped_gate=0 duration_ms=117334
+FM_TEST_SUMMARY_FAMILY family=backend-dispatch count=1 duration_ms=117256 failed=0
+FM_TEST_SLOWEST rank=1 script=tests/fm-control-relaunch-part2.test.sh duration_ms=117256
+FM_TEST_BEGIN 2026-12-03T11:36:39Z tests/fm-dispatch-resolve.test.sh family=standalone expected_gate_skip=none
+ok - absent key is off: one stderr line, exit 0, no network call
+ok - TYPESAFE_API_KEY= in .env activates the tool; environment and config overrides work
+ok - clear: one rule Choice request, key on the fd header only, spendPriority argmax over every candidate
+ok - never-send list withholds the request on a match or a bad list, and never prints the value
+ok - rules snapshots and shell quoting preserve the profile protocol
+ok - no-rule fallback, Agy, Gemini, and documented configurations resolve
+ok - ambiguous: confidence below the fixed floor hands the decision back
+ok - per-rule confidence floors fall to the most probable runner-up that clears its own floor
+ok - only the brief's task sections and scout tag reach the model, with a whole-brief fallback
+ok - escalate: a rule declared approval: captain never yields a profile
+ok - rule floor: known shortfall falls through while unavailable evidence escalates
+ok - declared provider and profile floor evidence are applied in code
+ok - nonnumeric spendPriority evidence is never ranked
+ok - partial and missing quota evidence remain eligible but unranked
+ok - provider-wide and exact quota rows combine into one limiting candidate
+ok - default: no rule matched resolves among the default profiles
+ok - tie: equal spendPriority never breaks by array order
+ok - no rankable candidate: the tool escalates instead of guessing
+ok - native Codex binds to codex-home before default, independently of Pi accounts and row order
+ok - Pi native adapters bind to codex-home with existing fallbacks and schema 5 compatibility
+ok - schema 6: each candidate binds to its account row; schema 5 is unchanged
+ok - quota evidence comes from one quota-axi --json read, and its failure is an error outcome
+ok - API, transport, and response failures are error outcomes with exit 0
+ok - configuration errors exit 2 before any network call
+# all fm-dispatch-resolve tests passed
+FM_TEST_END 2026-12-03T11:37:00Z tests/fm-dispatch-resolve.test.sh exit=0 duration_ms=20617 gate_skip=false
+FM_TEST_SUMMARY total=1 failed=0 skipped_gate=0 duration_ms=20714
+FM_TEST_SUMMARY_FAMILY family=standalone count=1 duration_ms=20617 failed=0
+FM_TEST_SLOWEST rank=1 script=tests/fm-dispatch-resolve.test.sh duration_ms=20617
+FM_TEST_BEGIN 2026-12-03T11:37:00Z tests/fm-gotmp.test.sh family=session-bootstrap expected_gate_skip=none
+not ok - teardown exited non-zero with a valid tasktmp
+FM_TEST_END 2026-12-03T11:37:01Z tests/fm-gotmp.test.sh exit=1 duration_ms=253 gate_skip=false
+FM_TEST_SUMMARY total=1 failed=1 skipped_gate=0 duration_ms=332
+FM_TEST_SUMMARY_FAMILY family=session-bootstrap count=1 duration_ms=253 failed=1
+FM_TEST_SLOWEST rank=1 script=tests/fm-gotmp.test.sh duration_ms=253
+FM_TEST_BEGIN 2026-12-03T11:37:01Z tests/fm-nm-test-contract.test.sh family=unclassified expected_gate_skip=none
+ok - commands.test is exactly bin/fm-nm-test.sh
+ok - wrapper lists only existing tests/*.test.sh scripts
+FM_TEST_END 2026-12-03T11:37:03Z tests/fm-nm-test-contract.test.sh exit=0 duration_ms=1486 gate_skip=false
+FM_TEST_SUMMARY total=1 failed=0 skipped_gate=0 duration_ms=1569
+FM_TEST_SUMMARY_FAMILY family=unclassified count=1 duration_ms=1486 failed=0
+FM_TEST_SLOWEST rank=1 script=tests/fm-nm-test-contract.test.sh duration_ms=1486
+FM_TEST_BEGIN 2026-12-03T11:37:04Z tests/fm-remote-inherit-push.test.sh family=unclassified expected_gate_skip=none
+ok - usage, identifiers, generation bounds and local routes are refused before transfer
+ok - present and absent items carry hashes, byte counts, generations and exact payloads; live pushes skip session items
+ok - invalid shared headers and hardlinks are refused and transport failures stop later transfers
+FM_TEST_END 2026-12-03T11:37:05Z tests/fm-remote-inherit-push.test.sh exit=0 duration_ms=1019 gate_skip=false
+FM_TEST_SUMMARY total=1 failed=0 skipped_gate=0 duration_ms=1099
+FM_TEST_SUMMARY_FAMILY family=unclassified count=1 duration_ms=1019 failed=0
+FM_TEST_SLOWEST rank=1 script=tests/fm-remote-inherit-push.test.sh duration_ms=1019
+FM_TEST_BEGIN 2026-12-03T11:37:06Z tests/fm-secondmate-harness.test.sh family=secondmate expected_gate_skip=none
+ok - A1 fm-harness.sh secondmate resolves the fallback chain; crew mode unchanged
+ok - fm-harness detects only Cursor Agent CLI's exact invocation marker
+ok - C1 fm-harness.sh secondmate-model/secondmate-effort resolve the optional tokens; bare harness stays empty (backward-compat)
+ok - pi-signed identity: authoritative launch selection distinguishes shared wrapper ancestry
+ok - harness identity: dash-leading ps command names are basename operands, not options
+ok - B1 propagate_inheritable_config: copy, idempotence, convergence, absence-mirror, exclusion, no-op, skip diagnostics
+ok - B2 spawn: secondmate runs the secondmate harness; its home inherits declared config
+ok - B3 spawn: an absent secondmate-harness falls back to the crew harness (backward-compat)
+ok - B4 spawn: no config at all -> own harness and no propagation side effects
+ok - B5 spawn: an explicit per-spawn harness arg overrides config/secondmate-harness
+ok - B6 spawn: an unverified resolved secondmate harness is refused (guard intact)
+skip: cursor executable not resolvable in this environment, so the launch could not be built
+ok - B5b spawn: FM_BACKEND wins over inherited config/backend
+ok - B5c spawn: explicit --backend wins over FM_BACKEND and inherited config/backend
+ok - C2 spawn: a bare harness-only secondmate-harness file launches with no model/effort flag (backward-compat)
+ok - C3 spawn: config/secondmate-harness's model token threads --model into the launch and meta
+ok - C4 spawn: config/secondmate-harness's model+effort tokens thread into the launch and meta
+ok - C5 spawn: an explicit --model overrides config/secondmate-harness's model token; the file's effort token still applies
+ok - C6 spawn: an explicit --effort overrides config/secondmate-harness's effort token; the file's model token still applies
+ok - C7 spawn: an explicit --harness starts with clean model/effort defaults
+ok - C8 spawn: an explicit --harness still honors explicit model/effort flags
+ok - C9 spawn: secondmate launch pins supervision to its own harness
+ok - C9 spawn: the harness fallback chain still resolves with no tokens; crew/scout launches are unaffected by this feature
+ok - B7 bootstrap sweep pushes, re-converges, and mirrors absence; never inherits secondmate-harness
+ok - B8 bootstrap sweep propagates config even when the home's tracked files are already current
+ok - B9 bootstrap sweep defers new inherited config until the home ignores it
+ok - B10 bootstrap sweep materializes and inherits the startup-memory default while fast-forwarding
+ok - B12b backend inheritance: present values and primary absence converge exactly
+ok - C2b spawn: config/claude-permission-mode=auto reaches a Claude secondmate launch
+ok - claude secondmate launches cover the parent-home steering inbox in auto and bypass modes
+ok - secondmate launches clear parent snapshots and keep each selected home isolated
+ok - B12c claude-permission-mode inheritance: present values and primary absence converge exactly
+ok - B12c presentation inheritance: the primary default converges on, and only an explicit opt-out propagates off
+ok - B11 bootstrap sweep surfaces config propagation failures
+ok - B11 bootstrap rereads completed config writes after partial propagation
+ok - B12 config-push propagates via shared live discovery, reports items, rereads on change only, and does not fast-forward
+ok - B13 config-push reports dirty, non-allowing, and invalid homes without failing warnings-only runs
+ok - B14 config-push exits nonzero on real propagation errors
+ok - B14 config-push rereads completed config writes after partial propagation
+{run-worktree}/bin/fm-test-run.sh: line 2549: 19480 Terminated: 15          perl -e 'my $t = shift; my $pid = fork; die "fork failed" unless defined $pid; if (!$pid) { setpgrp(0, 0); exec @ARGV } local $SIG{ALRM} = sub { kill "TERM", -$pid; select undef, undef, undef, 0.2; kill "KILL", -$pid; exit 124 }; alarm $t; waitpid $pid, 0; exit(($? & 127) ? 128 + ($? & 127) : $? >> 8)' "$seconds" "$@"
