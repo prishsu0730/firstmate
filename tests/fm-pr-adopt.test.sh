@@ -168,13 +168,19 @@ test_adopt_refuses_unsafe_records() {
   pass "adopt refuses a bad URL, a missing brief, an existing record, and an owned PR"
 }
 
-# Teardown closes an adopted record only once its PR is merged: an open PR
-# refuses and keeps the record, and the merged PR removes it.
+# Teardown closes an adopted record only once its PR is merged: after landing,
+# an open PR refuses and keeps the record, and the merged PR removes it with
+# the PR-check files landing left behind.
 test_teardown_closes_adopted_record_once_merged() {
   local saved=$PR_MERGE
   make_adopt_case adopted-teardown 'MEDIUM (Base)'
+  add_review "$CASE" "$ADOPT_ID" "$ADOPT_URL" "$ADOPT_HEAD" scout-r1
   adopt "$ADOPT_ID" "$ADOPT_URL"
   expect_code 0 "$RC" "adopted-teardown: adopt failed ($(cat "$CASE/adopt.err"))"
+  land
+  expect_code 0 "$RC" "adopted-teardown: the adopted PR did not land ($(cat "$CASE/stderr"))"
+  [ -e "$CASE/state/$ADOPT_ID.check.sh" ] || fail "adopted-teardown: landing armed no PR check"
+  [ -e "$CASE/state/$ADOPT_ID.merge-authority" ] || fail "adopted-teardown: landing wrote no merge authority"
   PR_MERGE=$ROOT/bin/fm-teardown.sh
   RC=0
   FM_TEST_GH_MERGE_STATE=open run_pr_merge "$CASE" "$ADOPT_ID" \
@@ -188,8 +194,10 @@ test_teardown_closes_adopted_record_once_merged() {
   PR_MERGE=$saved
   expect_code 0 "$RC" "adopted-teardown: teardown of a merged PR failed ($(cat "$CASE/stderr"))"
   [ ! -e "$CASE/state/$ADOPT_ID.meta" ] || fail "adopted-teardown: the merged PR's record stayed"
+  [ ! -e "$CASE/state/$ADOPT_ID.check.sh" ] || fail "adopted-teardown: the PR check stayed"
+  [ ! -e "$CASE/state/$ADOPT_ID.merge-authority" ] || fail "adopted-teardown: the merge authority stayed"
   [ -f "$CASE/state/task-x1.meta" ] || fail "adopted-teardown: another task's record was removed"
-  pass "teardown keeps an adopted record while its PR is open and removes it once merged"
+  pass "teardown keeps an adopted landed record while its PR is open and removes it and its PR-check files once merged"
 }
 
 test_unadopted_pr_has_no_owner
