@@ -74,6 +74,30 @@ test_adopted_pr_lands_through_every_gate() {
   pass "an adopted PR lands by URL through the guarded merge"
 }
 
+# The gates an adopted PR passes are the gates a spawned task's PR passes: both
+# land in the same mocked setup and must print the same verified checks.
+test_adopted_pr_passes_the_same_checks_as_a_spawned_task() {
+  local spawned adopted
+  make_adopt_case parity-spawned 'MEDIUM (Base)'
+  write_review_tier_brief "$CASE" task-x1 'MEDIUM (Base)'
+  add_review "$CASE" task-x1 "$ADOPT_URL" "$ADOPT_HEAD" scout-r1
+  printf 'pr=%s\n' "$ADOPT_URL" >> "$CASE/state/task-x1.meta"
+  land
+  expect_code 0 "$RC" "parity: the spawned task's PR did not land ($(cat "$CASE/stderr"))"
+  spawned=$(grep '^verified:' "$CASE/stderr" | cut -d' ' -f1-3 | sort -u)
+  make_adopt_case parity-adopted 'MEDIUM (Base)'
+  add_review "$CASE" "$ADOPT_ID" "$ADOPT_URL" "$ADOPT_HEAD" scout-r1
+  adopt "$ADOPT_ID" "$ADOPT_URL"
+  expect_code 0 "$RC" "parity: adopt failed ($(cat "$CASE/adopt.err"))"
+  land
+  expect_code 0 "$RC" "parity: the adopted PR did not land ($(cat "$CASE/stderr"))"
+  adopted=$(grep '^verified:' "$CASE/stderr" | cut -d' ' -f1-3 | sort -u)
+  [ -n "$spawned" ] || fail "parity: the spawned landing printed no verified check"
+  [ "$spawned" = "$adopted" ] \
+    || fail "parity: the checks differ; spawned: [$spawned] adopted: [$adopted]"
+  pass "an adopted PR passes the same merge checks as a spawned task's PR"
+}
+
 test_adopted_pr_with_a_red_check_refuses() {
   make_adopt_case adopted-red 'MEDIUM (Base)'
   add_review "$CASE" "$ADOPT_ID" "$ADOPT_URL" "$ADOPT_HEAD" scout-r1
@@ -146,6 +170,7 @@ test_adopt_refuses_unsafe_records() {
 
 test_unadopted_pr_has_no_owner
 test_adopted_pr_lands_through_every_gate
+test_adopted_pr_passes_the_same_checks_as_a_spawned_task
 test_adopted_pr_with_a_red_check_refuses
 test_adopted_pr_needs_its_review_then_lands
 test_adopted_bug_fix_needs_its_proof
