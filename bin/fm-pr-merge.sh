@@ -1437,6 +1437,10 @@ read_bug_fix_type() {
     echo "error: refusing to merge $URL: the brief of task $ID carries the '# Merge proof' section but has no Type line under '## Risk and review', so whether it is a bug fix is unknown; add 'Type: bug fix' or another type to $brief" >&2
     return 1
   fi
+  if [ -z "$lines" ] && grep -qxF 'kind=adopted' "$META"; then
+    echo "error: refusing to merge $URL: task $ID is an adopted pull request and its brief has no Type line under '## Risk and review', so whether it is a bug fix is unknown; add 'Type: bug fix' or another type to $brief" >&2
+    return 1
+  fi
   if [ -z "$lines" ]; then
     echo "warning: the brief of task $ID has no Type line under '## Risk and review', so $URL merges as not a bug fix; add 'Type: bug fix' to $brief if it is one" >&2
     return 0

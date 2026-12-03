@@ -240,6 +240,24 @@ test_adopt_refuses_a_brief_without_its_labels() {
   pass "adopt refuses a brief without exactly one valid Type and Review tier line"
 }
 
+# The merge reads the brief live, so a Type line removed after adopting must
+# still refuse at merge rather than land the PR as not a bug fix.
+test_adopted_brief_losing_its_type_refuses_at_merge() {
+  local brief
+  make_adopt_case adopted-type-lost 'MEDIUM (Base)' 'bug fix'
+  add_review "$CASE" "$ADOPT_ID" "$ADOPT_URL" "$ADOPT_HEAD" scout-r1
+  adopt "$ADOPT_ID" "$ADOPT_URL"
+  expect_code 0 "$RC" "adopted-type-lost: adopt failed ($(cat "$CASE/adopt.err"))"
+  brief="$CASE/home/data/$ADOPT_ID/brief.md"
+  grep -v '^Type:' "$brief" > "$brief.new"
+  mv "$brief.new" "$brief"
+  land
+  [ "$RC" -ne 0 ] || fail "adopted-type-lost: the PR landed after its Type line was removed"
+  assert_grep 'no Type line' "$CASE/stderr" "adopted-type-lost: the missing Type line was not named"
+  assert_no_grep 'pr merge' "$CASE/gh.log" "adopted-type-lost: a merge ran"
+  pass "an adopted PR whose brief loses its Type line refuses at merge"
+}
+
 test_unadopted_pr_has_no_owner
 test_adopt_refuses_a_brief_without_its_labels
 test_adopted_pr_lands_through_every_gate
@@ -249,3 +267,4 @@ test_adopted_pr_needs_its_review_then_lands
 test_adopted_bug_fix_needs_its_proof
 test_adopt_refuses_unsafe_records
 test_teardown_closes_adopted_record_once_merged
+test_adopted_brief_losing_its_type_refuses_at_merge
