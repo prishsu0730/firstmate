@@ -1,0 +1,23 @@
+=== [base-27f0b0f9] fault=none exit=0
+  stdout: OPEN DECISIONS (still open, folded from the durable status logs - not just the latest line):
+  receipt .open-decisions-presented: committed
+  leftover temp files: 
+  next clean drain shows: unchanged, already shown
+=== [base-27f0b0f9] fault=write exit=0
+  receipt .open-decisions-presented: absent
+  leftover temp files: .open-decisions-presented.vw6uq7 
+  next clean drain shows: only] needs-decision: just one
+=== [base-27f0b0f9] fault=later exit=0
+  stdout: OPEN DECISIONS (still open, folded from the durable status logs - not just the latest line):
+  receipt .open-decisions-presented: absent
+  leftover temp files: .open-decisions-presented.tyCrav 
+  next clean drain shows: only] needs-decision: just one
+=== [base-27f0b0f9] fault=commit exit=0
+  stdout: OPEN DECISIONS (still open, folded from the durable status logs - not just the latest line):
+  receipt .open-decisions-presented: absent
+  leftover temp files: .open-decisions-presented.ZIzbY0 
+  next clean drain shows: only] needs-decision: just one
+=== [base-27f0b0f9] fault=closed-stdout exit=0
+  receipt .open-decisions-presented: absent
+  leftover temp files: 
+  next clean drain shows: only] needs-decision: just one
