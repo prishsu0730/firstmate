@@ -1,0 +1,1 @@
+state: blocked · source: status-log · merge proof missing, so done is refused: the brief's Type line is not recognised, so whether this is a bug fix is unknown;  firstmate must set it to 'bug fix' or a non-bug-fix type such as feature, docs, chore, or refactor

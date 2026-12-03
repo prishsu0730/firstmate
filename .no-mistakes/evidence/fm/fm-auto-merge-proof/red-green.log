@@ -1,0 +1,4 @@
+https://github.com/o/r/pull/1|ed733b166afeccddbc7a82f0667cb5c323393c7c|t1|red|1|node --test t1
+not ok 1 - bug reproduces
+https://github.com/o/r/pull/1|6e2228eb00cd15f7f44bd747b81e556b2a83944e|t1|green|0|node --test t1
+ok 1 - bug fixed
