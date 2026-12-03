@@ -15,6 +15,50 @@ DRAIN="$ROOT/bin/fm-wake-drain.sh"
 
 TMP_ROOT=$(fm_test_tmproot fm-wake-drain-open-decisions-tests)
 
+test_failed_presentation_leaves_no_temp_file() {
+  local fault dir state out real_mv real_mktemp leftover
+  real_mv=$(command -v mv)
+  real_mktemp=$(command -v mktemp)
+  # write: the receipt temp cannot be written. later: a step after it fails.
+  # commit: the final rename of the receipt fails.
+  for fault in write later commit; do
+    dir=$(make_case "leftover-$fault")
+    state="$dir/state"
+    out="$dir/drain.out"
+    printf 'needs-decision [key=only]: just one\n' > "$state/task1.status"
+    case "$fault" in
+      write)
+        cat > "$dir/fakebin/mktemp" <<SH
+#!/usr/bin/env bash
+path=\$("$real_mktemp" "\$@") || exit 1
+case "\$path" in */.open-decisions-presented.*) chmod 0400 "\$path" ;; esac
+printf '%s\n' "\$path"
+SH
+        ;;
+      later|commit)
+        cat > "$dir/fakebin/mv" <<SH
+#!/usr/bin/env bash
+case "$fault:\${!#}" in
+  later:*/.status-presentation-cursor|commit:*/.open-decisions-presented) exit 1 ;;
+esac
+exec "$real_mv" "\$@"
+SH
+        ;;
+    esac
+    chmod +x "$dir/fakebin/"*
+
+    PATH="$dir/fakebin:$PATH" FM_STATE_OVERRIDE="$state" "$DRAIN" > "$out" 2>&1 \
+      || fail "drain failed with the $fault fault: $(cat "$out")"
+
+    [ ! -e "$state/.open-decisions-presented" ] \
+      || fail "the $fault fault was not reached: the presented record was committed"
+    for leftover in "$state"/.open-decisions-presented.*; do
+      [ ! -e "$leftover" ] || fail "the $fault fault left a temp file: $leftover"
+    done
+  done
+  pass "a failed presentation leaves no open-decisions temp file behind"
+}
+
 test_buried_decision_still_surfaces() {
   local dir state out
   dir=$(make_case buried)
@@ -498,3 +542,4 @@ test_tabbed_receipts_preserve_age_and_cooldown
 test_digest_view_shows_count_and_newest_five
 test_digest_hidden_decisions_print_in_full_on_the_next_drain
 test_digest_view_with_few_decisions_has_no_more_line
+test_failed_presentation_leaves_no_temp_file
