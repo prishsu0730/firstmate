@@ -734,7 +734,7 @@ fm_dod_data_dir() {  # <state>
 # Review tier line cannot be read. Only a brief carrying the "# Merge
 # proof" section is checked, and only when the caller names the task; stdout
 # then holds a one-line reason. The head is the recorded pr_head= when meta holds
-# one, else the worker copy's HEAD; the green run is not bound to it, because
+# one the worker copy has, else the worker copy's HEAD; the green run is not bound to it, because
 # bin/fm-pr-merge.sh binds it to the live head. Local facts only, so no forge
 # read happens here, and a
 # Gerrit change or a done naming no PR is left to the other gates.
@@ -748,7 +748,7 @@ fm_dod_accept_merge_proof() {  # <kind> <worktree> <line> <state> <id> <meta>
   url=$(fm_dod_pr_url_from_done_note "$(status_line_note "$line")") || return 0
   fm_pr_url_parse "$url" && [ "$FM_PR_PROVIDER" != gerrit ] || return 0
   head=$(fm_dod_meta_value "$meta" pr_head | tr '[:upper:]' '[:lower:]')
-  if ! fm_pr_head_valid "$head"; then
+  if ! fm_pr_head_valid "$head" || ! git -C "$wt" cat-file -e "$head^{commit}" 2>/dev/null; then
     head=$(git -C "$wt" rev-parse --verify HEAD 2>/dev/null | tr '[:upper:]' '[:lower:]') || head=
   fi
   fm_pr_head_valid "$head" || head=unresolved

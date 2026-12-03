@@ -770,6 +770,17 @@ test_bug_fix_with_green_newer_than_a_stale_pr_head_accepts_done() {
   pass "a green run at a head newer than a stale pr_head accepts done:"
 }
 
+test_bug_fix_with_pr_head_missing_from_worker_copy_accepts_done() {
+  local unfetched=0123456789abcdef0123456789abcdef01234567
+  merge_proof_fixture mp-unfetched 'bug fix' Base
+  fm_write_meta "$MP_STATE/$MP_ID.meta" "pr=$MP_URL" "pr_head=$unfetched"
+  merge_proof_run "$MP_BASE" red 1
+  merge_proof_run "$MP_HEAD" green 0
+  merge_proof_accept "$MP_DONE_BASE" >/dev/null \
+    || fail "a pr_head the worker copy never fetched refused done: $(merge_proof_accept "$MP_DONE_BASE")"
+  pass "a recorded pr_head missing from the worker copy falls back to its HEAD:"
+}
+
 test_bug_fix_with_full_proof_accepts_done() {
   merge_proof_fixture mp-full 'bug fix' Base
   merge_proof_run "$MP_BASE" red 1
@@ -822,6 +833,7 @@ test_bug_fix_without_red_green_log_refuses_done
 test_marked_brief_with_no_type_refuses_done
 test_bug_fix_with_red_only_refuses_done
 test_bug_fix_with_green_newer_than_a_stale_pr_head_accepts_done
+test_bug_fix_with_pr_head_missing_from_worker_copy_accepts_done
 test_feature_needs_no_red_green_log
 test_unreadable_type_or_tier_refuses_done
 test_brief_without_merge_proof_heading_is_not_gated
