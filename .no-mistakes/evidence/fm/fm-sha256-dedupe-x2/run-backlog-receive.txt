@@ -1,0 +1,7 @@
+stored: state/handoff/sm1.outbox.md bytes=19
+-- backlog-receive after same-length tamper (adversarial)
+error: delivered outbox digest does not match its commitment
+exit=1
+-- backlog-receive with intact bytes (passes the hash gate; the next stage judges backlog format)
+bin/fm-backlog-receive.sh: line 145: KEYS[@]: unbound variable
+exit=0

@@ -1,0 +1,4 @@
+stored: state/handoff/sm1.outbox.md bytes=19
+-- BASE commit backlog-receive, intact bytes
+/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/tmp.9Srhe1xYgL/bin/fm-backlog-receive.sh: line 148: KEYS[@]: unbound variable
+exit=0

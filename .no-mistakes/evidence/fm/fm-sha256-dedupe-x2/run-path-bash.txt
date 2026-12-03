@@ -1,0 +1,29 @@
+== bash: 3.2.57(1)-release
+-- inherit put, correct hash
+pushed: config/crew-harness
+exit=0 dest=claude
+-- inherit put, unchanged
+unchanged: config/crew-harness
+exit=0
+-- inherit put, WRONG hash (adversarial)
+error: inherited material digest does not match its commitment
+exit=1 dest=claude
+-- inherit absent, empty sha
+removed: config/crew-harness
+exit=0 exists=no
+-- inherit absent, non-empty sha (adversarial)
+error: absent inheritance digest is not the empty payload
+exit=1
+-- remote-file put, correct hash
+stored: state/handoff/abc.outbox.md bytes=19
+exit=0
+-- remote-file get round trip
+exit=0 same=yes
+-- remote-file put, WRONG hash (adversarial)
+error: handoff transfer does not match its payload commitment
+exit=1 (6 = commitment mismatch) still=original
+-- caller stricter helper survives real pending-reply-lib re-source
+stricter
+-- lib alone defines the helper
+039f6b5207b7ba5f05c377f1c69ca5a1ed6ee5b5e01684a7e5ebd9c8545ba93c
+oracle      039f6b5207b7ba5f05c377f1c69ca5a1ed6ee5b5e01684a7e5ebd9c8545ba93c
