@@ -1,0 +1,152 @@
+#!/usr/bin/env bash
+# A pull request opened outside bin/fm-spawn.sh (an unattended night run, for
+# example) has no task record, so bin/fm-pr-land.sh finds no owner for it.
+# bin/fm-pr-adopt.sh gives it a minimal task record; these cases pin that the
+# adopted PR then lands through bin/fm-pr-land.sh and that every merge gate
+# still applies to it: green checks at the live head, the review tier, and the
+# bug-fix root cause and red/green proof. Only forge responses are mocked.
+
+# shellcheck source=tests/fm-pr-merge-helpers.sh
+. "$(dirname "${BASH_SOURCE[0]}")/fm-pr-merge-helpers.sh"
+
+ADOPT="$ROOT/bin/fm-pr-adopt.sh"
+LAND="$ROOT/bin/fm-pr-land.sh"
+ADOPT_ID=gnhf-812
+ADOPT_URL=https://github.com/example/repo/pull/812
+ADOPT_HEAD=8128128128128128128128128128128128128128
+ADOPT_BASE=0120120120120120120120120120120120120120
+
+# A case with no task record for the PR, a green live head, and a brief for the
+# adopted task. Sets CASE. Args: case_name tier_text [type]
+make_adopt_case() {
+  local type=${3:-feature}
+  CASE=$(make_case "$1")
+  add_gh_mocks "$CASE" "$ADOPT_HEAD"
+  write_review_tier_brief "$CASE" "$ADOPT_ID" "$2"
+  if [ "$type" != feature ]; then
+    sed -i.bak "s/^Type: feature$/Type: $type/" "$CASE/home/data/$ADOPT_ID/brief.md"
+    rm -f "$CASE/home/data/$ADOPT_ID/brief.md.bak"
+  fi
+}
+
+# Run the adopt script against CASE. Sets RC. Args: adopt arguments...
+adopt() {
+  RC=0
+  FM_HOME="$CASE/home" FM_STATE_OVERRIDE="$CASE/state" \
+    "$ADOPT" "$@" > "$CASE/adopt.out" 2> "$CASE/adopt.err" || RC=$?
+}
+
+# Land the PR by URL through the real resolver and merge. Sets RC.
+land() {
+  local saved=$PR_MERGE
+  PR_MERGE=$LAND
+  RC=0
+  FM_TEST_HOME="$CASE/home" run_pr_merge "$CASE" "$ADOPT_URL" \
+    > "$CASE/stdout" 2> "$CASE/stderr" || RC=$?
+  PR_MERGE=$saved
+}
+
+test_unadopted_pr_has_no_owner() {
+  make_adopt_case no-record 'MEDIUM (Base)'
+  land
+  [ "$RC" -ne 0 ] || fail "no-record: a PR with no task record must not land"
+  assert_grep "no recorded local task owns $ADOPT_URL" "$CASE/stderr" \
+    "no-record: the refusal did not name the missing owner"
+  assert_no_grep 'pr merge' "$CASE/gh.log" "no-record: a merge ran"
+  pass "a PR with no task record is refused by URL landing"
+}
+
+test_adopted_pr_lands_through_every_gate() {
+  make_adopt_case adopted-lands 'MEDIUM (Base)'
+  add_review "$CASE" "$ADOPT_ID" "$ADOPT_URL" "$ADOPT_HEAD" scout-r1
+  adopt "$ADOPT_ID" "$ADOPT_URL"
+  expect_code 0 "$RC" "adopted-lands: adopt failed ($(cat "$CASE/adopt.err"))"
+  land
+  expect_code 0 "$RC" "adopted-lands: the adopted PR did not land ($(cat "$CASE/stderr"))"
+  assert_grep "resolved: $ADOPT_URL belongs to task $ADOPT_ID" "$CASE/stdout" \
+    "adopted-lands: URL landing did not resolve the adopted record"
+  assert_grep "verified: review tier medium (base) met by 1 of 1 review(s) at head $ADOPT_HEAD" "$CASE/stderr" \
+    "adopted-lands: the review tier gate did not run"
+  assert_grep "--match-head-commit $ADOPT_HEAD" "$CASE/gh.log" \
+    "adopted-lands: the merge was not bound to the verified head"
+  assert_logged_gh_merge "$CASE" 812 example/repo --squash
+  assert_grep "pr=$ADOPT_URL" "$CASE/state/$ADOPT_ID.meta" "adopted-lands: the record lost its PR"
+  pass "an adopted PR lands by URL through the guarded merge"
+}
+
+test_adopted_pr_with_a_red_check_refuses() {
+  make_adopt_case adopted-red 'MEDIUM (Base)'
+  add_review "$CASE" "$ADOPT_ID" "$ADOPT_URL" "$ADOPT_HEAD" scout-r1
+  write_github_red_json "$CASE" "$ADOPT_HEAD" ci
+  adopt "$ADOPT_ID" "$ADOPT_URL"
+  expect_code 0 "$RC" "adopted-red: adopt failed ($(cat "$CASE/adopt.err"))"
+  land
+  [ "$RC" -ne 0 ] || fail "adopted-red: a red PR must not land"
+  assert_no_grep 'pr merge' "$CASE/gh.log" "adopted-red: a merge ran on a red check"
+  pass "an adopted PR with a red check is refused"
+}
+
+test_adopted_pr_needs_its_review_then_lands() {
+  make_adopt_case adopted-review 'MEDIUM (Base)'
+  adopt "$ADOPT_ID" "$ADOPT_URL"
+  expect_code 0 "$RC" "adopted-review: adopt failed ($(cat "$CASE/adopt.err"))"
+  land
+  [ "$RC" -ne 0 ] || fail "adopted-review: a Base tier with no review must not land"
+  assert_grep 'needs 1 independent review' "$CASE/stderr" "adopted-review: the review refusal was not named"
+  assert_no_grep 'pr merge' "$CASE/gh.log" "adopted-review: a merge ran with no review"
+  # The refused attempt re-recorded the task; a second attempt must still work.
+  add_review "$CASE" "$ADOPT_ID" "$ADOPT_URL" "$ADOPT_HEAD" scout-r1
+  land
+  expect_code 0 "$RC" "adopted-review: the retry after the review did not land ($(cat "$CASE/stderr"))"
+  assert_logged_gh_merge "$CASE" 812 example/repo --squash
+  pass "an adopted PR is refused until its review tier is met, then lands on retry"
+}
+
+test_adopted_bug_fix_needs_its_proof() {
+  make_adopt_case adopted-bug 'LOW' 'bug fix'
+  printf '{"merge_base_commit":{"sha":"%s"}}\n' "$ADOPT_BASE" > "$CASE/github-compare.json"
+  printf 'Root cause: the night run left no task record.\n' > "$CASE/github-body.md"
+  adopt "$ADOPT_ID" "$ADOPT_URL"
+  expect_code 0 "$RC" "adopted-bug: adopt failed ($(cat "$CASE/adopt.err"))"
+  land
+  [ "$RC" -ne 0 ] || fail "adopted-bug: a bug fix with no red/green proof must not land"
+  assert_grep 'no red/green evidence' "$CASE/stderr" "adopted-bug: the proof refusal was not named"
+  assert_no_grep 'pr merge' "$CASE/gh.log" "adopted-bug: a merge ran with no proof"
+  {
+    printf '%s|%s|t1|red|1|tests/x.test.sh\n' "$ADOPT_URL" "$ADOPT_BASE"
+    printf 'not ok - before the fix\n'
+    printf '%s|%s|t1|green|0|tests/x.test.sh\n' "$ADOPT_URL" "$ADOPT_HEAD"
+    printf 'ok - after the fix\n'
+  } > "$CASE/home/data/$ADOPT_ID/red-green.log"
+  land
+  expect_code 0 "$RC" "adopted-bug: the proven bug fix did not land ($(cat "$CASE/stderr"))"
+  assert_grep "verified: bug fix $ADOPT_URL has red/green evidence for test t1" "$CASE/stderr" \
+    "adopted-bug: the red/green gate did not run"
+  pass "an adopted bug fix lands only with its root cause and red/green proof"
+}
+
+test_adopt_refuses_unsafe_records() {
+  make_adopt_case adopt-refusals 'MEDIUM (Base)'
+  adopt "$ADOPT_ID" not-a-url
+  expect_code 2 "$RC" "adopt-refusals: a bad URL was accepted"
+  adopt other-task "$ADOPT_URL"
+  [ "$RC" -ne 0 ] || fail "adopt-refusals: a task with no brief was adopted"
+  assert_grep 'brief' "$CASE/adopt.err" "adopt-refusals: the missing brief was not named"
+  [ ! -e "$CASE/state/other-task.meta" ] || fail "adopt-refusals: a record was written without a brief"
+  adopt task-x1 "$ADOPT_URL"
+  [ "$RC" -ne 0 ] || fail "adopt-refusals: an existing task record was overwritten"
+  assert_no_grep "pr=$ADOPT_URL" "$CASE/state/task-x1.meta" "adopt-refusals: the existing record was changed"
+  printf 'pr=%s\n' "$ADOPT_URL" >> "$CASE/state/task-x1.meta"
+  adopt "$ADOPT_ID" "$ADOPT_URL"
+  [ "$RC" -ne 0 ] || fail "adopt-refusals: a PR another record owns was adopted again"
+  assert_grep 'task-x1' "$CASE/adopt.err" "adopt-refusals: the owning task was not named"
+  [ ! -e "$CASE/state/$ADOPT_ID.meta" ] || fail "adopt-refusals: a second owner was written"
+  pass "adopt refuses a bad URL, a missing brief, an existing record, and an owned PR"
+}
+
+test_unadopted_pr_has_no_owner
+test_adopted_pr_lands_through_every_gate
+test_adopted_pr_with_a_red_check_refuses
+test_adopted_pr_needs_its_review_then_lands
+test_adopted_bug_fix_needs_its_proof
+test_adopt_refuses_unsafe_records
