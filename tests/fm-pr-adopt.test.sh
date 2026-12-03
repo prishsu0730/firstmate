@@ -200,7 +200,48 @@ test_teardown_closes_adopted_record_once_merged() {
   pass "teardown keeps an adopted landed record while its PR is open and removes it and its PR-check files once merged"
 }
 
+# A spawned brief carries the '# Merge proof' section, so a missing Type line
+# refuses at merge. An adopted brief is hand-written and usually lacks it, so a
+# brief with no Type line would merge as not a bug fix and skip the red/green
+# proof. Adopting must refuse such a brief, and any label the merge would refuse.
+test_adopt_refuses_a_brief_without_its_labels() {
+  local brief
+  make_adopt_case adopt-no-type 'LOW'
+  brief="$CASE/home/data/$ADOPT_ID/brief.md"
+  sed -i.bak '/^Type:/d' "$brief"
+  rm -f "$brief.bak"
+  adopt "$ADOPT_ID" "$ADOPT_URL"
+  [ "$RC" -ne 0 ] || fail "adopt-no-type: a brief with no Type line was adopted"
+  assert_grep 'Type' "$CASE/adopt.err" "adopt-no-type: the missing Type line was not named"
+  [ ! -e "$CASE/state/$ADOPT_ID.meta" ] || fail "adopt-no-type: a record was written"
+  land
+  [ "$RC" -ne 0 ] || fail "adopt-no-type: the PR landed with no Type line"
+  assert_no_grep 'pr merge' "$CASE/gh.log" "adopt-no-type: a merge ran"
+
+  make_adopt_case adopt-no-tier 'LOW'
+  brief="$CASE/home/data/$ADOPT_ID/brief.md"
+  sed -i.bak '/^Review tier:/d' "$brief"
+  rm -f "$brief.bak"
+  adopt "$ADOPT_ID" "$ADOPT_URL"
+  [ "$RC" -ne 0 ] || fail "adopt-no-tier: a brief with no Review tier line was adopted"
+  assert_grep 'Review tier' "$CASE/adopt.err" "adopt-no-tier: the missing Review tier line was not named"
+  [ ! -e "$CASE/state/$ADOPT_ID.meta" ] || fail "adopt-no-tier: a record was written"
+
+  make_adopt_case adopt-bad-type 'LOW' 'bugs'
+  adopt "$ADOPT_ID" "$ADOPT_URL"
+  [ "$RC" -ne 0 ] || fail "adopt-bad-type: a Type the merge refuses was adopted"
+  [ ! -e "$CASE/state/$ADOPT_ID.meta" ] || fail "adopt-bad-type: a record was written"
+
+  make_adopt_case adopt-two-types 'LOW'
+  printf 'Type: bug fix\n' >> "$CASE/home/data/$ADOPT_ID/brief.md"
+  adopt "$ADOPT_ID" "$ADOPT_URL"
+  [ "$RC" -ne 0 ] || fail "adopt-two-types: a brief with two Type lines was adopted"
+  [ ! -e "$CASE/state/$ADOPT_ID.meta" ] || fail "adopt-two-types: a record was written"
+  pass "adopt refuses a brief without exactly one valid Type and Review tier line"
+}
+
 test_unadopted_pr_has_no_owner
+test_adopt_refuses_a_brief_without_its_labels
 test_adopted_pr_lands_through_every_gate
 test_adopted_pr_passes_the_same_checks_as_a_spawned_task
 test_adopted_pr_with_a_red_check_refuses
