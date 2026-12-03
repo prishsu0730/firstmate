@@ -29,6 +29,7 @@ Their hints now use those per-script measurements, so the first hint no longer u
 That understated hint left serial shard 3 modeled near 19 minutes while it ran 29 minutes and hit its 30-minute cap.
 The same refresh raised hints that were more than 40 seconds below that run's measurement and added a hint for every serial script that had none.
 The native-Windows-only `tests/fm-pi-windows-shell-invocation.test.sh` retains its separate 5121 ms measurement from 2026-09-06T21:02Z instead of a portable capability skip.
+The `tests/fm-pr-adopt.test.sh` hint is its 29601 ms local gate-run duration from 2026-12-03, an estimate until a CI run supplies a sample.
 The session-start hint retains its pre-optimization maximum until CI measures the shorter fixture-only home-summary bound; do not discount a local speedup from CI packing weights.
 
 Eleven scripts that each defined more than 80 cases were later split into `<name>.test.sh` plus `<name>-partN.test.sh` files: backend-herdr, backlog-atomicity, control-relaunch, crew-state, daemon, pr-merge, public-followup, teardown, turnend-guard, watch-triage, and x-mode.

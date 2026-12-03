@@ -198,7 +198,8 @@
 # leaves the merge untouched by this gate; bin/fm-brief-labels-lib.sh owns which
 # values mean which. A brief with no Type line at all
 # predates the classification and merges as not a bug fix with a warning,
-# unless the brief carries the `# Merge proof` section, which refuses; a
+# unless the brief carries the `# Merge proof` section or the task record is
+# kind=adopted (bin/fm-pr-adopt.sh), which refuses; a
 # repeated or unrecognised Type line, including an unfilled `{TYPE}`
 # placeholder, refuses rather than falling to "not a bug fix". The cause is one line of the
 # pull request body or merge request description, read live, that starts with
@@ -1435,6 +1436,10 @@ read_bug_fix_type() {
   lines=$(fm_merge_proof_risk_lines "$brief" Type)
   if [ -z "$lines" ] && fm_merge_proof_enforced "$brief"; then
     echo "error: refusing to merge $URL: the brief of task $ID carries the '# Merge proof' section but has no Type line under '## Risk and review', so whether it is a bug fix is unknown; add 'Type: bug fix' or another type to $brief" >&2
+    return 1
+  fi
+  if [ -z "$lines" ] && grep -qxF 'kind=adopted' "$META"; then
+    echo "error: refusing to merge $URL: task $ID is an adopted pull request and its brief has no Type line under '## Risk and review', so whether it is a bug fix is unknown; add 'Type: bug fix' or another type to $brief" >&2
     return 1
   fi
   if [ -z "$lines" ]; then
