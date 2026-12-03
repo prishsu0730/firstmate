@@ -198,7 +198,8 @@
 # leaves the merge untouched by this gate; bin/fm-brief-labels-lib.sh owns which
 # values mean which. A brief with no Type line at all
 # predates the classification and merges as not a bug fix with a warning,
-# unless the brief carries the `# Merge proof` section, which refuses; a
+# unless the brief carries the `# Merge proof` section or the task record is
+# kind=adopted (bin/fm-pr-adopt.sh), which refuses; a
 # repeated or unrecognised Type line, including an unfilled `{TYPE}`
 # placeholder, refuses rather than falling to "not a bug fix". The cause is one line of the
 # pull request body or merge request description, read live, that starts with

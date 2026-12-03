@@ -5,9 +5,9 @@
 # Use it for a PR opened outside bin/fm-spawn.sh, such as one an unattended
 # night run opened. Write <data>/<task-id>/brief.md first: its
 # `## Risk and review` section must carry exactly one `Review tier:` line and
-# exactly one `Type:` line with values the merge accepts. A spawned brief's
-# `# Merge proof` section makes the merge refuse a missing Type line; a
-# hand-written brief lacks it, so adopting refuses here instead.
+# exactly one `Type:` line with values the merge accepts. A hand-written
+# brief lacks the `# Merge proof` section, so adopting refuses it here, and
+# bin/fm-pr-merge.sh also refuses a kind=adopted brief with no Type line.
 # The record is <state>/<task-id>.meta holding kind=adopted, mode=no-mistakes,
 # and pr=<url>. It names no worker, window, or worktree, and grants no merge
 # authority: every merge gate still reads the live forge, the brief, the
