@@ -1,0 +1,5 @@
+== HEAD with poisoned overrides (/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/tmp.izDnH4oqKf) ==
+ok - fm-teardown removes the dir pointed to by tasktmp= in meta
+ok - fm-teardown skips gracefully when tasktmp= is absent (backward compat)
+ok - fm-teardown skips gracefully when tasktmp= points to a nonexistent dir
+exit=0

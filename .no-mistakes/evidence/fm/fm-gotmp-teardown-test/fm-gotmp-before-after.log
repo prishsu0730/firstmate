@@ -1,0 +1,8 @@
+== BASE 2490878c test ==
+not ok - teardown exited non-zero with a valid tasktmp
+base exit=1
+== HEAD 8d986b15 test ==
+ok - fm-teardown removes the dir pointed to by tasktmp= in meta
+ok - fm-teardown skips gracefully when tasktmp= is absent (backward compat)
+ok - fm-teardown skips gracefully when tasktmp= points to a nonexistent dir
+head exit=0
