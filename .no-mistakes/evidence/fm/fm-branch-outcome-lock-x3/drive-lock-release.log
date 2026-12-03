@@ -1,0 +1,20 @@
+== BASE ed4e60c0 (before fix) ==
+append exit=0
+healthy unread exit=0 lock_left=no
+unprocessed (malformed cursor) exit=1 lock_left=yes stderr='error: refusing operation because the outcome cursor is malformed'
+unread (malformed cursor) exit=1 lock_left=yes stderr='error: refusing operation because the outcome cursor is malformed'
+startup-replay (malformed cursor) exit=2 lock_left=yes stderr='error: refusing operation because the outcome cursor is malformed'
+mark-processed (mv fails) exit=1 lock_left=yes
+processed-init --held-lock child exit=1 parent_lock_still_held=yes
+follow-up append exit=0 lock_left=no
+{"seq":2,"task":"task-2"}
+== TARGET 0a174e2b (after fix) ==
+append exit=0
+healthy unread exit=0 lock_left=no
+unprocessed (malformed cursor) exit=1 lock_left=no stderr='error: refusing operation because the outcome cursor is malformed'
+unread (malformed cursor) exit=1 lock_left=no stderr='error: refusing operation because the outcome cursor is malformed'
+startup-replay (malformed cursor) exit=2 lock_left=no stderr='error: refusing operation because the outcome cursor is malformed'
+mark-processed (mv fails) exit=1 lock_left=no
+processed-init --held-lock child exit=1 parent_lock_still_held=yes
+follow-up append exit=0 lock_left=no
+{"seq":2,"task":"task-2"}
