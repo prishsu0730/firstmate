@@ -35,6 +35,14 @@ _fm_wake_require_timeout() {
   . "$FM_WAKE_LIB_DIR/fm-timeout-lib.sh"
 }
 
+# Defined only when absent: fm-pending-reply-lib.sh re-sources this library at
+# runtime, which must not replace a caller's own stricter sha256_file.
+if ! declare -F sha256_file >/dev/null; then
+  sha256_file() {  # <path>
+    if command -v shasum >/dev/null 2>&1; then shasum -a 256 "$1" | awk '{print $1}'; else sha256sum "$1" | awk '{print $1}'; fi
+  }
+fi
+
 # Pass a variable name to capture this frame's pid without forking it in $().
 # On Bash 3.2, exec a child shell so its PPID identifies this frame, unlike $$.
 fm_current_pid() {  # [output-variable]

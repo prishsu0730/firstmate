@@ -7,7 +7,7 @@ fail() { printf 'not ok - %s\n' "$1" >&2; exit 1; }
 pass() { printf 'ok - %s\n' "$1"; }
 TMP=$(mktemp -d)
 trap 'python3 -c "import shutil, sys; shutil.rmtree(sys.argv[1])" "$TMP"' EXIT
-cp "$ROOT/bin/fm-remote-inherit-push.sh" "$TMP/fm-remote-inherit-push.sh"
+cp "$ROOT/bin/fm-remote-inherit-push.sh" "$ROOT/bin/fm-wake-lib.sh" "$ROOT/bin/fm-path-lib.sh" "$TMP/"
 export INHERIT_FIXTURE="$TMP" FM_HOME="$TMP/home"
 export FM_CONFIG_OVERRIDE="$TMP/settings" FM_DATA_OVERRIDE="$TMP/records"
 mkdir -p "$FM_CONFIG_OVERRIDE" "$FM_DATA_OVERRIDE"
@@ -53,7 +53,7 @@ test_payloads() {
   printf 'two lines\nsecond line\n' > "$FM_CONFIG_OVERRIDE/present"
   printf 'authoritative' > "$FM_DATA_OVERRIDE/captain-shared.md"
   hash=$(shasum -a 256 "$FM_CONFIG_OVERRIDE/present" | awk '{print $1}')
-  empty_hash=$(printf '' | shasum -a 256 | awk '{print $1}')
+  empty_hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   expect_status 0 remote 12
   expected=$(printf '%s\n' --stdin remote fm-remote-inherit.sh put config/present 22 "$hash" 12)
   [ "$(head -n 8 "$TMP/args")" = "$expected" ] || fail 'present payload metadata'
@@ -86,6 +86,19 @@ test_failures() {
   pass 'invalid shared headers and hardlinks are refused and transport failures stop later transfers'
 }
 
+test_caller_helper_survives_reload() {
+  local got
+  got=$(STATE="$TMP/reload-state" bash -c '
+    . "$1"
+    sha256_file() { printf "caller-owned\n"; }
+    . "$1"
+    sha256_file ignored
+  ' bash "$TMP/fm-wake-lib.sh")
+  [ "$got" = caller-owned ] || fail "reloading the library replaced the caller helper: $got"
+  pass 'reloading the shared library keeps a caller-defined sha256_file'
+}
+
+test_caller_helper_survives_reload
 test_validation
 test_payloads
 test_failures
