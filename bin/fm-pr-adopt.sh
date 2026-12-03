@@ -12,8 +12,8 @@
 # reviews, the red/green log, the captain hold, and the away-posture record.
 # Refuses a malformed ID or URL, an existing record for the ID, a PR that any
 # record in this home's state directory already claims, and a missing brief.
-# bin/fm-teardown.sh refuses this record because it names no window endpoint,
-# so after the merge the record stays until firstmate removes it.
+# Once the PR is merged, bin/fm-teardown.sh <task-id> removes the record and
+# closes the task's backlog item when one exists; it refuses while the PR is open.
 set -eu
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FM_HOME="${FM_HOME:-${FM_ROOT_OVERRIDE:-$(cd "$SCRIPT_DIR/.." && pwd)}}"

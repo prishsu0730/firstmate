@@ -580,6 +580,65 @@ if [ "$TEARDOWN_META_KIND" = secondmate ]; then
   }
   SM_LIVENESS_LOCK="$STATE/.secondmate-liveness-$ID.lock"
 fi
+if [ "$TEARDOWN_META_KIND" = adopted ]; then
+  if LC_ALL=C grep -Evq '^(kind|mode|pr)=' "$META"; then
+    echo "error: task $ID's adopted record names more than kind, mode, and pr; refusing teardown - nothing was changed" >&2
+    exit 1
+  fi
+  ADOPTED_PR=$(fm_meta_get "$META" pr)
+  fm_pr_url_parse "$ADOPTED_PR" || {
+    echo "error: task $ID's adopted record has no valid pr=; refusing teardown - nothing was changed" >&2
+    exit 1
+  }
+  case "$FM_PR_PROVIDER" in
+    github) fm_pr_github_read_record "$FM_PR_OWNER" "$FM_PR_REPO" "$FM_PR_NUMBER" ;;
+    gitlab) fm_pr_gitlab_read_record "$FM_PR_HOST" "$FM_PR_PATH" "$FM_PR_NUMBER" ;;
+    gerrit) fm_pr_gerrit_read_record "$FM_PR_HOST" "$FM_PR_NUMBER" ;;
+  esac || {
+    echo "error: the state of $ADOPTED_PR cannot be read; refusing teardown of adopted task $ID - nothing was changed" >&2
+    exit 1
+  }
+  [ "$FM_PR_RECORD_MERGED" = true ] || {
+    echo "error: $ADOPTED_PR is $FM_PR_RECORD_STATE, not merged; refusing teardown of adopted task $ID - nothing was changed" >&2
+    exit 1
+  }
+  ADOPTED_BACKLOG_STATUS=0
+  fm_backlog_transition_applies "$CONFIG" "$DATA" adopted || ADOPTED_BACKLOG_STATUS=$?
+  [ "$ADOPTED_BACKLOG_STATUS" -ne 2 ] || {
+    echo "error: task $ID cannot be torn down because its backlog cannot be read ($FM_BACKLOG_TRANSITION_ERROR)" >&2
+    exit 1
+  }
+  ADOPTED_TRANSITION=remove
+  if [ "$ADOPTED_BACKLOG_STATUS" -eq 0 ]; then
+    if fm_backlog_row_probe "$DATA" "$ID"; then
+      ADOPTED_HOLD_STATUS=0
+      FM_HOME="$FM_HOME" FM_STATE_OVERRIDE="$STATE" FM_DATA_OVERRIDE="$DATA" FM_CONFIG_OVERRIDE="$CONFIG" \
+        "$SCRIPT_DIR/fm-captain-hold.sh" open "$ID" >/dev/null 2>&1 || ADOPTED_HOLD_STATUS=$?
+      case "$ADOPTED_HOLD_STATUS" in
+        0) echo "note: backlog item $ID is held for the captain, so it stays open" ;;
+        1) ADOPTED_TRANSITION=close ;;
+        *)
+          echo "error: whether backlog item $ID is held for the captain cannot be read; refusing teardown - nothing was changed" >&2
+          exit 1
+          ;;
+      esac
+    elif [ "$FM_BACKLOG_ROW_RESULT" != not_found ]; then
+      echo "error: backlog item $ID cannot be read ($FM_BACKLOG_ROW_ERROR); refusing teardown - nothing was changed" >&2
+      exit 1
+    fi
+  fi
+  if [ "$ADOPTED_TRANSITION" = close ]; then
+    fm_backlog_atomic_transition close "$META" "$(fm_backlog_close_marker_path "$STATE" "$ID")" \
+      "$DATA" "$ID" "$STATE" --pr "$ADOPTED_PR"
+  else
+    fm_backlog_atomic_transition remove "$META" "task record" "$STATE"
+  fi || {
+    echo "error: adopted task $ID could not be closed ($FM_BACKLOG_TRANSITION_ERROR)" >&2
+    exit 1
+  }
+  echo "teardown $ID complete (adopted record for merged $ADOPTED_PR removed)"
+  exit 0
+fi
 TEARDOWN_CLEANUP_RECOVERY=$(fm_meta_get "$META" cleanup_recovery)
 TEARDOWN_META_SPAWN_GEN=
 TEARDOWN_LEGACY_PENDING=0
