@@ -63,13 +63,16 @@ run_count() { # <marker file> -> lines (0 when absent)
 }
 
 wait_bounded() { # <child pid>; terminate a hung launcher after ten seconds
-  local child=$1 timer rc
-  (sleep 10; kill -TERM "$child" 2>/dev/null) &
-  timer=$!
-  wait "$child" && rc=0 || rc=$?
-  kill "$timer" 2>/dev/null || true
-  wait "$timer" 2>/dev/null || true
-  return "$rc"
+  # Poll rather than fork a timer subshell: signalling a just-forked subshell
+  # can land before it drops this file's TERM trap, and that runs cleanup_all
+  # in the middle of the test.
+  local child=$1 i=0
+  while kill -0 "$child" 2>/dev/null; do
+    i=$((i + 1))
+    [ "$i" -le 50 ] || { kill -TERM "$child" 2>/dev/null; break; }
+    sleep 0.2
+  done
+  wait "$child"
 }
 
 session_name() {
