@@ -872,6 +872,67 @@ SH
   pass "aggregate exit reflects any script failure"
 }
 
+# A task worker launched by Firstmate carries the live home and the primary's
+# per-run session pointers. Every one points at state the worker does not own,
+# so a test that writes through any of them writes into the live home. The
+# fixture behaves like such a test: it writes through every inherited pointer.
+test_inherited_live_pointers_do_not_reach_scripts() {
+  local tmp live fixture rc name value flat leaked=
+  local names="FM_HOME FM_STATE_OVERRIDE FM_DATA_OVERRIDE FM_ROOT_OVERRIDE
+    FM_PROJECTS_OVERRIDE FM_CONFIG_OVERRIDE FM_BACKEND
+    FM_PENDING_REPLY_DIR_OVERRIDE FM_SECONDMATE_PARENT_HOME
+    FM_PUBLIC_FOLLOWUP_PRIMARY_HOME FM_PROCEVENT_CLAIM_HOME
+    FM_PROCEVENT_CLAIM_ROOT FM_PROCEVENT_CLAIM_STATE_ROOT FM_TASK_INBOX
+    FM_BOOTSTRAP_NETWORK FM_BOOTSTRAP_NETWORK_LOCK_PID FM_BOOTSTRAP_PARALLEL_DIR
+    FM_SESSION_START_STAGE_FILE FM_SPAWN_NO_GUARD FM_TIMING_EPOCH_MS FM_TIMING_LOG"
+  tmp=$(fm_test_tmproot fm-test-run-live-pointers)
+  live="$tmp/live-home"
+  fixture="$tmp/writes-through-inherited.test.sh"
+  mkdir -p "$live/state/task.inbox/handled"
+  # shellcheck disable=SC2086 # word splitting flattens the list onto one line
+  flat=$(printf '%s ' $names)
+  cat >"$fixture" <<SH
+#!/usr/bin/env bash
+for name in $flat; do
+  value=\${!name-}
+  [ -n "\$value" ] || continue
+  printf 'inherited %s\n' "\$name"
+  case "\$value" in
+    "$live"/*) printf 'leak\n' >"\$value.leak-\$name" ;;
+  esac
+done
+exit 0
+SH
+  chmod +x "$fixture"
+  set +e
+  env FM_HOME="$live" FM_STATE_OVERRIDE="$live/state" FM_DATA_OVERRIDE="$live/data" \
+    FM_ROOT_OVERRIDE="$live/root" FM_PROJECTS_OVERRIDE="$live/projects" \
+    FM_CONFIG_OVERRIDE="$live/config" FM_BACKEND=tmux \
+    FM_PENDING_REPLY_DIR_OVERRIDE="$live/state/pending" \
+    FM_SECONDMATE_PARENT_HOME="$live/parent" \
+    FM_PUBLIC_FOLLOWUP_PRIMARY_HOME="$live/primary" \
+    FM_PROCEVENT_CLAIM_HOME="$live/claim-home" FM_PROCEVENT_CLAIM_ROOT="$live/claim-root" \
+    FM_PROCEVENT_CLAIM_STATE_ROOT="$live/claim-state" \
+    FM_TASK_INBOX="$live/state/task.inbox" \
+    FM_BOOTSTRAP_NETWORK=only FM_BOOTSTRAP_NETWORK_LOCK_PID=$$ \
+    FM_BOOTSTRAP_PARALLEL_DIR="$live/bootstrap-par" \
+    FM_SESSION_START_STAGE_FILE="$live/state/session-stage" FM_SPAWN_NO_GUARD=1 \
+    FM_TIMING_EPOCH_MS=1 FM_TIMING_LOG="$live/state/timings" \
+    "$RUNNER" "$fixture" >"$tmp/out.txt" 2>"$tmp/err.txt"
+  rc=$?
+  set -e
+  [ "$rc" -eq 0 ] || fail "live-pointer fixture run failed (rc=$rc): $(cat "$tmp/err.txt")"
+  for name in $names; do
+    if grep -qx "inherited $name" "$tmp/out.txt"; then
+      leaked="$leaked $name"
+    fi
+  done
+  [ -z "$leaked" ] || fail "runner passed inherited live pointers to a test script:$leaked"
+  value=$(cd "$live" && find . -name '*.leak-*' | sort | tr '\n' ' ')
+  [ -z "$value" ] || fail "a test script wrote into the live home: $value"
+  pass "runner clears every inherited live-home and session pointer before a script runs"
+}
+
 test_gate_skip_accounting() {
   local tmp skip_f out json
   tmp=$(mktemp -d "${TMPDIR:-/tmp}/fm-test-run-skip.XXXXXX")
@@ -1947,6 +2008,7 @@ test_family_proofs_run_in_separate_concurrent_phases
 test_empty_selection_emits_summary
 test_timing_markers_and_json
 test_aggregate_exit_behavior
+test_inherited_live_pointers_do_not_reach_scripts
 test_gate_skip_accounting
 test_gate_skip_reason_is_recorded
 test_a_run_that_ran_records_no_skip_reason
