@@ -1,0 +1,2 @@
+fm-test-run: waiting for the machine-wide test slot held by pid=27242 dir=~/.treehouse/firstmate-dc99e3/18/firstmate
+bin/fm-test-run.sh: line 2550: 68562 Terminated: 15          sleep 0.2

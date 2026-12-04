@@ -1,0 +1,62 @@
+## Scenario 1: home preamble with the exact intent line
+$ cat config/brief-preamble
+Read ~/.claude/skills/poteto-mode/worker.md before anything else.
+scaffolded: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.tY15ve/data/live-ship/brief.md (ship, mode=no-mistakes; fill {TASK}, {FIRSTMATE_SPEC}, and Risk and review placeholders)
+rc=0
+$ head -n 4 data/live-ship/brief.md
+Read ~/.claude/skills/poteto-mode/worker.md before anything else.
+
+You are a crewmate: an autonomous worker agent managed by firstmate. Work on your own; do not wait for a human.
+
+scaffolded: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.tY15ve/data/live-scout/brief.md (scout; fill {TASK}, {FIRSTMATE_SPEC}, and Risk and review placeholders)
+rc=0
+$ head -n 4 data/live-scout/brief.md
+Read ~/.claude/skills/poteto-mode/worker.md before anything else.
+
+You are a crewmate: an autonomous worker agent managed by firstmate. Work on your own; do not wait for a human.
+
+
+## heading parse still sees # Task in preamble brief:
+5:# Task
+32:# Herdr lifecycle declaration - NOT ENABLED
+37:# Setup
+47:# Rules
+109:# Firstmate instruction inbox
+
+## Scenario 2: no preamble file -> unchanged
+scaffolded: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.tY15ve/data/live-ship-none/brief.md (ship, mode=no-mistakes; fill {TASK}, {FIRSTMATE_SPEC}, and Risk and review placeholders)
+rc=0
+You are a crewmate: an autonomous worker agent managed by firstmate. Work on your own; do not wait for a human.
+diff (preamble brief minus first 2 lines) vs no-preamble brief, task-id normalised:
+IDENTICAL
+
+## Scenario 3: adversarial preambles refused, nothing written
+--- preamble: Rules:$'
+'\`\`\`
+error: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.tY15ve/config/brief-preamble must not carry a top-level '# ' heading, a code fence, or a 'Delivery contract: mode=' line; it opens the brief ahead of the lines those would shadow
+rc=1
+no brief dir written
+--- preamble: ok$'
+'\#\ Task
+error: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.tY15ve/config/brief-preamble must not carry a top-level '# ' heading, a code fence, or a 'Delivery contract: mode=' line; it opens the brief ahead of the lines those would shadow
+rc=1
+no brief dir written
+--- preamble: Delivery\ contract:\ mode=local-only
+error: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.tY15ve/config/brief-preamble must not carry a top-level '# ' heading, a code fence, or a 'Delivery contract: mode=' line; it opens the brief ahead of the lines those would shadow
+rc=1
+no brief dir written
+
+## Scenario 4: secondmate charter ignores preamble
+scaffolded: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.tY15ve/data/live-mate/brief.md (secondmate charter)
+rc=0
+0
+You are a persistent second mate managed by the main firstmate. Work on your own; do not wait for a human.
+
+## Scenario 5: brief heading reader still finds sections in a preamble brief
+present: # Task
+present: ## Captain's intent
+present: # Rules
+Task body (first 3 lines):
+## Captain's intent
+{TASK}
+
