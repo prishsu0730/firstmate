@@ -3,6 +3,7 @@ name: stow
 description: >-
   Sweep the session for uncaptured durable knowledge and unfiled or wrong open work records, and curate startup memory.
   Use when the captain invokes /stow (e.g. "/stow", "stow what you've learned"), before a session reset or context compaction, or periodically to keep operational memory current.
+  Also load its Knowledge routing table before any durable-knowledge write.
 user-invocable: true
 metadata:
   internal: true
@@ -18,7 +19,7 @@ This skill writes only through the existing Firstmate ownership and write bounda
 
 ## Knowledge routing
 
-This table is the single owner of durable-knowledge destinations; `AGENTS.md` section 6 points here before any durable-knowledge write, not only during `/stow`.
+This table is the single owner of durable-knowledge destinations; consult it before any durable-knowledge write, not only during `/stow`.
 Route durable knowledge to its most specific owner:
 
 - Captain preferences and working style: `data/captain.md` after inspect-then-update, or the primary home's `data/captain-shared.md` when shared across secondmate domains.

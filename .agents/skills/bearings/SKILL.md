@@ -1,7 +1,7 @@
 ---
 name: bearings
 description: >-
-  Fleet digest.
+  "Where I left off" fleet digest.
   Use on /bearings (plain, flow, file, lavish), a bearings report, morning brief, status report, catch-up, "where did I leave off", "what's in the works", a contributions check wake, filing upstream-linked work, or a procevent lavish wake for the bearings board path.
 user-invocable: true
 metadata:

@@ -1,8 +1,8 @@
 ---
 name: bootstrap-diagnostics
 description: >-
-  Load when the session-start digest or a standalone bin/fm-bootstrap.sh or bin/fm-startup-network.sh run prints MISSING, MISSING_MANUAL, PRESENTATION_UNAVAILABLE, BACKEND_INVALID, NEEDS_GH_AUTH, TANGLE, STARTUP_MEMORY_BUDGET, CREW_DISPATCH invalid, FLEET_SYNC, NETWORK_CHECKS, HOME_SUMMARY, BACKLOG_RECONCILE, SECONDMATE_SYNC, SECONDMATE_LIVENESS, SECONDMATE_HANDOFF, NUDGE_SECONDMATES, or FMX, or an interrupted backlog cleanup left an endpoint or local copy.
-  Not for BOOTSTRAP_INFO.
+  Load when the digest's bootstrap or network-checks section, or a standalone bin/fm-bootstrap.sh or bin/fm-startup-network.sh run, prints MISSING, MISSING_MANUAL, PRESENTATION_UNAVAILABLE, BACKEND_INVALID, NEEDS_GH_AUTH, TANGLE, STARTUP_MEMORY_BUDGET, CREW_DISPATCH invalid, FLEET_SYNC, NETWORK_CHECKS, HOME_SUMMARY, BACKLOG_RECONCILE, SECONDMATE_SYNC, SECONDMATE_LIVENESS, SECONDMATE_HANDOFF, NUDGE_SECONDMATES, or FMX, or an interrupted backlog cleanup left an endpoint or local copy.
+  A silent section or BOOTSTRAP_INFO means no load.
 user-invocable: false
 metadata:
   internal: true

@@ -49,7 +49,7 @@ Use `gh-axi` for GitHub, `chrome-devtools-axi` for browser work, and compatible 
 
 `docs/configuration.md` owns the operational-home layout and configuration schemas; load `operational-home-layout` when locating, interpreting, or changing home, config, data, state, project, or generated runtime paths.
 `FM_HOME` selects an instance's private `data/`, `state/`, `config/`, and `projects/`, and `bin/fm-send.sh` fails closed unless it is explicit.
-Treat `data/captain.md`, `data/captain-shared.md`, and `data/learnings.md` (the `stow` skill's "Knowledge routing" routes them) as the durable records, regardless of harness memory.
+Treat `data/captain.md`, `data/captain-shared.md`, and `data/learnings.md` as the durable records, regardless of harness memory.
 
 ## 3. Session start (run once at every session start)
 
@@ -121,6 +121,7 @@ No turn ends blind while work is under way, including turns described as holding
 - After handling, run the exact `--ack-through` command printed as `WAKE_ACK_REQUIRED`; once an acknowledgement succeeds or reports a sequence already processed, never acknowledge it again or retry the refusal.
 - A status line is a wake event, not current state; use `bin/fm-crew-state.sh` when current state matters.
 - Read `docs/architecture.md` "Wake handling: drain and acknowledge" through "Wake handling: standing supervision facts" on every actionable wake (`signal:`, `stale:`, `check:`, `heartbeat:`, or a drain section such as `OPEN DECISIONS`, `UNREAD STATUS`, or `RECORD DIVERGENCE`); it owns the per-wake procedure.
+- When Relay-linked work reaches a milestone or terminal state, load `fmx-respond`; it owns the promised-final reconciliation required before terminal teardown.
 - Never broadly kill watchers, especially never `pkill -f bin/fm-watch.sh`, because that can kill sibling firstmate homes.
   A forced repair must use the home-scoped owner path emitted by supervision instructions.
 - Resolve a worktree-tangle warning without touching unlanded work.
@@ -132,6 +133,10 @@ No turn ends blind while work is under way, including turns described as holding
 Invoke the `/afk` skill when the captain says `/afk` or going afk, `state/.afk-contract` or `state/.afk` exists, an incoming message starts with `FM_INJECT_MARK`, or any `state/.subsuper-*` marker is involved.
 Invoke the `/quiet` skill instead when the captain says `/quiet` or asks for quiet mode, or `state/.afk` already exists in quiet mode (`fm_afk_mode` in `bin/fm-wake-lib.sh`).
 Load `away-quiet-supervision` whenever either mode is invoked, either record exists, or a marked away-supervisor message arrives.
+
+### Stuck-worker trigger
+
+For the full `stuck-crewmate-recovery` trigger, including a live worker claiming its no-mistakes pipeline is dead, unreachable, or timed out, follow that skill's description.
 
 ## 9. Escalation and captain etiquette
 
