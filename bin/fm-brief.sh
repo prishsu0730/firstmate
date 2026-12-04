@@ -163,8 +163,8 @@
 # verbatim as the scaffold's first lines, then one blank line, then the
 # scaffold. An absent or blank file leaves the brief byte for byte unchanged.
 # A present path that is not a readable regular file, or text carrying a
-# top-level "# " heading or a "Delivery contract: mode=" line (either would sit
-# ahead of, and could shadow, the machine-read lines below it), stops the
+# top-level "# " heading, a code fence, or a "Delivery contract: mode=" line
+# (each would sit ahead of, and could shadow, the machine-read lines below it), stops the
 # scaffold before anything is written. Secondmate charters never take it.
 # Refuses to overwrite an existing brief.
 set -eu
@@ -426,7 +426,8 @@ fi
 
 # The optional home-local preamble is read the same way, before anything is
 # written. It opens the brief, ahead of every machine-read line, so it must not
-# carry a top-level heading or a delivery contract line that could shadow them.
+# carry a top-level heading, a code fence, or a delivery contract line that
+# could shadow them.
 BRIEF_PREAMBLE_FILE="$CONFIG/brief-preamble"
 BRIEF_PREAMBLE_BODY=
 if [ "$KIND" != secondmate ] && { [ -e "$BRIEF_PREAMBLE_FILE" ] || [ -L "$BRIEF_PREAMBLE_FILE" ]; }; then
@@ -434,8 +435,8 @@ if [ "$KIND" != secondmate ] && { [ -e "$BRIEF_PREAMBLE_FILE" ] || [ -L "$BRIEF_
     echo "error: $BRIEF_PREAMBLE_FILE must be a readable regular file" >&2
     exit 1
   }
-  if printf '%s\n' "$BRIEF_PREAMBLE_BODY" | grep -q -e '^# ' -e '^#$' -e '^Delivery contract: mode='; then
-    echo "error: $BRIEF_PREAMBLE_FILE must not carry a top-level '# ' heading or a 'Delivery contract: mode=' line; it opens the brief ahead of the lines those would shadow" >&2
+  if printf '%s\n' "$BRIEF_PREAMBLE_BODY" | grep -q -E -e '^# ' -e '^#$' -e '^Delivery contract: mode=' -e '^ {0,3}(```|~~~)'; then
+    echo "error: $BRIEF_PREAMBLE_FILE must not carry a top-level '# ' heading, a code fence, or a 'Delivery contract: mode=' line; it opens the brief ahead of the lines those would shadow" >&2
     exit 1
   fi
   [ -n "$(printf '%s' "$BRIEF_PREAMBLE_BODY" | tr -d '[:space:]')" ] || BRIEF_PREAMBLE_BODY=

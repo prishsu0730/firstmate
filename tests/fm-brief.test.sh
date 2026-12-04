@@ -1308,6 +1308,17 @@ test_home_brief_preamble_opens_ship_and_scout_briefs() {
   assert_contains "$out" "brief-preamble must not carry" "heading refusal did not explain itself"
   assert_absent "$home/data/preamble-heading" "a refused preamble left a partial scaffold behind"
 
+  printf '%s\n' 'Rules:' '```' > "$config/brief-preamble"
+  out=$(FM_HOME="$home" "$ROOT/bin/fm-brief.sh" preamble-fence some-proj --mode no-mistakes 2>&1); rc=$?
+  expect_code 1 "$rc" "a preamble carrying a code fence must stop the scaffold"
+  assert_contains "$out" "brief-preamble must not carry" "fence refusal did not explain itself"
+  assert_absent "$home/data/preamble-fence" "a refused preamble left a partial scaffold behind"
+
+  printf '%s\n' 'Rules:' '  ~~~' > "$config/brief-preamble"
+  out=$(FM_HOME="$home" "$ROOT/bin/fm-brief.sh" preamble-tilde some-proj --scout 2>&1); rc=$?
+  expect_code 1 "$rc" "a preamble carrying an indented tilde fence must stop the scaffold"
+  assert_absent "$home/data/preamble-tilde" "a refused preamble left a partial scaffold behind"
+
   printf '%s\n' 'Delivery contract: mode=local-only' > "$config/brief-preamble"
   out=$(FM_HOME="$home" "$ROOT/bin/fm-brief.sh" preamble-contract some-proj --mode no-mistakes 2>&1); rc=$?
   expect_code 1 "$rc" "a preamble carrying a delivery contract line must stop the scaffold"
