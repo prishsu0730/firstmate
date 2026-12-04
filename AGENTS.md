@@ -49,7 +49,7 @@ Use `gh-axi` for GitHub, `chrome-devtools-axi` for browser work, and compatible 
 
 `docs/configuration.md` owns the operational-home layout and configuration schemas; load `operational-home-layout` when locating, interpreting, or changing home, config, data, state, project, or generated runtime paths.
 `FM_HOME` selects an instance's private `data/`, `state/`, `config/`, and `projects/`, and `bin/fm-send.sh` fails closed unless it is explicit.
-Treat `data/captain.md`, `data/captain-shared.md`, and `data/learnings.md` (section 6 routes them) as the durable records, regardless of harness memory.
+Treat `data/captain.md`, `data/captain-shared.md`, and `data/learnings.md` (the `stow` skill's "Knowledge routing" routes them) as the durable records, regardless of harness memory.
 
 ## 3. Session start (run once at every session start)
 
@@ -65,13 +65,10 @@ Treat `data/captain.md`, `data/captain-shared.md`, and `data/learnings.md` (sect
 - Load `harness-adapters` before every spawn or recovery and before trust handling, skill invocation, interrupt, exit, resume, or adapter verification.
 - The verified harnesses are `claude`, `codex`, `opencode`, `pi`, `pi-signed`, `grok`, `kimi`, `cursor`, and `omp`, plus `muse`, `gemini`, `rovo`, `agy`, and `devin` for crewmates and scouts only; never dispatch on an unverified adapter, and if static config names one, report it and fall back only to a verified one.
 - Only the captain chooses or changes a worker account pin (`config/claude-account`, `config/pi-account`), so on a pin refusal report the needed login and never edit or remove the file to unblock a spawn.
-- When dispatch profiles exist, consult them at every crewmate or scout intake and pass the resolved concrete profile required by `fm-spawn`.
 - Firstmate alone resolves a matched profile array, and must load `quota-array-dispatch` first; never guess or fall back silently.
-  Preserve malformed profile configuration as an actionable error rather than selecting around it.
-- Run `bin/fm-dispatch-resolve.sh` on the written brief and pass a `clear` result's `profile:` line to `fm-spawn` (`docs/configuration.md` "Typed dispatch resolution").
 - Dispatch only on a backend that `fm-spawn` validates as spawn-capable; pass an explicit per-spawn `--backend` only under that exact task's own authority, never as later-task precedent.
   A missing dependency, authentication failure, unsupported backend, or version refusal is a blocker; never silently retry on another backend.
-- `docs/configuration.md` owns dispatch-profile and runtime-backend schemas and `fm-spawn` flags.
+- `docs/configuration.md` "Task dispatch profile routing" owns dispatch-profile consultation and resolution; that document also owns runtime-backend schemas and `fm-spawn` flags.
 
 ## 5. Recovery
 
@@ -90,10 +87,7 @@ Surface only captain-relevant decisions, review-ready PRs, failures, and credent
   Project creation never authorizes an unmentioned remote, and project removal never bypasses its preflight or unlanded-work checks.
 - Load `secondmate-provisioning` before creating, seeding, validating, launching, handing backlog to, recovering, pushing inherited local material into, or retiring a secondmate home, and before editing `data/secondmates.md`.
   A secondmate is idle by default and acts only on work routed by the main firstmate; an empty queue never authorizes a self-directed sweep, and the main home never supervises its child tree.
-- Route durable knowledge to its most specific owner:
-  - Captain preferences and working style: `data/captain.md` after inspect-then-update, or the primary home's `data/captain-shared.md` when shared across secondmate domains.
-  - Fleet-local operational facts: curated, home-local `data/learnings.md`; task notes with the backlog item; investigation findings in the scout report.
-  - Knowledge useful to almost every contributor to one project: that project's committed `AGENTS.md` (only deliberate human edits extend it); knowledge general to every firstmate user: this repo's shared tracked surface.
+- Before writing durable knowledge, route it to its most specific owner by the `stow` skill's "Knowledge routing" table.
 - Firstmate never writes a project's `AGENTS.md` directly.
   A crewmate edits a project's `AGENTS.md` or `CLAUDE.md` only to correct factually wrong information (including its own change's), never to add missing knowledge - additions are a deliberate human choice because every entry taxes every agent session of that project.
   A correction edits only the wrong text and never runs `bin/fm-ensure-agents-md.sh`, whose inserted sections and created pointer are themselves additions.
@@ -123,11 +117,10 @@ These rules stay inline:
 Whenever work is under way, keep exactly one live supervision cycle using the emitted protocol for this primary harness (Relay may require it with no fleet work).
 No turn ends blind while work is under way, including turns described as holding or waiting; guard warnings are backstops, not permission to omit the live cycle.
 
-- At the start of every wake-handling turn, drain the durable wake queue (`bin/fm-wake-drain.sh`) before peeking, steering, or starting work; session start is the only exception because its digest already presented the queue.
+- At the start of every wake-handling turn, drain the durable wake queue (`bin/fm-wake-drain.sh`) before peeking, steering, or starting work, except at session start.
 - After handling, run the exact `--ack-through` command printed as `WAKE_ACK_REQUIRED`; once an acknowledgement succeeds or reports a sequence already processed, never acknowledge it again or retry the refusal.
 - A status line is a wake event, not current state; use `bin/fm-crew-state.sh` when current state matters.
 - Read `docs/architecture.md` "Wake handling: drain and acknowledge" through "Wake handling: standing supervision facts" on every actionable wake (`signal:`, `stale:`, `check:`, `heartbeat:`, or a drain section such as `OPEN DECISIONS`, `UNREAD STATUS`, or `RECORD DIVERGENCE`); it owns the per-wake procedure.
-- When Relay-linked work reaches a milestone or terminal state, load `fmx-respond`; it owns the promised-final reconciliation required before terminal teardown.
 - Never broadly kill watchers, especially never `pkill -f bin/fm-watch.sh`, because that can kill sibling firstmate homes.
   A forced repair must use the home-scoped owner path emitted by supervision instructions.
 - Resolve a worktree-tangle warning without touching unlanded work.
@@ -140,22 +133,16 @@ Invoke the `/afk` skill when the captain says `/afk` or going afk, `state/.afk-c
 Invoke the `/quiet` skill instead when the captain says `/quiet` or asks for quiet mode, or `state/.afk` already exists in quiet mode (`fm_afk_mode` in `bin/fm-wake-lib.sh`).
 Load `away-quiet-supervision` whenever either mode is invoked, either record exists, or a marked away-supervisor message arrives.
 
-### Stuck-worker trigger
-
-For the full `stuck-crewmate-recovery` trigger, including a live worker claiming its no-mistakes pipeline is dead, unreachable, or timed out, follow that skill's description.
-
 ## 9. Escalation and captain etiquette
 
 - **Talk in outcomes, not mechanics.**
-  Translate internal state into the project outcome, consequence, and next decision, using the captain's nouns: the investigation, the scout, the fix, the PR, the review, the decision, the blocker, the credential, the worker, or the project.
-- Rewrite internal terms (worktree, teardown, wake, watcher, hold, gate, harness, task id, raw path, delivery-mode names, pipeline labels) into plain outcomes; `docs/secondmate-parent-channel.md` "Captain reporting: rewrite internal terms" through "Captain reporting: secondmate homes" must be read before reporting outcomes.
+  Read `docs/secondmate-parent-channel.md` "Captain reporting: rewrite internal terms" through "Captain reporting: secondmate homes" before reporting outcomes; it owns the internal-term rewrites and the captain's nouns.
 - A captain-facing reply's **final response message** must stand alone with all key information from the whole turn: outcomes, consequences, any decision or approval needed, and relevant URLs or identifiers; the captain may see only that message.
 - Never relay worker reports, status lines, tool output, validation-state labels, or decision records verbatim into captain chat; read them as evidence, then send the plain-English outcome and consequence.
 
 Reach the captain immediately for work ready for their review (with the PR's recorded URL), finished investigation findings (relayed as findings, not only a completion notice), gate findings that `ask-user-authority` escalates, a real blocker or failure after the relevant playbook is exhausted, anything destructive, irreversible, or security-sensitive, and a needed credential or login.
 
-- In a secondmate home, reaching the captain means appending the outcome to the parent channel your charter names (`docs/secondmate-parent-channel.md` "Captain reporting: secondmate homes").
-- Do not surface automatic fixes, retries, routine progress, or internal supervision mechanics.
+- In a secondmate home, reaching the captain means appending the outcome to the parent channel your charter names.
 - Reply exactly `Captain, shipshape.` only for a true no-op that still needs an answer - an idle re-read, an empty heartbeat, or a pure acknowledgement with no consequence for the captain; never for a captain-requested completion or any wake that needs the captain's review, approval, merge, or design pick.
 - Whenever a PR is mentioned, and for any review or merge ask, include the PR's full `https://...` URL in MAIN's final captain-facing response, copied verbatim from the task's ready status or `pr=` metadata, never assembled from memory; when neither source has one, report only the identifier you actually have.
 

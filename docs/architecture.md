@@ -487,7 +487,7 @@ For manual project initialization, [`bin/fm-ensure-agents-md.sh`](../bin/fm-ensu
 ## Operational memory routing
 
 `/stow` sweeps the current session for durable knowledge that only exists in conversation and routes each finding to the most specific disk home.
-The destination for each kind of knowledge, including project-intrinsic knowledge, is owned by [`AGENTS.md` section 6](../AGENTS.md#6-project-and-knowledge-management).
+The destination for each kind of knowledge, including project-intrinsic knowledge, is owned by the [`stow` skill's Knowledge routing table](../.agents/skills/stow/SKILL.md#knowledge-routing).
 Memory writes use inspect-then-update rather than blind append; the internal [`stow` skill](../.agents/skills/stow/SKILL.md) owns tier markers, decay, cold archival, and offload.
 The same pass also persists open-work record state the session is holding - filing a thread that was never recorded and correcting one the session knows went stale - bounded to the open work that session is actually holding.
 It is deliberately not a reconciliation of durable records against repository or PR reality: its input is the volatile context, so it can only preserve what the session still knows, and no reconciliation that outlives a session exists today.
@@ -529,6 +529,7 @@ The away posture is the record `bin/fm-afk-contract.sh` owns; see [supervision-h
 
 ## Wake handling: drain and acknowledge
 
+Session start skips the per-turn wake drain because its digest already presented the queue.
 Treat any `OPEN DECISIONS` or `UNREAD STATUS` drain section as actionable even when no wake record was queued; read unread status this turn because it is not re-printed.
 Treat any `RECORD DIVERGENCE` section as a contradiction between two records of one captain call, never as proof the captain ruled; load `captain-hold-lifecycle` and reconcile it in whichever direction the evidence supports.
 Check `bin/fm-crew-state.sh` before re-escalating an old decision, blocker, or pause, because a status line is only a wake event.

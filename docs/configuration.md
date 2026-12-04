@@ -2597,6 +2597,7 @@ Write the task-specific brief (Crewmate briefs in docs/configuration.md) before 
 ## Task dispatch profile routing
 
 `AGENTS.md` section 4 keeps the always-loaded dispatch boundary; this section owns the rest of the routing procedure.
+When dispatch profiles exist, consult them at every crewmate or scout intake and pass the resolved concrete profile required by `fm-spawn`.
 Routing precedence is an explicit per-task captain override, then the best-fit configured rule, then the configured default, then the static crewmate harness.
 Never call a profile-array result quota-informed without having loaded `quota-array-dispatch`, and never infer a credential store, provider family, or quota mapping from a harness, model, or source name.
 Never launch another harness's CLI to judge a candidate.
@@ -2642,4 +2643,4 @@ Use compatible `tasks-axi` when the configured backend selects it, always throug
 
 Keep free-form notes free of temporary paths, moving versions, and copied state that will rot; verify volatile details against their authoritative source and correct stale prose immediately.
 Inspect the current task note before replacing its body and archive the superseded body when recoverability matters.
-Preserve durable identifiers, dependencies, and completion artifact links, and route reusable knowledge to `AGENTS.md` section 6.
+Preserve durable identifiers, dependencies, and completion artifact links, and route reusable knowledge by the `stow` skill's Knowledge routing table.
