@@ -1,0 +1,19 @@
+### Scenario 1: serial run (fix, 8ed0258c)
+FM_TEST_BEGIN 2026-12-04T12:17:48Z /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-leak.BOQzdN/probe-a.test.sh family=unclassified expected_gate_skip=none
+PROBE inherited_count=0
+PROBE keep_var=still-here
+FM_TEST_END 2026-12-04T12:17:49Z /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-leak.BOQzdN/probe-a.test.sh exit=0 duration_ms=112 gate_skip=false
+FM_TEST_SLOWEST rank=1 script=/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-leak.BOQzdN/probe-a.test.sh duration_ms=112
+rc=0
+### leak files after serial:
+### Scenario 2: --per-script-timeout-secs 60
+FM_TEST_BEGIN 2026-12-04T12:17:50Z /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-leak.BOQzdN/probe-a.test.sh family=unclassified expected_gate_skip=none
+PROBE inherited_count=0
+PROBE keep_var=still-here
+FM_TEST_END 2026-12-04T12:17:50Z /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-leak.BOQzdN/probe-a.test.sh exit=0 duration_ms=193 gate_skip=false
+FM_TEST_SLOWEST rank=1 script=/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-leak.BOQzdN/probe-a.test.sh duration_ms=193
+rc=0
+### Scenario 3: --jobs 2 two scripts
+fm-test-run: --jobs 2 refused: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-leak.BOQzdN/probe-a.test.sh is not in the proven-isolated set (see bin/fm-test-isolation-proof.sh --list) and no recorded concurrent proof of its family covers it. Unproven stateful scripts stay serial.
+rc=2
+### leak files after all fixed-runner runs:

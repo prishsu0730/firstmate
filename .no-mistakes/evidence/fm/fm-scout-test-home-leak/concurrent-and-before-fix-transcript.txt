@@ -1,0 +1,43 @@
+### Scenario 3: --jobs 2 concurrent worker path, two proven-isolated repo tests, live pointers inherited
+ok - cd-guard: reproduces the cwd leak and denies the exact command that causes it
+FM_TEST_END 2026-12-04T12:22:23Z tests/fm-cd-pretool-check.test.sh exit=0 duration_ms=225803 gate_skip=false
+ok - fm-brief.sh: --yolo and scout/secondmate --mode are refused, never silently dropped
+ok - fm-brief.sh: --base-branch records the base, targets the PR at it, and is refused where no PR carries it
+ok - fm-brief.sh: --branch-prefix is refused on scout and secondmate scaffolds
+ok - fm-brief.sh: --allowed-files is refused where it does not apply and for an unusable list
+ok - fm-brief.sh: a leftover boundary marker for the task id refuses the scaffold and is kept
+FM_TEST_END 2026-12-04T12:22:33Z tests/fm-brief.test.sh exit=0 duration_ms=236670 gate_skip=false
+rc=0
+### live-home diff (empty = untouched):
+### Scenario 4: base runner 4766ffc9 (before fix), same probe
+FM_TEST_BEGIN 2026-12-04T12:22:35Z /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-leak.BOQzdN/probe-a.test.sh family=unclassified expected_gate_skip=none
+PROBE inherited FM_PENDING_REPLY_DIR_OVERRIDE=/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-leak.BOQzdN/live-home/state/pending
+PROBE inherited FM_SECONDMATE_PARENT_HOME=/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-leak.BOQzdN/live-home/parent
+PROBE inherited FM_PUBLIC_FOLLOWUP_PRIMARY_HOME=/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-leak.BOQzdN/live-home/primary
+PROBE inherited FM_PROCEVENT_CLAIM_HOME=/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-leak.BOQzdN/live-home/claim-home
+PROBE inherited FM_PROCEVENT_CLAIM_ROOT=/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-leak.BOQzdN/live-home/claim-root
+PROBE inherited FM_PROCEVENT_CLAIM_STATE_ROOT=/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-leak.BOQzdN/live-home/claim-state
+PROBE inherited FM_TASK_INBOX=/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-leak.BOQzdN/live-home/state/task.inbox
+PROBE inherited FM_BOOTSTRAP_NETWORK=only
+PROBE inherited FM_BOOTSTRAP_NETWORK_LOCK_PID=44581
+PROBE inherited FM_BOOTSTRAP_PARALLEL_DIR=/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-leak.BOQzdN/live-home/bootstrap-par
+PROBE inherited FM_SESSION_START_STAGE_FILE=/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-leak.BOQzdN/live-home/state/session-stage
+PROBE inherited FM_SPAWN_NO_GUARD=1
+PROBE inherited FM_TIMING_EPOCH_MS=1
+PROBE inherited FM_TIMING_LOG=/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-leak.BOQzdN/live-home/state/timings
+PROBE inherited_count=14
+PROBE keep_var=still-here
+FM_TEST_END 2026-12-04T12:22:35Z /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-leak.BOQzdN/probe-a.test.sh exit=0 duration_ms=112 gate_skip=false
+FM_TEST_SLOWEST rank=1 script=/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-leak.BOQzdN/probe-a.test.sh duration_ms=112
+rc=0
+### leak files written by base runner run:
+./bootstrap-par.leak-FM_BOOTSTRAP_PARALLEL_DIR
+./claim-home.leak-FM_PROCEVENT_CLAIM_HOME
+./claim-root.leak-FM_PROCEVENT_CLAIM_ROOT
+./claim-state.leak-FM_PROCEVENT_CLAIM_STATE_ROOT
+./parent.leak-FM_SECONDMATE_PARENT_HOME
+./primary.leak-FM_PUBLIC_FOLLOWUP_PRIMARY_HOME
+./state/pending.leak-FM_PENDING_REPLY_DIR_OVERRIDE
+./state/session-stage.leak-FM_SESSION_START_STAGE_FILE
+./state/task.inbox.leak-FM_TASK_INBOX
+./state/timings.leak-FM_TIMING_LOG
