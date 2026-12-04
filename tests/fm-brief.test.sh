@@ -1252,6 +1252,76 @@ test_home_brief_include_is_appended_last() {
   pass "fm-brief.sh: the home brief include lands last on ship and scout, verbatim, and fails closed"
 }
 
+# Scaffold one ship or scout brief for the preamble test.
+scaffold_preamble_brief() {
+  local home=$1 id=$2 kind=$3
+  if [ "$kind" = scout ]; then
+    FM_HOME="$home" "$ROOT/bin/fm-brief.sh" "$id" some-proj --scout >/dev/null
+  else
+    FM_HOME="$home" "$ROOT/bin/fm-brief.sh" "$id" some-proj --mode no-mistakes >/dev/null
+  fi
+}
+
+# A home can make every ship and scout brief open with its own standing lines
+# through the gitignored config/brief-preamble. With the file, the brief's first
+# line is the file's text; without it, or with a blank file, the brief is byte
+# for byte what it was. Charters never take it, and a preamble that could shadow
+# a machine-read heading or the delivery contract stops the scaffold.
+test_home_brief_preamble_opens_ship_and_scout_briefs() {
+  local home config kind brief preamble first out rc absent blank
+  home="$TMP_ROOT/preamble-home"
+  config="$home/config"
+  mkdir -p "$config"
+  preamble='Read /opt/worker-rules/worker.md before anything else.'
+
+  for kind in ship scout; do
+    scaffold_preamble_brief "$home" "preamble-$kind" "$kind" || fail "$kind scaffold failed without a preamble"
+    absent=$(cat "$home/data/preamble-$kind/brief.md"; printf x)
+    head -n 1 "$home/data/preamble-$kind/brief.md" | grep -q '^You are a crewmate' \
+      || fail "a $kind brief without a preamble no longer opens with the crewmate line"
+    mv "$home/data/preamble-$kind" "$home/data/preamble-$kind.absent"
+
+    printf ' \n\n' > "$config/brief-preamble"
+    scaffold_preamble_brief "$home" "preamble-$kind" "$kind" || fail "$kind scaffold failed with a blank preamble"
+    blank=$(cat "$home/data/preamble-$kind/brief.md"; printf x)
+    [ "$blank" = "$absent" ] || fail "$kind brief changed under a blank preamble"
+    mv "$home/data/preamble-$kind" "$home/data/preamble-$kind.blank"
+
+    printf '%s\n' "$preamble" > "$config/brief-preamble"
+    scaffold_preamble_brief "$home" "preamble-$kind" "$kind" || fail "$kind scaffold failed with a preamble"
+    brief="$home/data/preamble-$kind/brief.md"
+    first=$(head -n 1 "$brief")
+    [ "$first" = "$preamble" ] || fail "$kind brief first line was '$first', not the preamble"
+    [ "$(tail -n +3 "$brief"; printf x)" = "$absent" ] \
+      || fail "$kind brief after the preamble and its blank line differs from the brief without one"
+    mv "$config/brief-preamble" "$config/brief-preamble.$kind"
+  done
+
+  printf '%s\n' "$preamble" > "$config/brief-preamble"
+  FM_HOME="$home" FM_SECONDMATE_CHARTER='Supervise assigned work.' \
+    "$ROOT/bin/fm-brief.sh" preamble-mate --secondmate --no-projects >/dev/null || fail "secondmate scaffold failed with a preamble"
+  assert_no_grep 'worker-rules/worker.md' "$home/data/preamble-mate/brief.md" "a secondmate charter took the brief preamble"
+
+  printf '%s\n' 'Read this.' '# Task' > "$config/brief-preamble"
+  out=$(FM_HOME="$home" "$ROOT/bin/fm-brief.sh" preamble-heading some-proj --scout 2>&1); rc=$?
+  expect_code 1 "$rc" "a preamble carrying a top-level heading must stop the scaffold"
+  assert_contains "$out" "brief-preamble must not carry" "heading refusal did not explain itself"
+  assert_absent "$home/data/preamble-heading" "a refused preamble left a partial scaffold behind"
+
+  printf '%s\n' 'Delivery contract: mode=local-only' > "$config/brief-preamble"
+  out=$(FM_HOME="$home" "$ROOT/bin/fm-brief.sh" preamble-contract some-proj --mode no-mistakes 2>&1); rc=$?
+  expect_code 1 "$rc" "a preamble carrying a delivery contract line must stop the scaffold"
+  assert_absent "$home/data/preamble-contract" "a refused preamble left a partial scaffold behind"
+
+  mv "$config/brief-preamble" "$config/brief-preamble.contract"
+  mkdir "$config/brief-preamble"
+  out=$(FM_HOME="$home" "$ROOT/bin/fm-brief.sh" preamble-unusable some-proj --scout 2>&1); rc=$?
+  expect_code 1 "$rc" "an unusable preamble path must stop the scaffold"
+  assert_contains "$out" "brief-preamble must be a readable regular file" "unusable preamble refusal did not name the file"
+  assert_absent "$home/data/preamble-unusable" "an unusable preamble left a partial scaffold behind"
+  pass "fm-brief.sh: the home brief preamble opens ship and scout briefs and changes nothing when absent"
+}
+
 # --base-branch names the branch a task starts from and a ship's PR targets. It is
 # recorded as a Base branch line under # Setup, which fm-spawn reads back, and is
 # refused where no pull request carries the work.
@@ -1807,6 +1877,7 @@ test_scout_lavish_line_follows_presentation_floor
 test_workers_wait_without_spending_turns
 test_wait_no_turns_absent_keeps_the_previous_brief
 test_home_brief_include_is_appended_last
+test_home_brief_preamble_opens_ship_and_scout_briefs
 test_base_branch_is_rendered_and_bounded
 test_ship_branch_prefix_defaults_to_legacy_fm
 test_ship_branch_prefix_override_is_consistent_across_modes
