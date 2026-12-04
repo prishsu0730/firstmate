@@ -122,10 +122,10 @@
 # Every selected script runs isolated from the host's global and system Git
 # configuration, including one that sources no test helper of its own;
 # tests/git-config-helpers.sh owns that contract and its limits.
-# Before each selected script starts, the runner also unsets FM_HOME,
-# FM_STATE_OVERRIDE, FM_DATA_OVERRIDE, FM_ROOT_OVERRIDE, FM_PROJECTS_OVERRIDE,
-# FM_CONFIG_OVERRIDE, and FM_BACKEND so fixtures cannot inherit the operator's
-# home paths or backend selection. Direct invocations bypass this cleanup;
+# Before each selected script starts, the runner also unsets every name in
+# SCRIPT_ENV_NAMES below, so fixtures cannot inherit the operator's home paths,
+# backend selection, or a task worker's session and secondary-home pointers.
+# Direct invocations bypass this cleanup;
 # tests/lib.sh owns the inherited-path refusal for suites that source it.
 #
 # Runs that execute scripts hold one per-user, machine-wide test slot for their
@@ -178,6 +178,23 @@ RUN_STARTED_ISO=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 RUN_STARTED_MS=$(now_ms)
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# Inherited pointers no test script may see: the operator's home paths, the
+# backend selection, and the per-run session and secondary-home pointers a task
+# worker inherits from its supervising home (the same per-run names
+# bin/fm-spawn.sh strips from a secondmate launch). Each points at live state.
+SCRIPT_ENV_NAMES=(FM_HOME FM_STATE_OVERRIDE FM_DATA_OVERRIDE FM_ROOT_OVERRIDE
+  FM_PROJECTS_OVERRIDE FM_CONFIG_OVERRIDE FM_BACKEND
+  FM_PENDING_REPLY_DIR_OVERRIDE FM_SECONDMATE_PARENT_HOME
+  FM_PUBLIC_FOLLOWUP_PRIMARY_HOME FM_PROCEVENT_CLAIM_HOME
+  FM_PROCEVENT_CLAIM_ROOT FM_PROCEVENT_CLAIM_STATE_ROOT FM_TASK_INBOX
+  FM_BOOTSTRAP_NETWORK FM_BOOTSTRAP_NETWORK_LOCK_PID FM_BOOTSTRAP_PARALLEL_DIR
+  FM_SESSION_START_STAGE_FILE FM_SPAWN_NO_GUARD FM_TIMING_EPOCH_MS FM_TIMING_LOG)
+SCRIPT_ENV_UNSET=()
+for _name in "${SCRIPT_ENV_NAMES[@]}"; do
+  SCRIPT_ENV_UNSET+=(-u "$_name")
+done
+unset _name
 cd "$ROOT" || exit 1
 
 MODE=
@@ -2697,26 +2714,20 @@ run_script_bounded() {  # <script> <out> <stream> <id>
     if [ "$PER_SCRIPT_TIMEOUT_SECS" -gt 0 ]; then
       # Expansion is intentionally deferred to the child bash passed to -c.
       # shellcheck disable=SC2016
-      fm_run_timed "$PER_SCRIPT_TIMEOUT_SECS" env \
-        -u FM_HOME -u FM_STATE_OVERRIDE -u FM_DATA_OVERRIDE -u FM_ROOT_OVERRIDE \
-        -u FM_PROJECTS_OVERRIDE -u FM_CONFIG_OVERRIDE -u FM_BACKEND bash -c \
+      fm_run_timed "$PER_SCRIPT_TIMEOUT_SECS" env "${SCRIPT_ENV_UNSET[@]}" bash -c \
         'bash "$1" 2>&1 | tee "$2"; exit "${PIPESTATUS[0]}"' _ "$script" "$out"
       rc=$?
     else
-      env -u FM_HOME -u FM_STATE_OVERRIDE -u FM_DATA_OVERRIDE -u FM_ROOT_OVERRIDE \
-        -u FM_PROJECTS_OVERRIDE -u FM_CONFIG_OVERRIDE -u FM_BACKEND \
+      env "${SCRIPT_ENV_UNSET[@]}" \
         bash "$script" 2>&1 | tee "$out"
       rc=${PIPESTATUS[0]}
     fi
   elif [ "$PER_SCRIPT_TIMEOUT_SECS" -gt 0 ]; then
-    fm_run_timed "$PER_SCRIPT_TIMEOUT_SECS" env \
-      -u FM_HOME -u FM_STATE_OVERRIDE -u FM_DATA_OVERRIDE -u FM_ROOT_OVERRIDE \
-      -u FM_PROJECTS_OVERRIDE -u FM_CONFIG_OVERRIDE -u FM_BACKEND \
+    fm_run_timed "$PER_SCRIPT_TIMEOUT_SECS" env "${SCRIPT_ENV_UNSET[@]}" \
       bash "$script" >"$out" 2>&1
     rc=$?
   else
-    env -u FM_HOME -u FM_STATE_OVERRIDE -u FM_DATA_OVERRIDE -u FM_ROOT_OVERRIDE \
-      -u FM_PROJECTS_OVERRIDE -u FM_CONFIG_OVERRIDE -u FM_BACKEND \
+    env "${SCRIPT_ENV_UNSET[@]}" \
       bash "$script" >"$out" 2>&1
     rc=$?
   fi
@@ -2861,8 +2872,7 @@ else
       set +e
       export TMPDIR="$work/tmp"
       export TMP="$work/tmp"
-      unset FM_HOME FM_STATE_OVERRIDE FM_DATA_OVERRIDE FM_ROOT_OVERRIDE \
-        FM_PROJECTS_OVERRIDE FM_CONFIG_OVERRIDE FM_BACKEND 2>/dev/null || true
+      unset "${SCRIPT_ENV_NAMES[@]}" 2>/dev/null || true
       cd "$ROOT" || exit 1
       begin_ms=$(now_ms)
       set +e
