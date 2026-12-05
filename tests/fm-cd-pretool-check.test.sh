@@ -374,10 +374,6 @@ test_policy_cli_direct() {
 
 # --- per-harness wiring -----------------------------------------------------
 
-# Delegated to bin/fm-lint.sh, the single owner of the lint definition including
-# --external-sources; calling the linter directly here would be a second copy of
-# that definition, and would disagree the moment this checker sourced a shared
-# library.
 test_deny_survives_missing_json_lib() {
   local dir status=0 err
   dir=$(make_primary_fixture "$TMP_ROOT/no-json-lib")
@@ -388,6 +384,10 @@ test_deny_survives_missing_json_lib() {
   pass "cd-guard: a missing json escape library still denies"
 }
 
+# Delegated to bin/fm-lint.sh, the single owner of the lint definition including
+# --external-sources; calling the linter directly here would be a second copy of
+# that definition, and would disagree the moment this checker sourced a shared
+# library.
 test_scripts_are_shellcheck_clean() {
   local out
   command -v shellcheck >/dev/null 2>&1 || { pass "shellcheck not installed, skipping"; return; }
