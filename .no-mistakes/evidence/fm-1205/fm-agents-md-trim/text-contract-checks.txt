@@ -1,0 +1,4 @@
+never-lines in base AGENTS.md: 39; missing as whole lines at target: 0
+section 1 diff base vs target: identical
+AGENTS.md chars: base 21759 -> target 16579
+descriptions: bearings 480->326, bootstrap-diagnostics 666->564, stow 322->398
