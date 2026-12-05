@@ -532,7 +532,7 @@ The away posture is the record `bin/fm-afk-contract.sh` owns; see [supervision-h
 Session start skips the per-turn wake drain because its digest already presented the queue.
 Treat any `OPEN DECISIONS` or `UNREAD STATUS` drain section as actionable even when no wake record was queued; read unread status this turn because it is not re-printed.
 Treat any `RECORD DIVERGENCE` section as a contradiction between two records of one captain call, never as proof the captain ruled; load `captain-hold-lifecycle` and reconcile it in whichever direction the evidence supports.
-Check `bin/fm-crew-state.sh` before re-escalating an old decision, blocker, or pause, because a status line is only a wake event.
+A status line is a wake event, not current state; use `bin/fm-crew-state.sh` when current state matters, including before re-escalating an old decision, blocker, or pause.
 `bin/fm-classify-lib.sh` owns the distinction between declared `paused:` waits and `blocked:` events needing firstmate action; `bin/fm-brief.sh` owns worker declaration instructions.
 
 ## Wake handling: handle each wake type

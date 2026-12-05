@@ -25,6 +25,7 @@ Route durable knowledge to its most specific owner:
 - Captain preferences and working style: `data/captain.md` after inspect-then-update, or the primary home's `data/captain-shared.md` when shared across secondmate domains.
 - Fleet-local operational facts: curated, home-local `data/learnings.md`; task notes with the backlog item; investigation findings in the scout report.
 - Knowledge useful to almost every contributor to one project: that project's committed `AGENTS.md` (only deliberate human edits extend it); knowledge general to every firstmate user: this repo's shared tracked surface.
+  Keep fleet delivery posture and captain-private strategy out of project memory.
 
 ## Memory tiers and entry markers
 

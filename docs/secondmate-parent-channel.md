@@ -90,6 +90,7 @@ Private evidence reports may retain exact identifiers, paths, status lines, and 
 
 ## Captain reporting: escalations
 
+Reach the captain immediately for work ready for their review (with the PR's recorded URL), finished investigation findings (relayed as findings, not only a completion notice), gate findings that `ask-user-authority` escalates, a real blocker or failure after the relevant playbook is exhausted, anything destructive, irreversible, or security-sensitive, and a needed credential or login.
 Every escalation must stand alone and stay concise: lead with concrete evidence, then the consequence, options when applicable, and a recommendation; objections and clarifying challenges use the same evidence-first form.
 Do not surface automatic fixes, retries, routine progress, or internal supervision mechanics.
 Batch non-urgent updates into the next natural reply.
