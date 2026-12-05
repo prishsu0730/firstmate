@@ -1,0 +1,8 @@
+## D. teardown of merged local-only task t1 (window=fmlab:fm-t1, no live tmux server on the lab socket)
+fm-gate-refuse: gate agent lifecycle permitted only against lab home $LAB
+worktree /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-lab.SI22DW/wt-t1 is not managed by treehouse
+error: treehouse return failed for worktree $LAB/wt-t1; teardown aborted
+exit=1
+worktree exists after: yes
+inbox/t1 after: yes; git-hooks/t1 after: yes
+bare .inbox still there: yes (keep t1 ); bare .git-hooks: yes (keep t1 )

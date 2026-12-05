@@ -1,0 +1,18 @@
+--- seed cd: exit=2
+  {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny"},"systemMessage":"[persistent-cd] a persistent top-level directory change in the primary firstmate checkout is blocked; it would move the shell out of the home so a later firstma
+  -> parses as JSON, deny=deny
+--- seed subagent: exit=2
+  {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny"},"systemMessage":"[subagent-dispatch] the firstmate primary dispatches through the fleet, not the harness's own delegation tools: work started that way has no durable fleet recor
+  -> parses as JSON, deny=deny
+--- seed arm: exit=2
+  {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny"},"systemMessage":"[watcher-background] a protected watcher command cannot run in an asynchronous shell list or through nohup/disown"}
+  -> parses as JSON, deny=deny
+--- primary-nolib cd: exit=2
+  {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny"},"systemMessage":"blocked by a firstmate guard; bin/fm-json-escape-lib.sh is missing"}
+  -> parses as JSON, deny=deny
+--- primary-nolib subagent: exit=2
+  {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny"},"systemMessage":"blocked by a firstmate guard; bin/fm-json-escape-lib.sh is missing"}
+  -> parses as JSON, deny=deny
+--- primary-nolib arm: exit=2
+  {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny"},"systemMessage":"blocked by a firstmate guard; bin/fm-json-escape-lib.sh is missing"}
+  -> parses as JSON, deny=deny

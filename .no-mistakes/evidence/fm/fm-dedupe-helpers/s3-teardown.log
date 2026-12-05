@@ -1,0 +1,31 @@
+## C. empty task id at teardown: inbox and git-hooks dirs must survive
+$ bin/fm-teardown.sh 
+error: invalid teardown request
+exit=2
+/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.SI22DW/state/.git-hooks:
+.
+..
+keep
+
+/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.SI22DW/state/.inbox:
+.
+..
+keep
+## D. teardown of the merged local-only task t1 (uses shared default_branch + path_is_ancestor_of)
+$ bin/fm-teardown.sh t1
+fm-gate-refuse: gate agent lifecycle permitted only against lab home $LAB
+REFUSED: task t1 has a missing, empty, or ambiguous window endpoint; preserving task state.
+exit=1
+worktree exists after: yes
+inbox/t1 exists after: yes; git-hooks/t1: yes
+/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.SI22DW/state/.git-hooks:
+.
+..
+keep
+t1
+
+/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.SI22DW/state/.inbox:
+.
+..
+keep
+t1

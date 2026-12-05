@@ -1,0 +1,9 @@
+## E. secondmate home nested inside the active home is refused (path_is_ancestor_of from fm-ff-lib)
+$ bin/fm-home-seed.sh sm1 $LAB/nested-home --no-projects
+error: secondmate home cannot be inside the active firstmate home: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T/fm-lab.SI22DW/nested-home
+exit=1
+## F. secondmate home that is an ancestor of the active home is refused
+$ bin/fm-home-seed.sh sm2 /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T --no-projects
+error: secondmate home cannot be an ancestor of the active firstmate home: /private/var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T
+exit=1
+marker written in nested-home? no

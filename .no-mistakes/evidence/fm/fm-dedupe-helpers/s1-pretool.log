@@ -1,0 +1,17 @@
+--- ok arm --claude: exit=2
+stderr: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny"},"systemMessage":"[watcher-background] a protected watcher command cannot run in an asynchronous shell list or through nohup/disown"}
+  parses as JSON; decision=["deny"]
+--- ok arm --cursor: exit=0
+stdout: {"permission":"deny","user_message":"[watcher-background] a protected watcher command cannot run in an asynchronous shell list or through nohup/disown"}
+  parses as JSON; decision=["deny"]
+--- ok cd --claude: exit=0
+--- ok subagent --claude Task: exit=0
+--- nolib arm --claude: exit=2
+stderr: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny"},"systemMessage":"blocked by a firstmate guard; bin/fm-json-escape-lib.sh is missing"}
+  parses as JSON; decision=["deny"]
+--- nolib arm --cursor: exit=0
+stdout: {"permission":"deny","user_message":"blocked by a firstmate guard; bin/fm-json-escape-lib.sh is missing"}
+  parses as JSON; decision=["deny"]
+--- nolib cd --claude: exit=0
+--- nolib subagent --claude Task: exit=0
+scratch: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-s1.cdvSh2

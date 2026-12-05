@@ -1,0 +1,30 @@
+## A. origin/HEAD present (origin/HEAD -> origin/main)
+$ bin/fm-review-diff.sh t1 --stat
+●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+●  WATCHER DOWN - SUPERVISION IS OFF
+●  1 task(s) in flight, but no watcher has a fresh beacon (last beat: never, grace 300s).
+●  Trust the emitted supervision protocol for this harness; do not use shell & for watcher repair.
+●  This is a supervision warning only; the guarded operation WILL still run.
+●  watcher supervision needs Stop-owned automatic recovery; inspect the hook registration and startup status before ending the turn.
+●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+diff base: origin/main
+ LAB-NOTE.txt | 1 +
+ 1 file changed, 1 insertion(+)
+exit=0
+$ bin/fm-fleet-sync.sh demo
+WARNING: watcher still down (same stale episode; last beat: never, grace 300s) - full banner already printed this episode.
+demo: already current
+exit=0
+## B. origin removed: default_branch must fall back to refs/heads/main
+$ bin/fm-review-diff.sh t1 --stat
+WARNING: watcher still down (same stale episode; last beat: never, grace 300s) - full banner already printed this episode.
+diff base: main
+ LAB-NOTE.txt | 1 +
+ 1 file changed, 1 insertion(+)
+exit=0
+main before merge: c85a27c  fm/t1: ccccc9c
+$ bin/fm-merge-local.sh t1
+WARNING: watcher still down (same stale episode; last beat: never, grace 300s) - full banner already printed this episode.
+merged fm/t1 into local main (c85a27c -> ccccc9c) in $LAB/projects/demo
+exit=0
+main after merge: ccccc9c
