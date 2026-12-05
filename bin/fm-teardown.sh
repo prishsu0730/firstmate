@@ -4035,7 +4035,6 @@ rm -f "$STATE/$ID.turn-ended" "$STATE/$ID.progress" \
 # leftover unhandled steer here is moot rather than unlanded work.
 # state/<id>.git-hooks is the spawn-owned commit-msg strip directory, left
 # read-only by its installer.
-[ -n "$ID" ] || exit 1
 chmod u+w "$STATE/$ID.git-hooks" 2>/dev/null || true
 rm -rf "$STATE/$ID.inbox" "$STATE/$ID.git-hooks"
 # A presentation journal the close path left behind is orphaned once the
