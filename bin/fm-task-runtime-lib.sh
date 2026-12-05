@@ -5,7 +5,7 @@
 # Sourced, never executed; no side effects on source.
 
 fm_task_runtime_dirs_remove() { # <state-dir> <task-id>
-  local state=$1 id=$2
+  local state=${1:?state dir required} id=${2:?task id required}
   chmod u+w "$state/$id.git-hooks" 2>/dev/null || true
   rm -rf "$state/$id.inbox" "$state/$id.git-hooks"
 }
