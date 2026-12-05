@@ -227,9 +227,10 @@ fi
 
 REASON="[subagent-dispatch] the firstmate primary dispatches through the fleet, not the harness's own delegation tools: work started that way has no durable fleet record, leaves every firstmate guard inert, and dies with this session. Instead, $ROUTE (blocked tool: $TOOL, delegation-shaped on \"$MATCHED\"). A read-only review, audit, or diagnosis may use Agent with subagent_type Explore, Plan, or general-purpose and a prompt whose first line starts READ-ONLY. Launch the session with FM_ALLOW_SUBAGENT=1 for a deliberate exception."
 
-json_escape() {
-  printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | tr '\n' ' '
-}
+# A missing library must not turn this deny into an allow.
+# shellcheck source=bin/fm-json-escape-lib.sh
+. "$SCRIPT_DIR/fm-json-escape-lib.sh" 2>/dev/null \
+  || json_escape() { printf 'blocked by a firstmate guard; bin/fm-json-escape-lib.sh is missing'; }
 
 ESCAPED=$(json_escape "$REASON")
 printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny"},"systemMessage":"%s"}\n' "$ESCAPED" >&2

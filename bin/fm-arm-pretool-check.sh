@@ -185,9 +185,10 @@ CODE=${REST%%"$TAB"*}
 REASON=${REST#*"$TAB"}
 [ -n "$CODE" ] && [ -n "$REASON" ] && [ "$REASON" != "$REST" ] || exit 0
 
-json_escape() {
-  printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | tr '\n' ' '
-}
+# A missing library must not turn this deny into an allow.
+# shellcheck source=bin/fm-json-escape-lib.sh
+. "$SCRIPT_DIR/fm-json-escape-lib.sh" 2>/dev/null \
+  || json_escape() { printf 'blocked by a firstmate guard; bin/fm-json-escape-lib.sh is missing'; }
 
 DETAIL="[$CODE] $REASON"
 ESCAPED=$(json_escape "$DETAIL")
