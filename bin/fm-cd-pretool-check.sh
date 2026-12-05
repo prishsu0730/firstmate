@@ -175,13 +175,15 @@ CODE=${REST%%"$TAB"*}
 REASON=${REST#*"$TAB"}
 [ -n "$CODE" ] && [ -n "$REASON" ] && [ "$REASON" != "$REST" ] || exit 0
 
-# A missing library must not turn this deny into an allow.
-# shellcheck source=bin/fm-json-escape-lib.sh
-. "$SCRIPT_DIR/fm-json-escape-lib.sh" 2>/dev/null \
-  || json_escape() { printf 'blocked by a firstmate guard; bin/fm-json-escape-lib.sh is missing'; }
-
 DETAIL="[$CODE] $REASON"
-ESCAPED=$(json_escape "$DETAIL")
+# A missing library must not turn this deny into an allow.
+if [ -r "$SCRIPT_DIR/fm-json-escape-lib.sh" ]; then
+  # shellcheck source=bin/fm-json-escape-lib.sh
+  . "$SCRIPT_DIR/fm-json-escape-lib.sh"
+  ESCAPED=$(json_escape "$DETAIL")
+else
+  ESCAPED='blocked by a firstmate guard; bin/fm-json-escape-lib.sh is missing'
+fi
 if [ "$CURSOR_MODE" -eq 1 ]; then
   printf '{"permission":"deny","user_message":"%s"}\n' "$ESCAPED"
   exit 0
