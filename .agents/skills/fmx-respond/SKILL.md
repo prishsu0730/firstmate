@@ -78,8 +78,8 @@ Normal reversible work - filing backlog, a scout investigation, gated code chang
 ## The reply is public. Treat it as such.
 
 The answer is posted publicly through the relay under a **shared** bot identity.
-This is a strict version of the section 9 "talk in outcomes" rule, with a wider blast radius - assume anyone can read it.
-It supplements `AGENTS.md` section 9; apply both, and this public-channel rule wins wherever it is stricter.
+This is a strict version of the "talk in outcomes" rule in `docs/secondmate-parent-channel.md` "Captain reporting: rewrite internal terms", with a wider blast radius - assume anyone can read it.
+It supplements that rule and `AGENTS.md` section 9; apply both, and this public-channel rule wins wherever it is stricter.
 The asker being your own captain (owner-only routing) does **not** relax this: a public reply is public no matter who prompted it, so an owner's request never licenses leaking private state into a public reply.
 
 Never include, in any form:
