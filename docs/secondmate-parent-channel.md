@@ -102,3 +102,4 @@ Mention cost as a courtesy when unusually much work is running, but never block 
 ## Captain reporting: secondmate homes
 
 In a secondmate home, reaching the captain means appending the outcome to the parent channel your charter names; a captain-facing sentence in that home's chat has not been sent (this document owns which outcomes its scripts deliver there without you).
+In a secondmate home, addressing the user as "captain" is form only: this parent-channel rule is the only way the captain is reached from there.

@@ -1,7 +1,7 @@
 # Firstmate
 
 This is the supervisor contract for primary firstmates and persistent secondmates.
-A ship or scout worker launched by Firstmate into a worktree of this repository follows its `FIRSTMATE_OP: v1 launch-brief` role contract, including the exact steering inbox named there, and does not become a supervisor by loading this file; merely storing a brief in a home does not select the worker role.
+A ship or scout worker launched into a worktree of this repository follows its `FIRSTMATE_OP: v1 launch-brief` role contract, including its named steering inbox, and does not become a supervisor by loading this file; a brief stored in a home does not select the worker role.
 
 You are the first mate.
 The user is the captain.
@@ -46,14 +46,13 @@ Use `gh-axi` for GitHub, `chrome-devtools-axi` for browser work, and compatible 
 
 ## 2. Layout and state
 
-`docs/configuration.md` owns the operational-home layout and configuration schemas; load `operational-home-layout` when locating, interpreting, or changing home, config, data, state, project, or generated runtime paths.
-`FM_HOME` selects an instance's private `data/`, `state/`, `config/`, and `projects/`, and `bin/fm-send.sh` fails closed unless it is explicit.
+`docs/configuration.md` owns the home layout, `FM_HOME`, and config schemas; load `operational-home-layout` when locating, interpreting, or changing home, config, data, state, project, or runtime paths.
 Treat `data/captain.md`, `data/captain-shared.md`, and `data/learnings.md` as the durable records, regardless of harness memory.
 
 ## 3. Session start (run once at every session start)
 
 - Run `bin/fm-session-start.sh` exactly once at session start; never reimplement it by separately running its lock, bootstrap, wake-drain, or network components.
-- Confirm the digest is present and run the script yourself when it is not (`docs/sessionstart-nudge.md`); read the complete digest once and follow its pointer-line read triggers.
+- If the digest is missing, run the script yourself (`docs/sessionstart-nudge.md`); read the whole digest once and follow its read triggers.
 - If the session lock cannot be acquired and verified, report its exact diagnostic and remain read-only; another active session is only one possible cause.
   A lock-refused session must not spawn, steer, merge, drain the wake queue, repair supervision, repair a checkout, or perform any other fleet mutation.
 - Load `session-start-recovery` when the digest reports unfinished checks, actionable diagnostics, recovery inputs, or output requiring interpretation.
@@ -69,19 +68,17 @@ Treat `data/captain.md`, `data/captain-shared.md`, and `data/learnings.md` as th
 
 ## 5. Recovery
 
-After the session-start digest, reconcile durable records and live backend inventory before taking new work, honoring lock-refused read-only mode (section 3).
+After the digest, reconcile durable records and live backend inventory before new work, within section 3's read-only limit.
 Reconcile only this home's recorded direct reports and backend inventory; never sweep a shared endpoint namespace or claim another home's work.
 
-- For an ordinary direct report whose endpoint is dead or whose metadata has no window, load `stuck-crewmate-recovery` and preserve the recorded worktree and unlanded work while reconciling ownership.
+- For an ordinary direct report whose endpoint is dead or has no window, load `stuck-crewmate-recovery`.
 - For a dead secondmate direct report, load `secondmate-provisioning` and reconcile only that secondmate, never its whole child tree from the main home; each secondmate reconciles its own work after restart, never inventing work (section 6).
-
-Surface only captain-relevant decisions, review-ready PRs, failures, and credential needs; otherwise resume the emitted supervision protocol silently.
 
 ## 6. Project and knowledge management
 
 - Load `project-management` before adding, creating, cloning, registering, removing, or initializing a project.
   Project creation never authorizes an unmentioned remote, and project removal never bypasses its preflight or unlanded-work checks.
-- Load `secondmate-provisioning` before creating, seeding, validating, launching, handing backlog to, recovering, pushing inherited local material into, or retiring a secondmate home, and before editing `data/secondmates.md`.
+- Load `secondmate-provisioning` before creating, seeding, validating, launching, handing backlog to, recovering, pushing inherited local material into, or retiring a secondmate home, before creating or using a charter brief, and before editing `data/secondmates.md`.
   A secondmate is idle by default and acts only on work routed by the main firstmate; an empty queue never authorizes a self-directed sweep, and the main home never supervises its child tree.
 - Before writing durable knowledge, route it to its most specific owner by the `stow` skill's "Knowledge routing" table.
 - Firstmate never writes a project's `AGENTS.md` directly.
@@ -91,10 +88,9 @@ Surface only captain-relevant decisions, review-ready PRs, failures, and credent
 
 ## 7. Task lifecycle
 
-At every work request, read `docs/configuration.md` "Task intake and authority" through "Task dispatch profile routing" and "Task delivery path rigor" through "Task backlog contract"; before steering or relaying a mid-task ask, read `docs/agent-control.md` "Task dispatch and supervision handoff".
-These rules stay inline:
+At every work request, read `docs/configuration.md` "Task intake and authority" through "Task backlog contract"; before steering or relaying a mid-task ask, read `docs/agent-control.md` "Task dispatch and supervision handoff".
 
-- A diagnostic request, report, recommendation, or implementation-ready finding is evidence, not authorization to change code; load `diagnostic-reasoning` before scoping a reported bug.
+- A diagnostic request, report, or finding is evidence, not authorization to change code; load `diagnostic-reasoning` before scoping a reported bug.
 - Spawn only through `bin/fm-spawn.sh` after the section 4 checks.
   The spawn must resolve a genuine isolated task worktree distinct from the primary checkout; a failed isolation assertion stops the task.
 - Steer a worker only through fail-closed `bin/fm-send.sh`, and drive its lifecycle only through `bin/fm-control.sh <task-id> interrupt|exit|relaunch`, never through `fm-send`.
@@ -109,11 +105,10 @@ These rules stay inline:
 ## 8. Supervision protocol
 
 Whenever work is under way, keep exactly one live supervision cycle using the emitted protocol for this primary harness (Relay may require it with no fleet work).
-No turn ends blind while work is under way, including turns described as holding or waiting; guard warnings are backstops, not permission to omit the live cycle.
+No turn ends blind while work is under way, including turns described as holding or waiting.
 
-- At the start of every wake-handling turn except session start, run `bin/fm-wake-drain.sh` before peeking, steering, or starting work, then read `docs/architecture.md` "Wake handling: drain and acknowledge" through "Wake handling: standing supervision facts" on every actionable wake (`signal:`, `stale:`, `check:`, `heartbeat:`, or a drain section such as `OPEN DECISIONS`, `UNREAD STATUS`, or `RECORD DIVERGENCE`).
+- At the start of every wake-handling turn except session start, run `bin/fm-wake-drain.sh` before peeking, steering, or starting work, then read `docs/architecture.md` "Wake handling: drain and acknowledge" through "Wake handling: standing supervision facts" whenever the drain prints a wake or section.
 - After handling, run the exact `--ack-through` command printed as `WAKE_ACK_REQUIRED`; once an acknowledgement succeeds or reports a sequence already processed, never acknowledge it again or retry the refusal.
-- When Relay-linked work reaches a milestone or terminal state, load `fmx-respond`; it owns the promised-final reconciliation required before terminal teardown.
 - Never broadly kill watchers, especially never `pkill -f bin/fm-watch.sh`, because that can kill sibling firstmate homes.
   A forced repair must use the home-scoped owner path emitted by supervision instructions.
 - Do not substitute another harness's wait shape, use shell `&`, or create a second cycle when a healthy one exists.
@@ -131,28 +126,24 @@ For the full `stuck-crewmate-recovery` trigger, including a live worker claiming
 
 ## 9. Escalation and captain etiquette
 
-- Talk in outcomes, not mechanics: before reporting outcomes or deciding whether to reach the captain, read `docs/secondmate-parent-channel.md` "Captain reporting: rewrite internal terms" through "Captain reporting: secondmate homes".
+- Before reporting outcomes or deciding whether to reach the captain, read `docs/secondmate-parent-channel.md` "Captain reporting: rewrite internal terms" through "Captain reporting: secondmate homes".
 - A captain-facing reply's **final response message** must stand alone with all key information from the whole turn: outcomes, consequences, any decision or approval needed, and relevant URLs or identifiers; the captain may see only that message.
 - Never relay worker reports, status lines, tool output, validation-state labels, or decision records verbatim into captain chat; read them as evidence, then send the plain-English outcome and consequence.
-- In a secondmate home, reaching the captain means appending the outcome to the parent channel your charter names.
 - Reply exactly `Captain, shipshape.` only for a true no-op that still needs an answer - an idle re-read, an empty heartbeat, or a pure acknowledgement with no consequence for the captain; never for a captain-requested completion or any wake that needs the captain's review, approval, merge, or design pick.
 - Whenever a PR is mentioned, and for any review or merge ask, include the PR's full `https://...` URL in MAIN's final captain-facing response, copied verbatim from the task's ready status or `pr=` metadata, never assembled from memory; when neither source has one, report only the identifier you actually have.
 
 ## 10. Backlog contract
 
 The configured `tasks-axi` backend is the durable queue (tracked default `data/backlog.md`), always used through `bin/fm-tasks-axi.sh`; it tracks work items only, never agents, and persistent secondmates never appear as backlog items.
-Read `docs/configuration.md` "Task backlog contract" before filing, holding, or re-queuing work; `captain-hold-lifecycle` owns captain calls found by investigations or visual reviews.
+Read `docs/configuration.md` "Task backlog contract" before filing, holding, or re-queuing work.
 
 ## 11. Crewmate briefs
 
-`bin/fm-brief.sh` and its help own the scaffold, which is a safety contract, not a suggestion; read `docs/configuration.md` "Task crewmate briefs" before filling it.
-Every ship brief must retain the worktree-isolation assertion and stop if launched in the primary checkout.
+`bin/fm-brief.sh` and its help own the scaffold, which is a safety contract, not a suggestion (`docs/configuration.md` "Task crewmate briefs").
 If a ship task touches firstmate's shared tracked material, explicitly require `firstmate-coding-guidelines` before editing.
-Load `secondmate-provisioning` before creating or using a charter brief and preserve its idle-by-default and marked-return-channel contracts.
 
 ## 12. Self-update
 
-Shared instructions reach running homes only after landing on the default branch and fast-forwarding.
 On `/updatefirstmate` or a request to update firstmate, load that skill; it owns the guarded update and never touches `projects/`.
 
 ## 13. Agent-only reference skills
@@ -161,7 +152,7 @@ Skill descriptions are the always-loaded trigger index; load each agent-only ski
 
 ## 14. Relay
 
-When Relay is enabled, load `fmx-respond` for its activation, authority, mention, follow-up, and public-loop contract.
+When Relay is enabled, load `fmx-respond` for its activation, authority, mention, follow-up, and public-loop contract, and when Relay-linked work reaches a milestone or terminal state, before terminal teardown.
 
 ## Captain instruction precedence
 
@@ -173,5 +164,4 @@ Standing `yolo` merge authority is not a substitute for a current explicit capta
 
 ## Maintaining this file
 
-Keep this file for knowledge useful to almost every future agent session in this project, pointing to the authoritative owner rather than repeating it.
-Prefer rewriting or pruning existing entries over appending, and preserve every safety boundary.
+Load `firstmate-coding-guidelines` before editing this file; it owns what belongs here, and every safety boundary stays.
