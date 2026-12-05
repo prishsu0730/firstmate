@@ -997,6 +997,19 @@ test_watcher_nonbusy_attempt_resets_busy_streak() {
   pass "watcher: a non-busy $mode delivery breaks the busy streak and preserves the attempt ladder"
 }
 
+test_runtime_dirs_remove_refuses_empty_id() {
+  local state="$TMP_ROOT/empty-id-state" status=0
+  mkdir -p "$state/.inbox" "$state/.git-hooks" "$state/task-a.inbox" "$state/task-a.git-hooks"
+  bash -c '. "$1"; fm_task_runtime_dirs_remove "$2" ""' _ \
+    "$ROOT/bin/fm-task-runtime-lib.sh" "$state" >/dev/null 2>&1 || status=$?
+  [ "$status" -ne 0 ] || fail "an empty task id must refuse"
+  [ -d "$state/.inbox" ] && [ -d "$state/.git-hooks" ] || fail "an empty task id deleted directories"
+  bash -c '. "$1"; fm_task_runtime_dirs_remove "$2" task-a' _ \
+    "$ROOT/bin/fm-task-runtime-lib.sh" "$state" || fail "a real task id must be removed"
+  [ ! -e "$state/task-a.inbox" ] && [ ! -e "$state/task-a.git-hooks" ] || fail "task directories survived"
+  pass "task runtime cleanup refuses an empty task id and removes a real one"
+}
+
 test_watcher_quiet_on_healthy_inbox() {
   local dir state out log pid
   dir=$(setup_watch_case healthy)
@@ -1280,6 +1293,7 @@ test_watcher_successor_escalation_stays_quiet missing
 test_watcher_successor_escalation_stays_quiet unwritable
 test_watcher_nonbusy_attempt_resets_busy_streak protected
 test_watcher_nonbusy_attempt_resets_busy_streak failed
+test_runtime_dirs_remove_refuses_empty_id
 test_watcher_quiet_on_healthy_inbox
 test_watcher_ack_silences_unwritable_ladder
 test_watcher_surfaces_unwritable_ladder
