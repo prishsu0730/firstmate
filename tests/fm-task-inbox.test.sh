@@ -997,6 +997,17 @@ test_watcher_nonbusy_attempt_resets_busy_streak() {
   pass "watcher: a non-busy $mode delivery breaks the busy streak and preserves the attempt ladder"
 }
 
+test_teardown_entry_check_refuses_empty_id() {
+  local home="$TMP_ROOT/empty-id-home" status=0
+  mkdir -p "$home/state/.inbox" "$home/state/.git-hooks" "$home/data" "$home/config"
+  FM_HOME="$home" FM_STATE_OVERRIDE="$home/state" FM_DATA_OVERRIDE="$home/data" FM_CONFIG_OVERRIDE="$home/config" \
+    "$ROOT/bin/fm-teardown.sh" "" >/dev/null 2>&1 || status=$?
+  [ "$status" -eq 2 ] || fail "teardown entry check must refuse an empty task id with exit 2, got $status"
+  [ -d "$home/state/.inbox" ] && [ -d "$home/state/.git-hooks" ] \
+    || fail "teardown with an empty task id deleted the bare inbox or git-hooks directory"
+  pass "teardown entry check refuses an empty task id with exit 2 before any runtime directory delete"
+}
+
 test_watcher_quiet_on_healthy_inbox() {
   local dir state out log pid
   dir=$(setup_watch_case healthy)
@@ -1280,6 +1291,7 @@ test_watcher_successor_escalation_stays_quiet missing
 test_watcher_successor_escalation_stays_quiet unwritable
 test_watcher_nonbusy_attempt_resets_busy_streak protected
 test_watcher_nonbusy_attempt_resets_busy_streak failed
+test_teardown_entry_check_refuses_empty_id
 test_watcher_quiet_on_healthy_inbox
 test_watcher_ack_silences_unwritable_ladder
 test_watcher_surfaces_unwritable_ladder

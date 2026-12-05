@@ -256,6 +256,21 @@ test_command_equals_form() {
   pass "--command=<val> equals-form parses correctly"
 }
 
+test_deny_survives_missing_json_lib() {
+  local dir status=0 err
+  dir=$(fm_test_tmproot fm-arm-no-json-lib)
+  mkdir -p "$dir/bin"
+  cp -R "$ROOT/bin/." "$dir/bin/"
+  mv "$dir/bin/fm-json-escape-lib.sh" "$dir/json-lib.moved-aside"
+  : > "$dir/AGENTS.md"
+  git -C "$dir" init -q
+  err=$(FM_ROOT_OVERRIDE="$dir" FM_HOME="$dir" FM_STATE_OVERRIDE="$dir/state" \
+    "$dir/bin/fm-arm-pretool-check.sh" --claude --command='bin/fm-watch-arm.sh &' 2>&1) || status=$?
+  [ "$status" -eq 2 ] || fail "missing json lib must still deny, got exit $status: $err"
+  assert_contains "$err" '"permissionDecision":"deny"' "missing json lib dropped the deny decision"
+  pass "a missing json escape library still denies"
+}
+
 test_background_flag_accepted_and_non_gating() {
   local rc_bg rc_nobg
   "$CHECK" --command 'exec bin/fm-watch-arm.sh' --background true >/dev/null 2>&1
@@ -466,6 +481,7 @@ test_shellcheck_clean() {
 test_full_acceptance_matrix
 test_direct_policy_contract
 test_command_equals_form
+test_deny_survives_missing_json_lib
 test_background_flag_accepted_and_non_gating
 test_unknown_flag_errors
 test_stdin_grok_schema_deny
