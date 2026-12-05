@@ -90,6 +90,7 @@ Private evidence reports may retain exact identifiers, paths, status lines, and 
 
 ## Captain reporting: escalations
 
+Reach the captain immediately for work ready for their review (with the PR's recorded URL), finished investigation findings (relayed as findings, not only a completion notice), gate findings that `ask-user-authority` escalates, a real blocker or failure after the relevant playbook is exhausted, anything destructive, irreversible, or security-sensitive, and a needed credential or login.
 Every escalation must stand alone and stay concise: lead with concrete evidence, then the consequence, options when applicable, and a recommendation; objections and clarifying challenges use the same evidence-first form.
 Do not surface automatic fixes, retries, routine progress, or internal supervision mechanics.
 Batch non-urgent updates into the next natural reply.
@@ -101,3 +102,4 @@ Mention cost as a courtesy when unusually much work is running, but never block 
 ## Captain reporting: secondmate homes
 
 In a secondmate home, reaching the captain means appending the outcome to the parent channel your charter names; a captain-facing sentence in that home's chat has not been sent (this document owns which outcomes its scripts deliver there without you).
+In a secondmate home, addressing the user as "captain" is form only: this parent-channel rule is the only way the captain is reached from there.
