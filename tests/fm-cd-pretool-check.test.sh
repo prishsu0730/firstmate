@@ -28,6 +28,7 @@ install_cd_scripts() {
   mkdir -p "$dir/bin"
   cp "$ROOT/bin/fm-cd-pretool-check.sh" "$dir/bin/fm-cd-pretool-check.sh"
   cp "$ROOT/bin/fm-hook-host-lib.sh" "$dir/bin/fm-hook-host-lib.sh"
+  cp "$ROOT/bin/fm-json-escape-lib.sh" "$dir/bin/fm-json-escape-lib.sh"
   cp "$ROOT/bin/fm-cd-command-policy.mjs" "$dir/bin/fm-cd-command-policy.mjs"
   cp "$ROOT/bin/fm-arm-command-policy.mjs" "$dir/bin/fm-arm-command-policy.mjs"
   chmod +x "$dir/bin/fm-cd-pretool-check.sh" "$dir/bin/fm-cd-command-policy.mjs"
@@ -373,6 +374,16 @@ test_policy_cli_direct() {
 
 # --- per-harness wiring -----------------------------------------------------
 
+test_deny_survives_missing_json_lib() {
+  local dir status=0 err
+  dir=$(make_primary_fixture "$TMP_ROOT/no-json-lib")
+  mv "$dir/bin/fm-json-escape-lib.sh" "$dir/json-lib.moved-aside"
+  err=$("$dir/bin/fm-cd-pretool-check.sh" --claude --command 'cd /tmp' 2>&1) || status=$?
+  [ "$status" -eq 2 ] || fail "missing json lib must still deny, got exit $status: $err"
+  assert_contains "$err" '"permissionDecision":"deny"' "missing json lib dropped the deny decision"
+  pass "cd-guard: a missing json escape library still denies"
+}
+
 # Delegated to bin/fm-lint.sh, the single owner of the lint definition including
 # --external-sources; calling the linter directly here would be a second copy of
 # that definition, and would disagree the moment this checker sourced a shared
@@ -397,4 +408,5 @@ test_fail_open_missing_node
 test_fail_open_missing_jq_on_stdin
 test_prefilter_skips_node_without_cd_substring
 test_policy_cli_direct
+test_deny_survives_missing_json_lib
 test_scripts_are_shellcheck_clean

@@ -3097,10 +3097,6 @@ fm_wake_unread_events() {  # <validated-status-path> <unused-tail-byte-cap> <min
   FM_WAKE_EVENT_LINE=$(printf '%s' "$FM_WAKE_EVENT_LINE" | LC_ALL=C tr '\t\r' '  ')
 }
 
-fm_wake_latest_event() {  # <validated-status-path> <tail-byte-cap>
-  fm_wake_unread_events "$1" "$2" 0
-}
-
 # Print supplemental drain-time context only after the caller has committed the
 # raw queue consumption and released the append lock.
 fm_wake_print_annotations() {  # <deduped-raw-rows> [<presentation-snapshot>]

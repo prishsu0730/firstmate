@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 # Shared fast-forward machinery for firstmate self-sync.
 # Usage: . bin/fm-ff-lib.sh   (after FM_ROOT and FM_HOME are set)
+# It also owns default_branch, path_is_ancestor_of, and first_line for other scripts.
 #
 # This is the one implementation of "advance a firstmate checkout to a base by a
 # clean fast-forward, never forcing, merging, or stashing" used by every sync

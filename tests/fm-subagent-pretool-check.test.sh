@@ -345,6 +345,18 @@ test_read_only_marker_does_not_release_other_tools() {
   pass "the READ-ONLY marker releases only the Agent tool"
 }
 
+test_deny_survives_missing_json_lib() {
+  local dir="$TMP_ROOT/no-json-lib" rc=0
+  mkdir -p "$dir/bin"
+  cp -R "$ROOT/bin/." "$dir/bin/"
+  mv "$dir/bin/fm-json-escape-lib.sh" "$dir/json-lib.moved-aside"
+  CHECK="$dir/bin/fm-subagent-pretool-check.sh" run_tool Task || rc=$?
+  [ "$rc" -eq 2 ] || fail "missing json lib must still deny, got exit $rc: $(cat "$ERR")"
+  assert_contains "$(cat "$ERR")" '"permissionDecision":"deny"' "missing json lib dropped the deny decision"
+  pass "a missing json escape library still denies"
+}
+
+test_deny_survives_missing_json_lib
 test_read_only_agent_dispatch_is_allowed
 test_write_shaped_agent_dispatch_stays_denied
 test_read_only_marker_does_not_release_other_tools
