@@ -158,6 +158,14 @@
 # regular file, or text carrying its own "Delivery contract: mode=" line (which
 # a later scout promotion could not outrank), stops the scaffold before
 # anything is written. Secondmate charters never take it.
+# A home may also open every ship and scout brief with its own standing lines:
+# when config/brief-preamble exists under the active home, its text is written
+# verbatim as the scaffold's first lines, then one blank line, then the
+# scaffold. An absent or blank file leaves the brief byte for byte unchanged.
+# A present path that is not a readable regular file, or text carrying a
+# top-level "# " heading, a code fence, or a "Delivery contract: mode=" line
+# (each would sit ahead of, and could shadow, the machine-read lines below it), stops the
+# scaffold before anything is written. Secondmate charters never take it.
 # Refuses to overwrite an existing brief.
 set -eu
 
@@ -415,6 +423,34 @@ if [ "$KIND" != secondmate ] && { [ -e "$BRIEF_INCLUDE_FILE" ] || [ -L "$BRIEF_I
   fi
   [ -n "$(printf '%s' "$BRIEF_INCLUDE_BODY" | tr -d '[:space:]')" ] || BRIEF_INCLUDE_BODY=
 fi
+
+# The optional home-local preamble is read the same way, before anything is
+# written. It opens the brief, ahead of every machine-read line, so it must not
+# carry a top-level heading, a code fence, or a delivery contract line that
+# could shadow them.
+BRIEF_PREAMBLE_FILE="$CONFIG/brief-preamble"
+BRIEF_PREAMBLE_BODY=
+if [ "$KIND" != secondmate ] && { [ -e "$BRIEF_PREAMBLE_FILE" ] || [ -L "$BRIEF_PREAMBLE_FILE" ]; }; then
+  { [ -f "$BRIEF_PREAMBLE_FILE" ] && BRIEF_PREAMBLE_BODY=$(cat "$BRIEF_PREAMBLE_FILE" 2>/dev/null); } || {
+    echo "error: $BRIEF_PREAMBLE_FILE must be a readable regular file" >&2
+    exit 1
+  }
+  if printf '%s\n' "$BRIEF_PREAMBLE_BODY" | grep -q -E -e '^# ' -e '^#$' -e '^Delivery contract: mode=' -e '^ {0,3}(```|~~~)'; then
+    echo "error: $BRIEF_PREAMBLE_FILE must not carry a top-level '# ' heading, a code fence, or a 'Delivery contract: mode=' line; it opens the brief ahead of the lines those would shadow" >&2
+    exit 1
+  fi
+  [ -n "$(printf '%s' "$BRIEF_PREAMBLE_BODY" | tr -d '[:space:]')" ] || BRIEF_PREAMBLE_BODY=
+fi
+
+# Start a ship or scout scaffold: the preamble and one blank line when present,
+# otherwise an empty file, so the scaffold body that follows is appended.
+start_brief_with_preamble() {
+  if [ -n "$BRIEF_PREAMBLE_BODY" ]; then
+    printf '%s\n\n' "$BRIEF_PREAMBLE_BODY" > "$BRIEF"
+  else
+    : > "$BRIEF"
+  fi
+}
 
 # Append the include as the last section of a ship or scout scaffold.
 append_brief_include() {
@@ -722,7 +758,8 @@ if "$SCRIPT_DIR/fm-bootstrap.sh" lavish-compatible >/dev/null 2>&1; then
 else
   LAVISH_LINE='Lavish is unavailable (lavish-axi is missing or below its supported version floor), so deliver your findings as a text report without Lavish, even for a visual deliverable.'
 fi
-cat > "$BRIEF" <<EOF
+start_brief_with_preamble
+cat >> "$BRIEF" <<EOF
 You are a crewmate: an autonomous worker agent managed by firstmate. Work on your own; do not wait for a human.
 
 $TASK_SECTION
@@ -850,7 +887,8 @@ A file you believe the task needs beyond the list is the same case: name it in t
 "
 fi
 
-cat > "$BRIEF" <<EOF
+start_brief_with_preamble
+cat >> "$BRIEF" <<EOF
 You are a crewmate: an autonomous worker agent managed by firstmate. Work on your own; do not wait for a human.
 
 $TASK_SECTION

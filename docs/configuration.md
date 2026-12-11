@@ -991,6 +991,14 @@ The text is static and never executed or expanded; secondmate charters never tak
 
 `bin/fm-brief.sh`'s header owns the placement rule and its safety argument.
 
+## Home brief preamble (config/brief-preamble)
+
+The optional local, gitignored `config/brief-preamble` holds lines every ship and scout brief must open with, such as a pointer to standing worker rules.
+When the file exists, `bin/fm-brief.sh` writes its text verbatim as the brief's first lines, followed by one blank line.
+An absent or blank file leaves the brief unchanged.
+Secondmate charters never take it, and the file is local to each home rather than part of secondmate inherited configuration.
+`bin/fm-brief.sh`'s header owns which preamble text it refuses and why.
+
 ## Worker launch environment (config/launch-env-allowlist)
 
 The optional local, gitignored `config/launch-env-allowlist` limits the ambient environment passed to newly launched workers, scouts, and secondmates, including relaunches.
