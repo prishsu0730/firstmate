@@ -1,0 +1,56 @@
+=== S4 adversarial: preambles that could shadow machine-read lines ===
+--- case 1 preamble:
+    | Read worker.md.
+    | # Task
+exit=1
+stderr: error: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.8zAAmq/config/brief-preamble must not carry a top-level '# ' heading, a code fence, or a 'Delivery contract: mode=' line; it opens the brief ahead of the lines those would shadow
+no partial scaffold: PASS
+--- case 2 preamble:
+    | Rules:
+    | ```
+exit=1
+stderr: error: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.8zAAmq/config/brief-preamble must not carry a top-level '# ' heading, a code fence, or a 'Delivery contract: mode=' line; it opens the brief ahead of the lines those would shadow
+no partial scaffold: PASS
+--- case 3 preamble:
+    | Rules:
+    |    ~~~~
+exit=1
+stderr: error: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.8zAAmq/config/brief-preamble must not carry a top-level '# ' heading, a code fence, or a 'Delivery contract: mode=' line; it opens the brief ahead of the lines those would shadow
+no partial scaffold: PASS
+--- case 4 preamble:
+    | Delivery contract: mode=local-only
+exit=1
+stderr: error: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.8zAAmq/config/brief-preamble must not carry a top-level '# ' heading, a code fence, or a 'Delivery contract: mode=' line; it opens the brief ahead of the lines those would shadow
+no partial scaffold: PASS
+--- case 5 preamble:
+    | #
+exit=1
+stderr: error: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.8zAAmq/config/brief-preamble must not carry a top-level '# ' heading, a code fence, or a 'Delivery contract: mode=' line; it opens the brief ahead of the lines those would shadow
+no partial scaffold: PASS
+--- case: preamble path is a directory
+exit=1
+stderr: error: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.8zAAmq/config/brief-preamble must be a readable regular file
+no partial scaffold: PASS
+--- control: allowed ## subheading and 4-space indented fence do not trip the guard
+exit=0
+Read worker.md first.
+## Standing rules
+    ```
+
+=== S5: blank preamble leaves brief unchanged ===
+exit=0
+CHECK blank preamble brief == no-preamble brief (task id normalized): PASS
+
+=== S6: secondmate charter ignores the preamble ===
+scaffolded: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.8zAAmq/data/mate-1/brief.md (secondmate charter)
+exit=0
+charter first line: You are a persistent second mate managed by the main firstmate. Work on your own; do not wait for a human.
+CHECK charter free of preamble: PASS
+
+=== S7: downstream brief readers still find the # Task sections below the preamble ===
+fresh preamble brief: placeholders detected (expected; spawn refuses an unfilled brief): PASS
+filled brief: no placeholders: PASS
+filled brief: task content valid: PASS
+captain intent body read back: [make every new worker brief start with the pstack worker rules line ]
+scaffold with --base-branch exit=0
+base branches read back: [develop]

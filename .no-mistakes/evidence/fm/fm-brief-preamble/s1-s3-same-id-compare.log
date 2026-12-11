@@ -1,0 +1,21 @@
+=== S1/S2/S3: same task id, with and without config/brief-preamble (lab home /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.8zAAmq) ===
+$ [no config/brief-preamble] fm-brief.sh same-ship anita --mode no-mistakes
+exit=0
+$ [config/brief-preamble = required line] fm-brief.sh same-ship anita --mode no-mistakes
+exit=0
+no-preamble first line: You are a crewmate: an autonomous worker agent managed by firstmate. Work on your own; do not wait for a human.
+preamble first line:    Read ~/.claude/skills/poteto-mode/worker.md before anything else.
+CHECK first line == required line: PASS (ship)
+CHECK line 2 blank: PASS (ship)
+CHECK lines 3.. byte-identical to no-preamble brief: PASS (ship)
+line counts: preamble=     183 nopreamble=     181
+$ [no config/brief-preamble] fm-brief.sh same-scout anita --scout
+exit=0
+$ [config/brief-preamble = required line] fm-brief.sh same-scout anita --scout
+exit=0
+no-preamble first line: You are a crewmate: an autonomous worker agent managed by firstmate. Work on your own; do not wait for a human.
+preamble first line:    Read ~/.claude/skills/poteto-mode/worker.md before anything else.
+CHECK first line == required line: PASS (scout)
+CHECK line 2 blank: PASS (scout)
+CHECK lines 3.. byte-identical to no-preamble brief: PASS (scout)
+line counts: preamble=     109 nopreamble=     107
