@@ -1956,6 +1956,7 @@ test_worker_launch_delivers_role_scope() {
       content=${content//'{RISK_TIERS}'/'Code review Low and execution Low; fixture-only launch with direct evidence.'}
       content=${content//'{TYPE}'/feature}
       content=${content//'{REVIEW_TIER}'/'LOW'}
+      content=${content//'{PROOF}'/'The spawn fixture launches.'}
       printf '%s\n' "$content" > "$brief"
     fi
     cp "$HOME_DIR/data/$id/brief.md" "$CASE_DIR/brief-before"
