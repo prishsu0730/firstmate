@@ -2,15 +2,16 @@
 # Scaffold a crewmate brief or persistent secondmate charter at
 # data/<task-id>/brief.md under the active firstmate home.
 # For ordinary tasks, the standard Setup/Rules/Definition-of-done contract is
-# filled in. Ship and scout `# Task` sections have three subsections Firstmate
-# fills before dispatch: `{TASK}` under `## Captain's intent` (the captain's
+# filled in. Ship and scout `# Task` sections open with `## Proof` (`{PROOF}`:
+# the check that proves the task is done, named before the goal, with three
+# fixed rules: never delete or weaken a test to make it pass, a bold goal only
+# when a test proves the result, and each fixed bug becomes a test). Firstmate
+# then fills `{TASK}` under `## Captain's intent` (the captain's
 # own ask plus the context needed to read it, including the substance of any
 # report, decision, or PR the ask refers to, without added speaker labels or
 # direct address) and `{FIRSTMATE_SPEC}`
 # under `## Firstmate spec` (build instructions, which are never the captain's
-# intent), plus `## Proof` (`{PROOF}`: the check that proves the task is done,
-# named before the build, with the fixed rule never to delete or weaken a test
-# to make it pass) and `## Risk and review`, whose four placeholders record the
+# intent), plus `## Risk and review`, whose four placeholders record the
 # task's blast radius, risk tiers, type, and review tier. bin/fm-dod-lib.sh owns the
 # no-mistakes `--intent` contract the first two subsections feed;
 # bin/fm-spawn.sh refuses leftover placeholders and a
@@ -648,6 +649,12 @@ fi
 
 IFS= read -r -d '' TASK_SECTION <<'EOF' || true
 # Task
+## Proof
+{PROOF}
+Never delete or weaken a test to make it pass.
+A bold goal only when a test proves the result.
+Each fixed bug becomes a test.
+
 ## Captain's intent
 {TASK}
 
@@ -657,10 +664,6 @@ IFS= read -r -d '' TASK_SECTION <<'EOF' || true
 Before dispatch, compare every referenced report's recorded read commit with live main (fetch the project remote and resolve its main commit).
 Recheck the report's findings against that commit; if already fixed, do not dispatch implementation, and otherwise update the brief to the remaining work.
 A report without a recorded read commit needs fresh verification before dispatch.
-
-## Proof
-{PROOF}
-Never delete or weaken a test to make it pass.
 
 ## Risk and review
 Blast radius: {BLAST_RADIUS}

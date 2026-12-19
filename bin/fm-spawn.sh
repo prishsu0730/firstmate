@@ -23,6 +23,9 @@
 #   `{BLAST_RADIUS}` / `{RISK_TIERS}` / `{TYPE}` / `{REVIEW_TIER}` / `{PROOF}`
 #   placeholders, an empty Task, an incomplete pair of Task subsections, or a
 #   `## Captain's intent` line opening with a Captain label or address.
+#   `## Proof` comes first under `# Task` and carries three fixed rules: never
+#   delete or weaken a test to make it pass, a bold goal only when a test
+#   proves the result, and each fixed bug becomes a test.
 #   A fresh ship spawn also refuses repeated `Review tier:` or `Type:` lines
 #   under `## Risk and review`, or values bin/fm-pr-merge.sh would refuse at
 #   merge, naming the accepted values; bin/fm-brief-labels-lib.sh owns them.
@@ -3257,7 +3260,7 @@ if [ "$KIND" = ship ] || [ "$KIND" = scout ]; then
     exit 1
   fi
   if fm_brief_proof_placeholder_present "$BRIEF"; then
-    echo "error: $BRIEF still contains {PROOF}; name the check that proves the task is done under ## Proof before spawn" >&2
+    echo "error: $BRIEF still contains {PROOF}; name the check that proves the task is done under ## Proof, before the goal, before spawn" >&2
     exit 1
   fi
   if ! fm_brief_task_content_valid "$BRIEF"; then
@@ -3403,7 +3406,7 @@ if [ "$KIND" = ship ]; then
     else
       forge_scaffold="fm-brief.sh $ID $PROJ_NAME --mode $MODE --forge $STANDING_FORGE"
     fi
-    echo "error: forge mismatch for $ID: $PROJ_NAME is registered forge=$STANDING_FORGE but $SOURCE_BRIEF records forge=$BRIEF_FORGE; keep the filled ## Captain's intent, ## Firstmate spec, and ## Risk and review bodies, remove $SOURCE_BRIEF, re-scaffold it with $forge_scaffold, then re-fill those sections, so the worker's publication matches the project's forge" >&2
+    echo "error: forge mismatch for $ID: $PROJ_NAME is registered forge=$STANDING_FORGE but $SOURCE_BRIEF records forge=$BRIEF_FORGE; keep the filled ## Proof, ## Captain's intent, ## Firstmate spec, and ## Risk and review bodies, remove $SOURCE_BRIEF, re-scaffold it with $forge_scaffold, then re-fill those sections, so the worker's publication matches the project's forge" >&2
     exit 1
   fi
   # Merge authority on a Gerrit forge is refused rather than quietly dropped, on
