@@ -200,6 +200,8 @@ Bearings invocation examples:
 - `/bearings file` replaces today's `data/status-report-<YYYY-MM-DD>.md` from scratch and links it from the four-section chat digest.
 - `/bearings file include PRs` combines the dated report with live PR enrichment.
 
+The fleet board that `/bearings` can render as a single HTML page starts from [`.agents/skills/bearings/assets/board-template.html`](.agents/skills/bearings/assets/board-template.html), and [`bin/fm-bearings-board.sh`](bin/fm-bearings-board.sh) builds it.
+
 Agent-only reference skills live under `.agents/skills/` and are loaded by firstmate at the trigger points named in [`AGENTS.md`](AGENTS.md).
 
 ### Two-tier skill layout
@@ -213,6 +215,18 @@ Firstmate's skills live in two separate places with different audiences:
   It intentionally shares no code with the firstmate-internal `.agents/skills/stow` it is named after, so the two can evolve independently.
 
 ## Documentation
+
+This section is the front door to `docs/`; the [`bin/` toolbelt reference](docs/scripts.md) lists every script.
+
+The main scripts to know first:
+
+- [`bin/fm-session-start.sh`](bin/fm-session-start.sh) - session start, run once per session.
+- [`bin/fm-spawn.sh`](bin/fm-spawn.sh) - launch a crewmate into its own worktree.
+- [`bin/fm-send.sh`](bin/fm-send.sh) - steer a running crewmate.
+- [`bin/fm-watch.sh`](bin/fm-watch.sh) - the watcher that wakes the first mate.
+- [`bin/fm-wake-drain.sh`](bin/fm-wake-drain.sh) - read and acknowledge queued wakes.
+- [`bin/fm-pr-merge.sh`](bin/fm-pr-merge.sh) - merge a task PR through the guards.
+- [`bin/fm-teardown.sh`](bin/fm-teardown.sh) - remove a finished task's worktree after the landed-work check.
 
 - [docs/architecture.md](docs/architecture.md) - maintainer architecture for the crew, supervision, worktrees, secondmates, and project modes.
 - [docs/configuration.md](docs/configuration.md) - environment variables, `FM_HOME`, runtime backend selection, optional Relay and its X and Discord setup steps, trusted external process-event adapter setup, the files you set, and harness support.
@@ -234,6 +248,15 @@ Firstmate's skills live in two separate places with different audiences:
 - [docs/turnend-guard.md](docs/turnend-guard.md) - the primary session's current "no turn ends blind" backstop, scope, loop safety, and compatibility limits.
 - [docs/verification/supervision.md](docs/verification/supervision.md) - active maintainer verification for session-start, guard, continuity, and wedge integrations.
 - [docs/supervision-protocols/](docs/supervision-protocols/) - rendered primary-harness watcher protocols for Claude, Codex, OpenCode, Pi and `pi-signed`, omp, Grok, Cursor, and unknown harness fallback.
+- [docs/arm-pretool-check.md](docs/arm-pretool-check.md) - the PreToolUse seatbelt that checks how the primary arms its watcher.
+- [docs/cd-guard.md](docs/cd-guard.md) - the PreToolUse seatbelt that stops the primary shell from changing into a project clone.
+- [docs/subagent-guard.md](docs/subagent-guard.md) - the guard that stops a primary from delegating work outside the fleet.
+- [docs/watcher-continuity.md](docs/watcher-continuity.md) - how the watcher stays armed after a wake and how wakes are ordered and acknowledged.
+- [docs/pi-supervision-branch.md](docs/pi-supervision-branch.md) - the Pi supervision branch design.
+- [docs/captain-hold-lifecycle.md](docs/captain-hold-lifecycle.md) - how a captain call is held, answered, reconciled, shown, and verified.
+- [docs/trace-context.md](docs/trace-context.md) - optional W3C trace-context propagation to spawned agents.
+- [docs/jev-guards.md](docs/jev-guards.md) - the framework contract for bounded, read-only host diagnostic guards.
+- [GROK_BOT.md](GROK_BOT.md) - the system prompt for running firstmate as a Grok Bot, a chat-platform agent that talks to persistent crewmate bots.
 - [docs/scripts.md](docs/scripts.md) - the `bin/` toolbelt reference.
 - [docs/documentation-audiences.md](docs/documentation-audiences.md) - documentation audiences and the machine-checked placement boundary.
 - [`AGENTS.md`](AGENTS.md) - the supervisor contract, role boundary, and routing index for conditional procedures.
