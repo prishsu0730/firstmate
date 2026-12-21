@@ -2619,7 +2619,8 @@ The path's worker, automated gates, and captain approval remain authoritative: *
 ## Task crewmate briefs
 
 `bin/fm-brief.sh` and its help own scaffold syntax, generated variants, status protocol, delivery-mode definitions of done, and exact safety mechanics.
-Use its scaffold as the contract, then fill `## Captain's intent` (`{TASK}`) with the captain's own ask and stated boundaries plus the context needed to read it, including the substance of any report, decision, or PR it refers to; never widen the ask into a general goal or coverage list, because the reviewer treats that subsection as acceptance criteria.
+Use its scaffold as the contract, then fill `## Proof` (`{PROOF}`) with the check that proves the task is done; `fm-spawn.sh` refuses a brief that still carries the placeholder.
+Fill `## Captain's intent` (`{TASK}`) with the captain's own ask and stated boundaries plus the context needed to read it, including the substance of any report, decision, or PR it refers to; never widen the ask into a general goal or coverage list, because the reviewer treats that subsection as acceptance criteria.
 Fill `## Firstmate spec` (`{FIRSTMATE_SPEC}`) with only the build instructions that ask requires, naming what stays out of scope when the ask is narrow; generalization or extra hardening the captain did not ask for is follow-up work to note, not scope.
 `bin/fm-dod-lib.sh` owns intent authoring without added speaker labels or direct address, its provenance markers, what a no-mistakes worker may pass as `--intent`, and the string's self-sufficiency rule.
 Keep additions task-specific, and alter generated sections only when the task genuinely differs from the standard shape.
