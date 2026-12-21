@@ -1,0 +1,4 @@
+$ fm-spawn.sh t-proof <demo> --mode local-only --yolo off  (only {PROOF} left)
+fm-gate-refuse: gate agent lifecycle permitted only against lab home /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.qo2PGN
+error: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.qo2PGN/data/t-proof/brief.md still contains {PROOF}; name the check that proves the task is done under ## Proof, before the goal, before spawn
+exit=1

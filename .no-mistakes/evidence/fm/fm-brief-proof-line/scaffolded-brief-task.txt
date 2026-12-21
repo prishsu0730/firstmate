@@ -1,0 +1,18 @@
+# Task
+## Proof
+{PROOF}
+Never delete or weaken a test to make it pass.
+A bold goal only when a test proves the result.
+Each fixed bug becomes a test.
+
+## Captain's intent
+{TASK}
+
+## Firstmate spec
+{FIRSTMATE_SPEC}
+
+Before dispatch, compare every referenced report's recorded read commit with live main (fetch the project remote and resolve its main commit).
+Recheck the report's findings against that commit; if already fixed, do not dispatch implementation, and otherwise update the brief to the remaining work.
+A report without a recorded read commit needs fresh verification before dispatch.
+
+## Risk and review
