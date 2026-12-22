@@ -2,8 +2,11 @@
 # Scaffold a crewmate brief or persistent secondmate charter at
 # data/<task-id>/brief.md under the active firstmate home.
 # For ordinary tasks, the standard Setup/Rules/Definition-of-done contract is
-# filled in. Ship and scout `# Task` sections have three subsections Firstmate
-# fills before dispatch: `{TASK}` under `## Captain's intent` (the captain's
+# filled in. Ship and scout `# Task` sections open with `## Proof` (`{PROOF}`:
+# the check that proves the task is done, named before the goal, with three
+# fixed rules: never delete or weaken a test to make it pass, a bold goal only
+# when a test proves the result, and each fixed bug becomes a test). Firstmate
+# then fills `{TASK}` under `## Captain's intent` (the captain's
 # own ask plus the context needed to read it, including the substance of any
 # report, decision, or PR the ask refers to, without added speaker labels or
 # direct address) and `{FIRSTMATE_SPEC}`
@@ -38,7 +41,7 @@
 #   Set FM_SECONDMATE_SCOPE='<scope>' to write a routing scope distinct from the charter text.
 #   --herdr-lab is mandatory when the task will issue Herdr lifecycle commands.
 #   It adds the hard isolation contract backed by bin/fm-herdr-lab.sh.
-#   The flag must be explicit because {TASK}, {FIRSTMATE_SPEC}, and the Risk
+#   The flag must be explicit because {TASK}, {FIRSTMATE_SPEC}, {PROOF}, and the Risk
 #   and review placeholders are filled
 #   after scaffolding and the caller-supplied repo string cannot reliably
 #   identify this repo. Briefs made without it carry a loud declaration so an
@@ -646,6 +649,12 @@ fi
 
 IFS= read -r -d '' TASK_SECTION <<'EOF' || true
 # Task
+## Proof
+{PROOF}
+Never delete or weaken a test to make it pass.
+A bold goal only when a test proves the result.
+Each fixed bug becomes a test.
+
 ## Captain's intent
 {TASK}
 
@@ -770,7 +779,7 @@ When the report is complete, append \`done [at=<epoch>]: {one-line conclusion}\`
 If your findings reveal work that should ship (e.g. you reproduced a bug and the fix is clear), say so in the report; firstmate may promote this task in place, and you would then receive mode-specific ship instructions as a follow-up message.
 EOF
 append_brief_include
-echo "scaffolded: $BRIEF (scout; fill {TASK}, {FIRSTMATE_SPEC}, and Risk and review placeholders)"
+echo "scaffolded: $BRIEF (scout; fill {TASK}, {FIRSTMATE_SPEC}, {PROOF}, and Risk and review placeholders)"
 exit 0
 fi
 
@@ -916,7 +925,7 @@ $MERGE_PROOF$DOD
 EOF
 append_brief_include
 if [ "$FORGE" = none ]; then
-  echo "scaffolded: $BRIEF (ship, mode=$MODE; fill {TASK}, {FIRSTMATE_SPEC}, and Risk and review placeholders)"
+  echo "scaffolded: $BRIEF (ship, mode=$MODE; fill {TASK}, {FIRSTMATE_SPEC}, {PROOF}, and Risk and review placeholders)"
 else
-  echo "scaffolded: $BRIEF (ship, mode=$MODE forge=$FORGE shape=$SHAPE; fill {TASK}, {FIRSTMATE_SPEC}, and Risk and review placeholders)"
+  echo "scaffolded: $BRIEF (ship, mode=$MODE forge=$FORGE shape=$SHAPE; fill {TASK}, {FIRSTMATE_SPEC}, {PROOF}, and Risk and review placeholders)"
 fi

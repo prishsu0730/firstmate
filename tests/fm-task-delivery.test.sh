@@ -61,6 +61,7 @@ fill_brief_subsections() {  # <file> <intent> <spec>
   content=${content//'{RISK_TIERS}'/'Code review Low and execution Low; isolated, reversible, and evidenced.'}
   content=${content//'{TYPE}'/feature}
   content=${content//'{REVIEW_TIER}'/'LOW'}
+  content=${content//'{PROOF}'/'The named focused test fails before the change and passes after.'}
   printf '%s\n' "$content" > "$file"
 }
 
@@ -740,6 +741,21 @@ EOF
   [ "$status" -ne 0 ] || fail "spawn with an unfilled Type placeholder should exit non-zero"
   assert_contains "$out" "{TYPE}" "unfilled Type spawn did not name the Type placeholder"
   assert_absent "$home/state/$id.meta" "unfilled Type spawn wrote task metadata"
+
+  id=delivery-unfilled-proof
+  FM_HOME="$home" "$BRIEF" "$id" proj --mode direct-PR >/dev/null 2>&1 \
+    || fail "proof-unfilled brief should scaffold"
+  brief="$home/data/$id/brief.md"
+  fill_brief_subsections "$brief" "Fill everything but the proof." "Exercise only the proof refusal."
+  content=$(cat "$brief")
+  content=${content//'The named focused test fails before the change and passes after.'/'{PROOF}'}
+  printf '%s\n' "$content" > "$brief"
+  out=$(run_spawn "$home" "$fakebin" "$id" "$proj" claude --mode direct-PR --yolo off)
+  status=$?
+  [ "$status" -ne 0 ] || fail "spawn with an unfilled {PROOF} should exit non-zero"
+  assert_contains "$out" "still contains {PROOF}" "unfilled proof spawn did not name the {PROOF} placeholder"
+  assert_contains "$out" "## Proof" "unfilled proof spawn did not name the Proof section"
+  assert_absent "$home/state/$id.meta" "unfilled proof spawn wrote task metadata"
 
   id=delivery-filled-ship
   FM_HOME="$home" "$BRIEF" "$id" proj --mode direct-PR >/dev/null 2>&1 \

@@ -245,6 +245,15 @@ fm_brief_task_placeholders_present() {  # <file>
   return 1
 }
 
+# Return 0 when a brief's `## Proof` section still holds the scaffold's `{PROOF}`
+# placeholder line. A brief with no `## Proof` section predates the rule and passes.
+fm_brief_proof_placeholder_present() {  # <file>
+  local file=$1 proof
+  [ -f "$file" ] || return 1
+  proof=$(fm_brief_task_heading_body "$file" "## Proof")
+  printf '%s\n' "$proof" | grep -Fqx '{PROOF}'
+}
+
 # Print the words of every provenance-marked line in a legacy `# Task` body.
 # The marker is read the way bin/fm-brief-heading-lib.sh reads a heading: a
 # line inside a ``` or ~~~ fenced block, or indented four spaces or a tab as an
