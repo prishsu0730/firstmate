@@ -176,3 +176,69 @@ The shared no-mistakes gate lifecycle boundary is summarized in [architecture.md
 | `fm-mail.sh`             | General-purpose mail plane: read unseen IMAP mail, send one SMTP message, or surface new mail as a `check` wake via `poll` (configuration in the home's gitignored `.env`) |
 | `fm-mail.py`             | The IMAP/SMTP engine behind `fm-mail.sh` |
 | `fm-mail-check.sh`       | Standing received-mail poll: `arm` registers a watcher check that runs `fm-mail.sh poll` on the watcher cadence (new mail still wakes via the poll; the check's own line also wakes unless the poll is a proven no-op), `disarm` removes it |
+| `backends/herdr-eventwait.py` | Raw socket subscriber for Herdr's native agent-status stream, the wire half of the Herdr push-escalation path |
+| `backends/herdr-workspace-move.py` | Send one narrowly scoped, non-destructive `workspace.move` request to a Herdr control socket for presentation-only ordering |
+| `fm-agy-trust.sh` | Pre-register Antigravity CLI's workspace trust for the task worktree before an `agy` crewmate launches |
+| `fm-claude-trust.sh` | Pre-register Claude Code's workspace trust for the directory a `claude` spawn launches into |
+| `fm-devin-config.sh` | Write a private Devin worker config that keeps the user's settings and hooks |
+| `fm-codex-worker.sh` | Run a Codex worker under a launch-owned process-exit proof that does not depend on busy hooks |
+| `fm-cursor-lib.sh` | Sourced helper: Cursor executable resolution and process identity |
+| `fm-gemini-lib.sh` | Sourced helper: Gemini process identity |
+| `fm-hook-host-lib.sh` | Sourced helper: decide which harness delivered a Claude-shaped hook payload |
+| `fm-sessionstart-cursor.sh` | Cursor's session-open hook adapter: run the session-start tier for Cursor Agent CLI |
+| `fm-turnend-guard-cursor.sh` | Cursor `stop` hook adapter for a primary session, the park model of the turn-end guard |
+| `fm-fresh-chat-check.sh` | Claude Code prompt hook that refuses new work once a chat holds too much context and asks for a fresh chat |
+| `fm-cd-pretool-check.sh` | Stable PreToolUse transport for the cd-guard: block a persistent `cd` of the primary shell into a project clone |
+| `fm-cd-command-policy.mjs` | Semantic policy the cd-guard applies: does a shell command persistently change the primary shell's working directory |
+| `fm-branch-dispatch.mjs` | Command-line entry to supervision-branch wake dispatch for a host that is not a Pi process |
+| `fm-branch-report.sh` | Report surface of the supervision branch off Pi, the command twin of the Pi branch extension's report tool |
+| `fm-supervision-host.sh` | Run watcher-cycle ownership plus a headless engine session that runs the supervision branch beside a non-Pi primary |
+| `fm-supervision-engine-lib.sh` | Sourced helper: which headless engine runs the supervision host's branch session and how one engine turn runs |
+| `fm-host-mirror.sh` | Carry the captain's conversation to the supervision host's headless engine at the head of each attended wake |
+| `fm-push-transition-lib.sh` | Sourced helper: the watcher's native push-transition escalation, shared with the event-wait smoke tests |
+| `fm-transition-lib.sh` | Sourced helper: the backend-neutral agent-state transition shape and supervision policy |
+| `fm-procevent-lavish.sh` | Lavish adapter for the generic process-to-event runner: arm a visual-review wait and classify its result |
+| `fm-procevent-lib.sh` | Sourced helper: identity, ownership, capture, and publication rules for the process-to-event runner |
+| `fm-procevent-extension-capture.pl` | Capture and hand off the output of a trusted process-event extension to the runner |
+| `fm-secondmate-charter-lib.sh` | Sourced helper: extract a secondmate's registry summary and scope from its charter |
+| `fm-secondmate-liveness-lib.sh` | Sourced helper: persistent-secondmate endpoint liveness probing and guarded relaunch |
+| `fm-secondmate-nudge-lib.sh` | Sourced helper: durable secondmate re-read nudge markers |
+| `fm-secondmate-parent-lib.sh` | Sourced helper: parse the parent binding written into a seeded secondmate home |
+| `fm-secondmate-registry-lib.sh` | Sourced helper: parse `data/secondmates.md` records |
+| `fm-stow-cascade.sh` | List this home's registered secondmates for the internal `/stow` cascade |
+| `fm-remote-entrypoint.sh` | Fixed remote entrypoint that `fm-on.sh` runs on the remote account |
+| `fm-remote-file.sh` | Path-confined remote file transfer for `fm-on.sh` |
+| `fm-remote-delta-read.sh` | Blocking, non-destructive delta read of a remote secondmate's append-only log |
+| `fm-remote-home-provision.sh` | Provision the `FM_HOME` the fixed remote entrypoint selects |
+| `fm-remote-inherit.sh` | Apply one inherited item from the primary inside the selected remote home |
+| `fm-remote-inherit-push.sh` | Push the declared inherited-material allowlist to one remote secondmate route |
+| `fm-remote-secondmate-control.sh` | Host-local lifecycle control for the remote secondmate home that `fm-on.sh` selects |
+| `fm-remote-secondmate-relaunch.sh` | Relaunch a remote secondmate onto a new harness, model, or effort and republish the parent's route record |
+| `fm-remote-herdr-guard.sh` | launchd exec target that makes the Aqua login session own the remote Herdr server |
+| `fm-remote-herdr-owner-lib.sh` | Sourced helper: who owns a Herdr session socket and whether that process was born in the Aqua login session |
+| `fm-herdr-session-cleanup.sh` | Retire stale restored-shell Herdr presentation children at locked session start |
+| `fm-startup-memory-budget.sh` | Read and account for the local startup-memory budget |
+| `fm-startup-memory-budget-lib.sh` | Sourced helper: startup-memory budget primitives |
+| `fm-startup-size.sh` | Print how big a new chat's start-up is, read-only |
+| `fm-project-capacity-lib.sh` | Sourced helper: how many workers a project admits at once and whether a new spawn still fits |
+| `fm-worker-account-lib.sh` | Sourced helper: the opt-in worker account pin, its parsing, and the launch-time sign-in check |
+| `fm-worker-spend-lib.sh` | Sourced helper: away spawn spend accounting from the reconciled crew-state owner |
+| `fm-exclude-tools-lib.sh` | Sourced helper: parse and check `config/crew-exclude-tools` for spawn and control |
+| `fm-duplicate-intake.sh` | Refuse a second task for a change another open task already carries |
+| `fm-trace-context-lib.sh` | Sourced helper: default-off W3C trace-context propagation for spawns |
+| `fm-contributions.jq` | jq projection behind `fm-contributions.sh` |
+| `fm-landed-lib.sh` | Sourced helper: the shared rule for what belongs in Recently Landed |
+| `fm-line-cap-lib.sh` | Sourced helper: per-line cap for agent-facing digest lines |
+| `fm-hold-reason-lib.sh` | Sourced helper: the reversible encoding of a captain-hold reason in a backlog line |
+| `fm-env-lib.sh` | Sourced helper: shared `.env`-style file accessor |
+| `fm-commit-address-check.sh` | Catch commit messages that address the operator before they are pushed |
+| `fm-commit-address-lib.sh` | Sourced helper: the direct-address word list the commit check uses |
+| `fm-lint.sh` | Single owner of firstmate's lint definition, run by CI and the no-mistakes pre-push gate |
+| `fm-lint-workflows.sh` | Lint every GitHub workflow file with the pinned actionlint |
+| `fm-install-actionlint.sh` | Install CI's pinned, verified actionlint build |
+| `fm-install-shellcheck.sh` | Install CI's pinned, verified ShellCheck build |
+| `fm-ci-plan.sh` | Decide which behavior-test lanes a CI run executes from the files a pull request changes |
+| `fm-nm-test.sh` | The focused-test command the no-mistakes gate runs for this repository |
+| `fm-doc-audience-check.sh` | Validate the documentation audience inventory, README setup routing, local links, and owner pointers |
+| `fm-jev-mem-guard.sh` | Wrapper for the Jev memory and swap guard; the framework is in [jev-guards.md](jev-guards.md) |
+| `fm-jev-mem-guard.py` | Read-only host check that turns memory and swap pressure into an audit record and a one-line verdict |
