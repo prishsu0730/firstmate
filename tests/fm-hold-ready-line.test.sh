@@ -81,6 +81,20 @@ test_long_ready_list_is_bounded() {
   pass "a long ready list is cut to five ids and a count"
 }
 
+test_number_like_ids_are_named_and_counted() {
+  local home id
+  home=$(make_home number-like-ids)
+  add_row "$home" open-question
+  for id in 407 story-a 1e5 story-b 416 398 story-c; do add_row "$home" "$id"; done
+  hold "$home" open-question
+  [ "$HOLD_RC" = 0 ] || fail "hold failed: $HOLD_ERR"
+  case "$(ready_line "$HOLD_ERR")" in
+    'Ready now: 407, story-a, 1e5, story-b, 416 (+2 more). '*) : ;;
+    *) fail "number-like ids were dropped, quoted, or miscounted: $HOLD_ERR" ;;
+  esac
+  pass "number-like ids are named without quotes and counted"
+}
+
 test_failed_ready_lookup_keeps_the_hold() {
   local home real
   home=$(make_home ready-fails)
@@ -119,5 +133,6 @@ test_teardown_names_ready_work_when_the_place_frees() {
 test_hold_names_only_independent_ready_work
 test_hold_is_silent_with_nothing_ready
 test_long_ready_list_is_bounded
+test_number_like_ids_are_named_and_counted
 test_failed_ready_lookup_keeps_the_hold
 test_teardown_names_ready_work_when_the_place_frees

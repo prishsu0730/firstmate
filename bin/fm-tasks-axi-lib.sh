@@ -211,7 +211,7 @@ fm_tasks_axi_ready_ids() {  # stdin: `tasks-axi ready` output
   awk '
     /^ready\[/ { on = 1; next }
     /^[^ ]/ { on = 0 }
-    on && /^  [A-Za-z0-9][A-Za-z0-9._-]*,/ { sub(/^  /, ""); sub(/,.*/, ""); print }
+    on && /^  ("[A-Za-z0-9][A-Za-z0-9._-]*"|[A-Za-z0-9][A-Za-z0-9._-]*),/ { sub(/^  "?/, ""); sub(/"?,.*/, ""); print }
   '
 }
 
