@@ -30,6 +30,8 @@ fm_refuse_if_gate_agent "$SCRIPT_DIR/.."
 
 # shellcheck source=bin/fm-pr-lib.sh
 . "$SCRIPT_DIR/fm-pr-lib.sh"
+# shellcheck source=bin/fm-tasks-axi-lib.sh
+. "$SCRIPT_DIR/fm-tasks-axi-lib.sh"
 
 queue_ids() {
   # IDs are the first TOON column, never titles or arbitrary shell text.
@@ -87,8 +89,7 @@ queue_tick() {
      && printf '%s\n' "$queued" | grep -Eq '^tasks\[|^count: 0$' \
      && printf '%s\n' "$ready" | grep -Eq '^ready\[|^ready: 0 unblocked queued tasks$'; then
     ids=$(printf '%s\n' "$queued" | queue_ids)
-    # Restrict parsing to ready[], excluding the ready_public_followups group.
-    eligible=$(printf '%s\n' "$ready" | awk '/^ready\[/ {on=1; next} /^[^ ]/ {on=0} on {print}' | queue_ids)
+    eligible=$(printf '%s\n' "$ready" | fm_tasks_axi_ready_ids)
     while IFS= read -r id; do
       [ -n "$id" ] || continue
       if ! printf '%s\n' "$eligible" | grep -Fx "$id" >/dev/null; then

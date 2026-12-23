@@ -37,6 +37,9 @@
 #   fm-captain-hold.sh reconcile close <task-id> --evidence-file <path>
 #   fm-captain-hold.sh reconcile note <task-id> --note-file <path>
 #
+# After a successful hold, stderr carries fm-tasks-axi-lib.sh's "Ready now:"
+# line when other tasks are ready.
+#
 # `hold` places an existing task under an active captain hold, or creates the
 # task first when no work item exists to hold (--title required to create; the
 # optional --origin records provenance in the new task's body and supplies the
@@ -1086,6 +1089,8 @@ command_hold() {
   publish_parent_hold "$id" "$occurrence" needs-decision "$reason"
   begin_hold_quiet "$id" "$reason"
   printf '%s\n' "$id"
+  # stderr keeps stdout the bare id that callers parse.
+  fm_tasks_axi_ready_line "$SCRIPT_DIR" "$FM_HOME" "$DATA" >&2 || true
 }
 
 # Record a resolution block beneath any leading active hold-set stamp,
