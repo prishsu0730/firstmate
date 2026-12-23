@@ -1,0 +1,12 @@
+$ fm-brief.sh website --secondmate --no-projects
+scaffolded: /var/folders/cp/dj_1dxy11bn_km_1vbw0m_p00000gn/T//fm-lab.T8XD60/data/website/brief.md (secondmate charter)
+exit=0
+--- generated charter, section holding the rule
+18-This domain has no separate project clones: its subject is the firstmate repo this home lives in, and its crews take pooled worktrees of that repo.
+19-Delegate project work to your own crewmates with the normal firstmate lifecycle: brief, spawn, status, watcher, steer, teardown, and recovery.
+20-Do not invent a second delegation system.
+21-You do not generate your own work.
+22-Act only on tasks the main firstmate routes to you.
+23:An open question on one routed task never parks the others: start the next independent ready one, within the usual capacity, load, dependency, and authority checks.
+24-Never start a survey, audit, or "find improvements" sweep on your own initiative; that is not your job and it is unwanted.
+25-

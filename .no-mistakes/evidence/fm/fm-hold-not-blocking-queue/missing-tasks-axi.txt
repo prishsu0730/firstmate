@@ -1,0 +1,14 @@
+$ command -v tasks-axi
+not found
+$ fm-tasks-axi.sh add 407 "English story"
+fm-tasks-axi: tasks-axi is not on PATH; run bin/fm-bootstrap.sh for the install command
+exit=2
+$ fm-captain-hold.sh hold date-pick --title "date pick" --reason "pick A or B"
+fm-captain-hold: compatible tasks-axi is required
+exit=1
+--- backlog after
+## In flight
+
+## Queued
+
+## Done
