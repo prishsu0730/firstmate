@@ -4100,4 +4100,8 @@ else
   echo "teardown $ID complete (window ${T:-none}; pool slot $WT left to task $TEARDOWN_SLOT_REASSIGNED_TO${TEARDOWN_SLOT_REASSIGNED_HOME:+ (home $TEARDOWN_SLOT_REASSIGNED_HOME)}, which it was reassigned to)"
 fi
 backlog_refresh_reminder
+# A freed place: name what is ready, once, from the backlog this teardown moved.
+if [ "$KIND" != secondmate ] && [ "$CLEANUP_RECOVERY" != orca ] && [ "$BACKLOG_CLOSED" = 1 ]; then
+  fm_tasks_axi_ready_line "$SCRIPT_DIR" "$FM_HOME" "$DATA"
+fi
 [ "$TEARDOWN_POOL_SLOT_LOST" = 0 ] || exit "$TEARDOWN_LOST_SLOT_EXIT"

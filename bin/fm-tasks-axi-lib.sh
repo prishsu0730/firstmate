@@ -3,6 +3,12 @@
 # teardown, and secondmate backlog handoff.
 # Usage: . bin/fm-tasks-axi-lib.sh
 #
+# Also the single owner of reading ids out of `tasks-axi ready`:
+# fm_tasks_axi_ready_ids filters that output, and fm_tasks_axi_ready_line prints
+# one bounded "Ready now:" line naming at most five of them. The line is advisory:
+# it prints nothing when none are ready or the lookup fails, and always returns 0.
+# Its caller must already have sourced fm-timeout-lib.sh.
+#
 # Compatible means tasks-axi --version reports FM_TASKS_AXI_MIN or newer,
 # `tasks-axi update --help` exposes --archive-body for recoverable note rewrites,
 # and `tasks-axi mv --help` exposes [<id>...] for atomic multi-ID moves required
@@ -197,4 +203,27 @@ fm_tasks_axi_backend_available() {
   local config_dir=$1
   fm_backlog_backend_manual "$config_dir" && return 1
   fm_tasks_axi_compatible
+}
+
+fm_tasks_axi_ready_ids() {  # stdin: `tasks-axi ready` output
+  # Only the ready[] group: ready_public_followups lists obligations, not tasks.
+  # Ids are the first TOON column, never titles.
+  awk '
+    /^ready\[/ { on = 1; next }
+    /^[^ ]/ { on = 0 }
+    on && /^  ("[A-Za-z0-9][A-Za-z0-9._-]*"|[A-Za-z0-9][A-Za-z0-9._-]*),/ { sub(/^  "?/, ""); sub(/"?,.*/, ""); print }
+  '
+}
+
+fm_tasks_axi_ready_line() {  # <bin-dir> <home> <data-dir>
+  local out ids
+  out=$(fm_run_timed 15 env FM_HOME="$2" FM_DATA_OVERRIDE="$3" "$1/fm-tasks-axi.sh" ready 2>/dev/null) || return 0
+  ids=$(printf '%s\n' "$out" | fm_tasks_axi_ready_ids) || return 0
+  [ -n "$ids" ] || return 0
+  printf '%s\n' "$ids" | awk '
+    NR <= 5 { list = list (NR > 1 ? ", " : "") $0 }
+    END {
+      if (NR > 5) list = list " (+" NR - 5 " more)"
+      print "Ready now: " list ". An open question on another task does not block these; capacity, load, dependency, and authority checks still apply before dispatch."
+    }'
 }

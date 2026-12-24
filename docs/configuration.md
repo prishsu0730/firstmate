@@ -2637,7 +2637,7 @@ A decision is simply a task held for the captain: create the task with `bin/fm-t
 When a main-side thread such as a pending captain decision is worth durable tracking, file it as its own work item and hold it through that wrapper.
 Captain calls discovered by investigations or visual reviews follow `captain-hold-lifecycle`, which owns their completion gate and recorded-answer rules.
 When the automatic transition gate applies, `bin/fm-spawn.sh` and `bin/fm-teardown.sh` move the item themselves and refuse without it, so yours is filing the item before dispatch, recording decisions, and keeping notes current (`docs/configuration.md` owns gate applicability and the manual-backend exception).
-Re-evaluate queued work after every teardown and heartbeat, and after a recorded PR-ready handoff when `config/project-capacity` caps that project, dispatching only when dependencies, time gates, and capacity have cleared.
+Re-evaluate queued work after every teardown, heartbeat, and new captain hold (a held task never parks independent ready work), and after a recorded PR-ready handoff when `config/project-capacity` caps that project, dispatching only when dependencies, time gates, and capacity have cleared.
 
 `.tasks.toml`, `docs/configuration.md`, and current `tasks-axi --help` own the backlog schema, compatibility, retention, and routine command syntax.
 Use compatible `tasks-axi` when the configured backend selects it, always through `bin/fm-tasks-axi.sh`, and the documented manual path otherwise.
