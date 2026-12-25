@@ -1,0 +1,10 @@
+== target 0e36ab99 (after delete) ==
+wrapper fm_backend_tmux_agent_alive: not defined
+target=lab:agentwin     agent_state=alive       agent_alive=alive
+target=lab:shellwin     agent_state=dead        agent_alive=dead
+target=lab:nosuchwin    agent_state=missing     agent_alive=dead
+target=nosession:win    agent_state=missing     agent_alive=dead
+target=badtarget        agent_state=unreadable  agent_alive=unknown
+target=lab:agentwin     agent_state=missing     agent_alive=dead   (after the agent window is killed)
+trace sanity, calls into fm_backend_tmux_agent_state (must be > 0): 1
+calls into fm_backend_tmux_agent_alive during this run: 0

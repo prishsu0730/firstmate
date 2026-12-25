@@ -1,0 +1,5 @@
+fm-fleet-snapshot.sh --json exit=0
+{"id":"dead-mate","kind":"secondmate","backend":"tmux","endpoint_exists":true,"agent_alive":"dead"}
+{"id":"gone-mate","kind":"secondmate","backend":"tmux","endpoint_exists":true,"agent_alive":"dead"}
+{"id":"live-mate","kind":"secondmate","backend":"tmux","endpoint_exists":true,"agent_alive":"alive"}
+lab teardown exit=0
